@@ -220,7 +220,7 @@
   <header class="relative z-20 sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-orange-400/25 px-4 py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <button onclick="navigateToHome()" class="flex items-center gap-3 text-left group focus:outline-none">
-        <img id="nav-logo-img" src="" alt="Logo Pingüino" class="w-10 h-10 rounded-full object-cover border-2 border-orange-400 shadow-md shadow-orange-500/25 bg-slate-900" />
+        <img id="nav-logo-img" src="./Pinguino-logo.jpg" alt="Logo Pingüino" class="w-10 h-10 rounded-full object-cover border-2 border-orange-400 shadow-md shadow-orange-500/25 bg-slate-900" />
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <span class="font-black text-base sm:text-lg tracking-tight text-white group-hover:text-orange-300 transition">
@@ -455,7 +455,6 @@
     }
 
     function playSoundShieldBreak() {
-      // Sonido metálico "chiquín" + impacto naranja
       playBeep(1180, 0.08, 'sawtooth', 0.25, 0);
       playBeep(880, 0.12, 'square', 0.22, 0.06);
       playBeep(320, 0.28, 'sawtooth', 0.25, 0.14);
@@ -490,9 +489,10 @@
     }
 
     /*************************************************************************
-     * 2. LOGO EDITABLE (PERSISTENTE EN LOCALSTORAGE)
+     * 2. LOGO EDITABLE (PERSISTENTE EN LOCALSTORAGE + REPO LOGO)
      *************************************************************************/
     const LOGO_STORAGE_KEY = 'pinguino_logo_avatar_v17';
+    const REPO_LOGO_URL = './Pinguino-logo.jpg';
 
     const DEFAULT_PINGUINO_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
@@ -540,7 +540,7 @@
         const saved = localStorage.getItem(LOGO_STORAGE_KEY);
         if (saved && saved.trim().length > 0) return saved;
       } catch (e) {}
-      return DEFAULT_PINGUINO_LOGO;
+      return REPO_LOGO_URL;
     }
 
     let currentLogoUrl = loadLogoImage();
@@ -549,7 +549,9 @@
       const navImg = document.getElementById('nav-logo-img');
       if (navImg) {
         navImg.src = currentLogoUrl;
-        navImg.onerror = () => { navImg.src = DEFAULT_PINGUINO_LOGO; };
+        navImg.onerror = () => {
+          navImg.src = DEFAULT_PINGUINO_LOGO;
+        };
       }
     }
 
@@ -591,7 +593,7 @@
     }
 
     function restoreDefaultLogo() {
-      currentLogoUrl = DEFAULT_PINGUINO_LOGO;
+      currentLogoUrl = REPO_LOGO_URL;
       try { localStorage.setItem(LOGO_STORAGE_KEY, currentLogoUrl); } catch (err) {}
       syncNavbarLogo();
       closeModal('modal-edit-logo');
@@ -604,7 +606,6 @@
      *************************************************************************/
     const STORAGE_KEY = 'pinguino_quiz_show_data_v17';
 
-    // 3 Fáciles (100), 3 Medias (300), 3 Difíciles (600), 3 Extremas (900), 1 Imposible (1200) = 6900 + Bonus (100) = 7000
     const QUESTION_SLOTS = [
       { level: 'Fácil', points: 100, badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
       { level: 'Fácil', points: 100, badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
@@ -623,242 +624,74 @@
 
     function getDefaultData() {
       return {
-        sections: [
+        "sections": [
           {
-            id: 'sec-pokemon',
-            name: 'Pokémon',
-            icon: '⚡',
-            color: 'amber',
-            description: 'Combates, habilidades, tipos y lore hasta la 7.ª generación.',
-            leaderboard: [
-              { id: 'sc-1', name: 'Psycho', points: 5900, note: 'Casi el tope • Récord histórico' },
-              { id: 'sc-2', name: 'Faker', points: 5100, note: 'Edición 7.ª Gen • Superó a Nightmare' },
-              { id: 'sc-3', name: 'Nightmare', points: 4900, note: 'Gran partida en directo' }
-            ],
-            quizzes: [
+            "id": "sec-pokemon",
+            "name": "Pokémon",
+            "icon": "⚡",
+            "color": "amber",
+            "description": "Combates, habilidades, tipos y lore hasta la 7.ª generación.",
+            "leaderboard": [
               {
-                id: 'quiz-faker-pkmn',
-                title: 'Especial Faker (Hasta 7.ª Gen)',
-                player: 'Faker',
-                questions: [
-                  {
-                    q: 'En la 7.ª generación (Sol y Luna / Ultrasol y Ultraluna), ¿cuál es la única debilidad de tipo de Mimikyu?',
-                    options: ['Veneno', 'Acero', 'Fantasma', 'Siniestro'],
-                    correct: 1,
-                    hint: 'Piensa en el tipo metálico que golpea súper eficaz a las hadas sin que el tipo Fantasma lo resista ni lo anule.'
-                  },
-                  {
-                    q: '¿Qué habilidad de Greninja permite que se transforme en Greninja Ash tras debilitar a un Pokémon rival?',
-                    options: ['Mutatipo', 'Fuerte Afecto', 'Torrente', 'Ímpetu'],
-                    correct: 1,
-                    hint: 'Es la habilidad especial ligada al vínculo entre entrenador y Pokémon que activa la forma Ash.'
-                  },
-                  {
-                    q: 'En los juegos principales hasta la 7.ª generación, ¿qué condición necesita cumplir Eevee para evolucionar a Sylveon?',
-                    options: [
-                      'Usar una Piedra Alba',
-                      'Subir de nivel con un movimiento de tipo Hada y afecto en Poké Recreo / Poké Relax',
-                      'Subir de nivel en un lugar con musgo cerca de una Piedra Día',
-                      'Equipar Cinta Seda y subir de nivel de noche'
-                    ],
-                    correct: 1,
-                    hint: 'No requiere piedra ni objeto equipado; depende del cariño y de un tipo elemental aprendido.'
-                  },
-                  {
-                    q: 'En la 7.ª generación, ¿qué sucede cuando un Pokémon con Cuerpo Puro recibe un ataque ofensivo ejecutado con un Movimiento Z?',
-                    options: [
-                      'Anula por completo el daño del Movimiento Z',
-                      'El Movimiento Z ignora los efectos de la habilidad del objetivo y aplica su daño normal',
-                      'Reduce el daño del Movimiento Z a la mitad',
-                      'Refleja la mitad del daño hacia el atacante'
-                    ],
-                    correct: 1,
-                    hint: 'Los movimientos ofensivos de tipo Z atraviesan habilidades defensivas sin que estas reduzcan su impacto.'
-                  },
-                  {
-                    q: 'Hasta la 7.ª generación, ¿qué combinación de tipos es inmune a Normal, Lucha, Eléctrico y Tierra a la vez (sin habilidades)?',
-                    options: ['Fantasma / Acero', 'Fantasma / Volador', 'Siniestro / Volador', 'Acero / Volador'],
-                    correct: 1,
-                    hint: 'Combina un tipo inmune a Normal/Lucha con otro inmune a Tierra sin añadir debilidad a Eléctrico.'
-                  },
-                  {
-                    q: 'En la 7.ª generación, ¿cuál es la única Ultraente cuya combinación de tipos no tiene ninguna debilidad (sin contar habilidades)?',
-                    options: ['Nihilego', 'Pheromosa', 'Celesteela', 'Kartana'],
-                    correct: 2,
-                    hint: 'Combina Acero y Volador, neutralizando Fuego, Lucha y Tierra.'
-                  },
-                  {
-                    q: 'En un combate de 7.ª generación, el rival tiene Espejo Mágico (Magic Bounce). ¿Cuál de estos movimientos NO será reflejado?',
-                    options: ['Trampa Rocas', 'Mofa', 'Relevo (Baton Pass)', 'Tóxico'],
-                    correct: 2,
-                    hint: 'Espejo Mágico refleja movimientos de estado que apuntan al rival o su campo, pero no los que solo afectan al propio usuario.'
-                  },
-                  {
-                    q: '¿Qué ocurre si un Pokémon con Metal Pesado recibe un Movimiento Z ofensivo en Sol y Luna?',
-                    options: [
-                      'El Movimiento Z falla',
-                      'El Movimiento Z ignora los efectos de esas habilidades y aplica su daño normal',
-                      'El daño se reduce a la mitad',
-                      'La habilidad desaparece'
-                    ],
-                    correct: 1,
-                    hint: 'Los Movimientos Z ofensivos ignoran las habilidades que alteran peso o características al golpear.'
-                  },
-                  {
-                    q: 'Entre los Ultraentes introducidos en la 7.ª generación, ¿cuál es el único que posee una estadística base exacta de 181?',
-                    options: ['Pheromosa', 'Xurkitree', 'Kartana', 'Guzzlord'],
-                    correct: 2,
-                    hint: 'Es un Ultraente de tipo Planta/Acero con fama de cañón de cristal por su altísimo Ataque físico.'
-                  },
-                  {
-                    q: 'En 7.ª generación, si un Pokémon usa un Movimiento Z ofensivo contra un rival usando Protección (Protect), ¿qué porcentaje del daño recibe?',
-                    options: ['0% (bloqueado)', '12.5% (1/8)', '25% (1/4 del daño)', '50% (1/2 del daño)'],
-                    correct: 2,
-                    hint: 'A diferencia de los ataques normales, los Movimientos Z cuelan una cuarta parte del daño a través de Protección.'
-                  },
-                  {
-                    q: '¿Qué ocurre con la Quemadura sobre un ataque físico ejecutado por un Pokémon con la habilidad Agallas (Guts)?',
-                    options: [
-                      'Reduce el daño a la mitad pero sube la Velocidad',
-                      'Anula la reducción de daño por quemadura y aplica el aumento del 50% al Ataque físico',
-                      'Solo anula la quemadura sin dar bono de Ataque',
-                      'Convierte el ataque en daño especial'
-                    ],
-                    correct: 1,
-                    hint: 'Agallas ignora la penalización de ataque de la quemadura y además potencia un 50% el Ataque físico.'
-                  },
-                  {
-                    q: 'En 7.ª generación, Golisopod (Retirada) recibe un golpe potenciado por Potencia Bruta (Sheer Force) que lo deja bajo el 50% de PS. ¿Qué ocurre?',
-                    options: [
-                      'Retirada se activa al final del turno',
-                      'Retirada se activa antes de terminar el ataque',
-                      'Retirada NO se activa y Golisopod permanece en el campo',
-                      'Retirada se activa solo si el golpe es súper eficaz'
-                    ],
-                    correct: 2,
-                    hint: 'Potencia Bruta suprime efectos secundarios y desencadenantes asociados al golpe tras causar daño.'
-                  },
-                  {
-                    q: 'En Sol y Luna / Ultrasol y Ultraluna, el rival tiene Cuerpo Anillo (Cursed Body) y se activa al recibir un Movimiento Z ofensivo. ¿Qué queda anulado?',
-                    options: [
-                      'Ninguno: son inmunes a Cuerpo Anillo',
-                      'El Movimiento Z ofensivo queda anulado, mientras que el movimiento base original sigue disponible',
-                      'Tanto el Movimiento Z como el movimiento base quedan bloqueados',
-                      'El movimiento base queda anulado pero el Z se puede repetir'
-                    ],
-                    correct: 1,
-                    hint: 'Cuerpo Anillo bloquea el movimiento Z ejecutado sin impedir que uses el movimiento normal base.'
-                  }
-                ],
-                bonus: {
-                  q: 'PREGUNTA BONUS (Sin presión): Según los diarios de la Mansión Pokémon y el lore de la comunidad sobre el origen de Mew, ¿en qué zona de Sudamérica se sitúa su selva?',
-                  options: ['Selva amazónica de Brasil', 'Selva de Guyana (las Guayanas)', 'Los Andes peruanos', 'La Patagonia argentina'],
-                  correct: 1,
-                  hint: 'Es el territorio selvático al norte de Sudamérica mencionado en los registros de descubrimiento de Mew.'
-                }
+                "id": "sc-1",
+                "name": "Zaiko",
+                "points": 5900,
+                "note": "El top • Récord histórico"
+              },
+              {
+                "id": "sc-2",
+                "name": "Faker",
+                "points": 5100,
+                "note": "Después de 5 horas Superó a Nightmare"
+              },
+              {
+                "id": "sc-3",
+                "name": "Nightmare",
+                "points": 4900,
+                "note": "Gran partida"
+              },
+              {
+                "id": "sc-1797348432546",
+                "name": "Guille",
+                "points": 4200,
+                "note": "Llego lejos"
               }
-            ]
+            ],
+            "quizzes": []
           },
           {
-            id: 'sec-minecraft',
-            name: 'Minecraft',
-            icon: '⛏️',
-            color: 'emerald',
-            description: 'Crafteos, redstone, mobs, dimensiones y secretos técnicos.',
-            leaderboard: [],
-            quizzes: [
+            "id": "sec-minecraft",
+            "name": "Minecraft",
+            "icon": "⛏️",
+            "color": "emerald",
+            "description": "Crafteos, redstone, mobs, dimensiones y secretos técnicos.",
+            "leaderboard": [
               {
-                id: 'quiz-diego-mc',
-                title: 'Reto Minecraft (Listo para editar para Diego)',
-                player: 'Diego',
-                questions: [
-                  {
-                    q: '¿Cuántos bloques de obsidiana como mínimo se necesitan para encender un portal al Nether funcional?',
-                    options: ['8 bloques', '10 bloques', '12 bloques', '14 bloques'],
-                    correct: 1,
-                    hint: 'No hace falta rellenar las cuatro esquinas del marco rectangular.'
-                  },
-                  {
-                    q: '¿Qué objeto necesitas usar sobre un Creeper para hacerlo explotar al instante sin esperar su cuenta atrás?',
-                    options: ['Mechero (Pedernal y acero)', 'Antorcha de Redstone', 'Carga ígnea', 'Polvo de Blaze'],
-                    correct: 0,
-                    hint: 'Es la misma herramienta clásica con la que enciendes el portal al Nether.'
-                  },
-                  {
-                    q: '¿Cuál es el único mineral del Overworld que NO se puede fundir en un horno normal para obtener su ítem directamente si lo picas con Toque de Seda?',
-                    options: ['Mena de hierro', 'Mena de oro', 'Mena de esmeralda', 'Ninguno: todas las menas con Toque de Seda se pueden fundir'],
-                    correct: 3,
-                    hint: 'Si obtienes el bloque de mena intacto con Toque de Seda, el horno siempre devuelve una unidad.'
-                  },
-                  {
-                    q: '¿Cuántas bibliotecas (estanterías) necesita una Mesa de Encantamientos para alcanzar el nivel máximo de encanto (nivel 30)?',
-                    options: ['12 estanterías', '15 estanterías', '18 estanterías', '20 estanterías'],
-                    correct: 1,
-                    hint: 'Se colocan a un bloque de distancia rodeando la mesa sin obstruir el aire entre ambas.'
-                  },
-                  {
-                    q: '¿Qué poción necesitas lanzarle a un Aldeano Zombi después de darle una Manzana Dorada para curarlo?',
-                    options: ['Poción de Regeneración', 'Poción de Debilidad arrojadiza', 'Poción de Curación', 'Poción de Fuerza'],
-                    correct: 1,
-                    hint: 'Se elabora con ojo de araña fermentado y debe ser arrojadiza.'
-                  },
-                  {
-                    q: '¿Cuál es la altura (coordenada Y) óptima recomendada en versiones modernas para encontrar Diamantes?',
-                    options: ['Y = 11', 'Y = -58 / -59', 'Y = 0', 'Y = -32'],
-                    correct: 1,
-                    hint: 'Está justo por encima de la capa principal de roca madre (bedrock) en las cuevas profundas.'
-                  },
-                  {
-                    q: 'En Redstone, ¿cuántos ticks de redstone retrasa la señal un Repetidor en su posición predeterminada?',
-                    options: ['1 tick', '2 ticks', '3 ticks', '4 ticks'],
-                    correct: 0,
-                    hint: 'Cada clic derecho adicional aumenta 1 tick hasta un máximo de 4.'
-                  },
-                  {
-                    q: '¿Qué mob hostil soltará un Disco de Música si es eliminado por la flecha de un Esqueleto?',
-                    options: ['Zombi', 'Creeper', 'Enderman', 'Bruja'],
-                    correct: 1,
-                    hint: 'Es el mob verde explosivo más icónico del juego.'
-                  },
-                  {
-                    q: '¿Cuánto tiempo dura exactamente un día completo en Minecraft (ciclo día + noche en tiempo real)?',
-                    options: ['10 minutos', '15 minutos', '20 minutos', '24 minutos'],
-                    correct: 2,
-                    hint: 'Equivale a 24,000 ticks de juego a razón de 20 ticks por segundo.'
-                  },
-                  {
-                    q: '¿Cuál es el bloque con mayor resistencia a explosiones que puede ser movido por un pistón normal?',
-                    options: ['Obsidiana', 'Bloque de Netherite', 'Escombros ancestrales (Ancient Debris)', 'Mesa de encantamientos'],
-                    correct: 2,
-                    hint: 'A diferencia de la obsidiana y el bloque de netherite, este mineral del Nether sí es empujable por pistones.'
-                  },
-                  {
-                    q: '¿Qué ocurre si intentas dormir en una cama dentro de la dimensión del End?',
-                    options: ['Duermes normalmente', 'No pasa nada y sale un mensaje en el chat', 'La cama explota con potencia mayor a una TNT', 'Aparece un Enderman hostil'],
-                    correct: 2,
-                    hint: 'Es una técnica famosa usada por speedrunners para derrotar al Dragón.'
-                  },
-                  {
-                    q: '¿Cuántos ojos de Ender como máximo puede tener ya colocados un marco del Portal al End al generarse naturalmente?',
-                    options: ['3 ojos', '5 ojos', '11 ojos', '12 ojos (ya encendido, probabilidad 1 entre un billón)'],
-                    correct: 3,
-                    hint: 'Cada uno de los 12 marcos tiene un 10% independiente de aparecer con un ojo.'
-                  },
-                  {
-                    q: '¿Qué bloque emite una señal de Redstone de intensidad 15 cuando un Comparador lee un Pastel (Cake) entero sin comer?',
-                    options: ['Intensidad 7', 'Intensidad 12', 'Intensidad 14', 'Intensidad 15'],
-                    correct: 2,
-                    hint: 'Un pastel entero tiene 7 porciones y cada porción aporta 2 niveles de señal al comparador.'
-                  }
-                ],
-                bonus: {
-                  q: 'PREGUNTA BONUS: Según el mito más famoso de la comunidad de Minecraft, ¿cómo se llama el supuesto hermano fantasma de Notch con ojos blancos?',
-                  options: ['Entity 303', 'Herobrine', 'Null', 'Dreadlord'],
-                  correct: 1,
-                  hint: 'Aparecía en las notas de actualización antiguas con la frase "Removed..."'
-                }
+                "id": "sc-1797348469063",
+                "name": "Yisus",
+                "points": 6600,
+                "note": "El casi perfecto"
+              },
+              {
+                "id": "sc-1797348494609",
+                "name": "Zaiko",
+                "points": 4600,
+                "note": "El primero que llegó lejos"
+              },
+              {
+                "id": "sc-1797348508281",
+                "name": "Nightmare",
+                "points": 4600,
+                "note": "Iguala a zaiko"
+              },
+              {
+                "id": "sc-1797348518574",
+                "name": "Webiz",
+                "points": 2000,
+                "note": "Esperaba mas"
               }
-            ]
+            ],
+            "quizzes": []
           }
         ]
       };
@@ -888,7 +721,7 @@
     /*************************************************************************
      * 4. ESTADO DE NAVEGACIÓN Y PARTIDA EN CURSO
      *************************************************************************/
-    let currentView = 'home'; // 'home' | 'section' | 'editor' | 'play'
+    let currentView = 'home';
     let activeSectionId = null;
     let editingQuizId = null;
     let editingScoreId = null;
@@ -1137,7 +970,6 @@
 
       root.innerHTML = `
         <div class="space-y-8">
-          <!-- HERO CON ESPACIO DE LOGO EDITABLE DEL PINGÜINO -->
           <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900/90 via-sky-950/80 to-orange-950/45 border border-orange-400/30 p-6 sm:p-10 shadow-2xl backdrop-blur-sm">
             <div class="flex flex-col md:flex-row items-center justify-between gap-8">
               <div class="text-center md:text-left max-w-2xl">
@@ -1164,7 +996,6 @@
                 </div>
               </div>
 
-              <!-- ESPACIO PARA EL LOGO / FOTO DE PERFIL DEL PINGÜINO -->
               <div class="flex flex-col items-center shrink-0">
                 <div class="relative">
                   <img
@@ -1184,7 +1015,6 @@
             </div>
           </div>
 
-          <!-- SELECCIÓN DE SECCIONES -->
           <div>
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-xl sm:text-2xl font-black text-white">Selecciona una Sección</h2>
@@ -1339,7 +1169,6 @@
 
       root.innerHTML = `
         <div class="space-y-6">
-          <!-- CABECERA DE SECCIÓN -->
           <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-xl">
             <div class="flex items-center gap-4">
               <button onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300 transition">
@@ -1359,7 +1188,6 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- COLUMNA IZQUIERDA: CUESTIONARIOS -->
             <div class="lg:col-span-7 space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-lg font-black text-white">📋 Cuestionarios de ${escapeHtml(sec.name)}</h3>
@@ -1370,7 +1198,6 @@
               </div>
             </div>
 
-            <!-- COLUMNA DERECHA: TABLA DE PUNTAJES EDITABLE -->
             <div class="lg:col-span-5">
               <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl">
                 <div class="flex items-center justify-between gap-2 mb-4">
@@ -1494,7 +1321,6 @@
             ${questionsFields}
           </div>
 
-          <!-- PREGUNTA BONUS -->
           <div class="bg-gradient-to-br from-indigo-950/90 to-purple-950/80 border-2 border-purple-400/50 rounded-3xl p-6 space-y-3 shadow-xl">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="px-3.5 py-1 rounded-full bg-purple-500/25 border border-purple-300/40 text-purple-200 text-xs font-black uppercase tracking-wider">
@@ -1588,15 +1414,15 @@
         sectionId: sec.id,
         quiz,
         playerName: quiz.player || 'Invitado',
-        currentIndex: 0, // 0..12 para las 13 preguntas, 13 para Bonus
+        currentIndex: 0,
         score: 0,
-        phase: 'playing', // 'playing' | 'won_prompt_bonus' | 'bonus_playing' | 'gameover' | 'final_victory'
+        phase: 'playing',
         shieldArmed: false,
         hintRevealed: false,
         eliminatedOptions: [],
         answeredLocked: false,
         selectedOption: null,
-        lastResultType: null, // 'correct' | 'shield_saved' | 'wrong'
+        lastResultType: null,
         lifelines: {
           shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false },
           hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false },
@@ -1622,7 +1448,6 @@
       saveAppData();
     }
 
-    // COMODÍN 1: ESCUDO (500 pts solo si fallas)
     function useLifelineShield() {
       if (!gameState || gameState.answeredLocked || gameState.phase !== 'playing') return;
       const lf = gameState.lifelines.shield;
@@ -1635,7 +1460,6 @@
       render();
     }
 
-    // COMODÍN 2: PISTA (-300 pts)
     function useLifelineHint() {
       if (!gameState || gameState.answeredLocked) return;
       const lf = gameState.lifelines.hint;
@@ -1649,7 +1473,6 @@
       render();
     }
 
-    // COMODÍN 3: 50/50 (-500 pts)
     function useLifelineFifty() {
       if (!gameState || gameState.answeredLocked) return;
       const lf = gameState.lifelines.fifty;
@@ -1660,7 +1483,6 @@
         : gameState.quiz.questions[gameState.currentIndex];
 
       const wrongIndices = [0, 1, 2, 3].filter(i => i !== currentQ.correct);
-      // Mezclar y tomar 2 incorrectas
       wrongIndices.sort(() => Math.random() - 0.5);
       gameState.eliminatedOptions = wrongIndices.slice(0, 2);
 
@@ -1671,7 +1493,6 @@
       render();
     }
 
-    // COMODÍN 4: LLAMADA DE DISCORD (-1000 pts + CONTADOR 60s)
     function useLifelineDiscord() {
       if (!gameState || gameState.answeredLocked) return;
       const lf = gameState.lifelines.discord;
@@ -1732,13 +1553,11 @@
       closeModal('modal-discord-timer');
     }
 
-    // COMODÍN 5: RULETA (-1000 pts + RECARGA UN COMODÍN YA GASTADO)
     function useLifelineRoulette() {
       if (!gameState || gameState.answeredLocked) return;
       const lf = gameState.lifelines.roulette;
       if (lf.used) return;
 
-      // Buscar comodines gastados (excluyendo la propia ruleta y un escudo activo en este turno)
       const candidates = Object.values(gameState.lifelines).filter(item => {
         if (item.id === 'roulette') return false;
         if (item.id === 'shield' && gameState.shieldArmed) return false;
@@ -1786,7 +1605,6 @@
       closeModal('modal-roulette');
     }
 
-    // RESPONDER UNA OPCIÓN (A, B, C, D)
     function submitAnswer(optionIdx) {
       if (!gameState || gameState.answeredLocked) return;
       if (gameState.eliminatedOptions.includes(optionIdx)) return;
@@ -1816,7 +1634,6 @@
         return;
       }
 
-      // Preguntas normales 1 a 13
       const qObj = gameState.quiz.questions[gameState.currentIndex];
       const slot = QUESTION_SLOTS[gameState.currentIndex];
       const isCorrect = optionIdx === qObj.correct;
@@ -1825,7 +1642,6 @@
         gameState.score += slot.points;
         gameState.lastResultType = 'correct';
         if (gameState.shieldArmed) {
-          // El escudo se consume sin restar los 500 pts porque acertó
           gameState.shieldArmed = false;
           showToast('🛡️ Escudo consumido sin penalización por acertar', 'success');
         }
@@ -1835,7 +1651,6 @@
 
         setTimeout(() => {
           if (gameState.currentIndex + 1 >= 13) {
-            // Completó la pregunta 13 (Imposible) -> ¡GANASTE! + Oferta de Bonus
             gameState.phase = 'won_prompt_bonus';
             playSoundBonusUnlock();
             render();
@@ -1850,9 +1665,7 @@
           }
         }, 1450);
       } else {
-        // Respuesta incorrecta
         if (gameState.shieldArmed) {
-          // ¡EL ESCUDO LO SALVA! Pantalla naranja + sonido metálico + -500 pts
           gameState.shieldArmed = false;
           gameState.score -= 500;
           gameState.lastResultType = 'shield_saved';
@@ -1877,7 +1690,6 @@
             }
           }, 1800);
         } else {
-          // GAME OVER (A una sola vida, guarda puntos alcanzados hasta aquí)
           gameState.lastResultType = 'wrong';
           triggerScreenFlash('anim-flash-red', true);
           playSoundGameOver();
@@ -1917,7 +1729,6 @@
         return;
       }
 
-      // PANTALLA GAME OVER (ROJO)
       if (gameState.phase === 'gameover') {
         root.innerHTML = `
           <div class="rounded-3xl bg-gradient-to-b from-rose-950 via-red-950 to-slate-950 border-2 border-rose-500/70 p-8 sm:p-12 text-center shadow-2xl shadow-rose-600/30 max-w-2xl mx-auto">
@@ -1946,7 +1757,6 @@
         return;
       }
 
-      // PANTALLA DESBLOQUEO DE BONUS (MORADO Y DORADO)
       if (gameState.phase === 'won_prompt_bonus') {
         root.innerHTML = `
           <div class="rounded-3xl bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 border-2 border-purple-400/70 p-8 sm:p-12 text-center shadow-2xl shadow-purple-500/30 max-w-2xl mx-auto">
@@ -1979,7 +1789,6 @@
         return;
       }
 
-      // PANTALLA VICTORIA FINAL (MORADO)
       if (gameState.phase === 'final_victory') {
         root.innerHTML = `
           <div class="rounded-3xl bg-gradient-to-br from-purple-950 via-fuchsia-950/90 to-slate-950 border-2 border-amber-400/70 p-8 sm:p-12 text-center shadow-2xl shadow-purple-600/35 max-w-2xl mx-auto">
@@ -2008,7 +1817,6 @@
         return;
       }
 
-      // PANTALLA DE PREGUNTA ACTIVA (NORMAL O BONUS ESPACIAL)
       const isBonus = gameState.phase === 'bonus_playing';
       const currentQ = isBonus ? gameState.quiz.bonus : gameState.quiz.questions[gameState.currentIndex];
       const slot = isBonus
@@ -2017,7 +1825,6 @@
 
       const letters = ['A', 'B', 'C', 'D'];
 
-      // Sidebar de los 5 Comodines
       const lifelinesList = Object.values(gameState.lifelines).map(lf => {
         const isShieldActiveNow = lf.id === 'shield' && gameState.shieldArmed;
         const disabled = lf.used || gameState.answeredLocked || (isBonus && lf.id === 'shield');
@@ -2058,7 +1865,6 @@
         `;
       }).join('');
 
-      // Botones de opciones A, B, C, D
       const optionsHtml = currentQ.options.map((optText, idx) => {
         const isEliminated = gameState.eliminatedOptions.includes(idx);
         let optClass = isBonus
@@ -2095,7 +1901,6 @@
 
       root.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- PANEL IZQUIERDO: LOS 5 COMODINES -->
           <aside class="lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 shadow-xl space-y-3">
             <div class="flex items-center justify-between px-1">
               <span class="text-xs font-black uppercase tracking-wider text-slate-400">🧰 Comodines</span>
@@ -2111,12 +1916,10 @@
             </div>
           </aside>
 
-          <!-- PANEL CENTRAL: PREGUNTA Y RESPUESTAS -->
           <section class="lg:col-span-9 rounded-3xl border ${isBonus ? 'space-bg border-purple-400/60 shadow-purple-500/20' : 'bg-slate-900/95 border-slate-800'} p-6 sm:p-8 shadow-2xl relative">
             ${isBonus ? '<div class="space-stars"></div><div class="space-stars-2"></div>' : ''}
 
             <div class="relative z-10">
-              <!-- Barra Superior de Estado -->
               <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b ${isBonus ? 'border-purple-400/30' : 'border-slate-800'}">
                 <div class="flex items-center gap-2.5 flex-wrap">
                   <span class="px-3.5 py-1.5 rounded-full border text-xs font-black uppercase tracking-wider ${slot.badge}">
@@ -2144,14 +1947,12 @@
                 </div>
               </div>
 
-              <!-- Enunciado de la Pregunta -->
               <div class="mb-6">
                 <h2 class="text-xl sm:text-2xl font-black text-white leading-snug">
                   ${escapeHtml(currentQ.q)}
                 </h2>
               </div>
 
-              <!-- Pista desplegada si usó el comodín -->
               ${gameState.hintRevealed ? `
                 <div class="mb-6 p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-xs sm:text-sm flex items-start gap-3">
                   <span class="text-xl">💡</span>
@@ -2162,7 +1963,6 @@
                 </div>
               ` : ''}
 
-              <!-- Opciones A, B, C, D -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 ${optionsHtml}
               </div>
