@@ -2014,5 +2014,63 @@
       render();
     });
   </script>
+  <!-- Reproductor de Música de Fondo -->
+<div id="music-player" style="position: fixed; bottom: 20px; right: 20px; background: rgba(20, 20, 25, 0.9); color: #fff; padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-family: sans-serif; box-shadow: 0 4px 15px rgba(0,0,0,0.4); z-index: 9999;">
+  <button id="play-pause-btn" style="background: #4f46e5; color: white; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: bold;">▶ Play</button>
+  <button id="next-btn" style="background: #374151; color: white; border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer;" title="Siguiente pista">⏭</button>
+  <span id="track-name" style="font-size: 13px; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Pista 1</span>
+  <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.5" style="width: 65px; cursor: pointer;" title="Volumen">
+</div>
+
+<audio id="bg-audio"></audio>
+
+<script>
+  // Lista de tus 2 canciones (asegúrate de que los nombres y extensiones coincidan)
+  const playlist = [
+    { title: "Pista 1 - Lo-Fi Chill", src: "musica/pista1.mp3" },
+    { title: "Pista 2 - Ambiental", src: "musica/pista2.mp3" }
+  ];
+
+  let currentTrack = 0;
+  const audio = document.getElementById("bg-audio");
+  const playPauseBtn = document.getElementById("play-pause-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const trackName = document.getElementById("track-name");
+  const volumeSlider = document.getElementById("volume-slider");
+
+  // Cargar la primera canción y ajustar volumen inicial al 50%
+  audio.src = playlist[currentTrack].src;
+  trackName.textContent = playlist[currentTrack].title;
+  audio.volume = volumeSlider.value;
+
+  // Botón Play / Pausa
+  playPauseBtn.addEventListener("click", () => {
+    if (audio.paused) {
+      audio.play();
+      playPauseBtn.textContent = "⏸ Pausa";
+    } else {
+      audio.pause();
+      playPauseBtn.textContent = "▶ Play";
+    }
+  });
+
+  // Función para cambiar de pista
+  function nextTrack() {
+    currentTrack = (currentTrack + 1) % playlist.length;
+    audio.src = playlist[currentTrack].src;
+    trackName.textContent = playlist[currentTrack].title;
+    audio.play();
+    playPauseBtn.textContent = "⏸ Pausa";
+  }
+
+  // Cambiar con el botón o automáticamente cuando termine una canción
+  nextBtn.addEventListener("click", nextTrack);
+  audio.addEventListener("ended", nextTrack);
+
+  // Control de volumen
+  volumeSlider.addEventListener("input", (e) => {
+    audio.volume = e.target.value;
+  });
+</script>
 </body>
 </html>
