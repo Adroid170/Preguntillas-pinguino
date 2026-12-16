@@ -13,91 +13,36 @@
       font-family: 'Inter', sans-serif;
     }
 
-    /* Fondo animado de la Antártida (cielo frío, agua polar e icebergs flotantes) */
-    .antarctica-backdrop {
+    /* Capa de fondos dinámicos (inicio.mp4, Preguntas.jpg, bonus.mp4) */
+    .stage-backdrop {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      background: linear-gradient(
-        180deg,
-        #071829 0%,
-        #0e2e4a 38%,
-        #164863 62%,
-        #092136 63%,
-        #051322 100%
-      );
+      background-color: #050b14;
     }
 
-    .antarctica-aurora {
+    .stage-media {
       position: absolute;
-      top: -15%;
-      left: -10%;
-      width: 120%;
-      height: 55%;
-      background:
-        radial-gradient(ellipse at 25% 35%, rgba(56, 189, 248, 0.22), transparent 60%),
-        radial-gradient(ellipse at 72% 28%, rgba(251, 146, 60, 0.14), transparent 55%),
-        radial-gradient(ellipse at 50% 50%, rgba(125, 211, 252, 0.16), transparent 65%);
-      filter: blur(24px);
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      filter: blur(5px);
+      transform: scale(1.04);
+      transition: opacity 0.45s ease;
     }
 
-    .antarctica-horizon-glow {
+    .stage-media.is-active {
+      opacity: 1;
+    }
+
+    .stage-scrim {
       position: absolute;
-      left: 0;
-      right: 0;
-      top: 61.5%;
-      height: 18px;
-      background: linear-gradient(90deg, rgba(186, 230, 253, 0.08), rgba(125, 211, 252, 0.28), rgba(251, 146, 60, 0.16), rgba(186, 230, 253, 0.08));
-      filter: blur(6px);
-    }
-
-    .antarctica-water-ripples {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      top: 62.5%;
-      background:
-        repeating-linear-gradient(
-          180deg,
-          rgba(186, 230, 253, 0.05) 0px,
-          rgba(186, 230, 253, 0.05) 2px,
-          transparent 2px,
-          transparent 14px
-        );
-      opacity: 0.55;
-    }
-
-    .iceberg-drift-slow {
-      animation: driftIcebergSlow 46s linear infinite;
-    }
-
-    .iceberg-drift-mid {
-      animation: driftIcebergMid 32s linear infinite;
-    }
-
-    .iceberg-drift-fast {
-      animation: driftIcebergFast 24s linear infinite reverse;
-    }
-
-    @keyframes driftIcebergSlow {
-      0% { transform: translateX(-28vw) translateY(0px); }
-      50% { transform: translateX(42vw) translateY(-3px); }
-      100% { transform: translateX(115vw) translateY(0px); }
-    }
-
-    @keyframes driftIcebergMid {
-      0% { transform: translateX(-25vw) translateY(0px); }
-      50% { transform: translateX(48vw) translateY(3px); }
-      100% { transform: translateX(118vw) translateY(0px); }
-    }
-
-    @keyframes driftIcebergFast {
-      0% { transform: translateX(-22vw) translateY(0px); }
-      50% { transform: translateX(45vw) translateY(-2px); }
-      100% { transform: translateX(115vw) translateY(0px); }
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(2, 6, 23, 0.25) 0%, rgba(2, 6, 23, 0.6) 100%);
     }
 
     @keyframes floatPenguin {
@@ -135,43 +80,6 @@
       animation: shakeScreen 0.45s ease-in-out;
     }
 
-    /* Fondo espacial animado para la Pregunta Bonus */
-    .space-bg {
-      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
-      position: relative;
-      overflow: hidden;
-    }
-    .space-stars, .space-stars-2 {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-repeat: repeat;
-    }
-    .space-stars {
-      background-image:
-        radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 80px 120px, #38bdf8, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 160px 60px, #e879f9, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 220px 180px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 300px 90px, #fde047, rgba(0,0,0,0));
-      background-size: 340px 240px;
-      animation: driftStars 28s linear infinite;
-      opacity: 0.9;
-    }
-    .space-stars-2 {
-      background-image:
-        radial-gradient(1px 1px at 50px 80px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 140px 190px, #c084fc, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 260px 40px, #7dd3fc, rgba(0,0,0,0));
-      background-size: 290px 260px;
-      animation: driftStars 45s linear infinite reverse;
-      opacity: 0.65;
-    }
-    @keyframes driftStars {
-      from { transform: translateY(0px); }
-      to { transform: translateY(-240px); }
-    }
-
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
@@ -181,33 +89,12 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-orange-400 selection:text-slate-950 relative">
 
-  <!-- FONDO ANIMADO DE LA ANTÁRTIDA CON ICEBERGS -->
-  <div class="antarctica-backdrop" aria-hidden="true">
-    <div class="antarctica-aurora"></div>
-    <div class="antarctica-horizon-glow"></div>
-    <div class="antarctica-water-ripples"></div>
-
-    <!-- Iceberg lejano / grande -->
-    <svg class="iceberg-drift-slow absolute top-[50%] left-0 w-56 sm:w-72 h-32 opacity-45" viewBox="0 0 280 120" fill="none">
-      <polygon points="20,76 75,24 132,48 185,18 255,76" fill="#bae6fd" fill-opacity="0.55" />
-      <polygon points="75,24 132,48 105,76 20,76" fill="#e0f2fe" fill-opacity="0.7" />
-      <polygon points="185,18 255,76 165,76" fill="#7dd3fc" fill-opacity="0.45" />
-      <polygon points="20,76 255,76 225,112 52,112" fill="#0ea5e9" fill-opacity="0.22" />
-    </svg>
-
-    <!-- Iceberg mediano con reflejo frío y toque cálido en horizonte -->
-    <svg class="iceberg-drift-mid absolute top-[55%] left-0 w-40 sm:w-52 h-24 opacity-60" viewBox="0 0 220 96" fill="none">
-      <polygon points="24,60 68,20 116,42 154,26 196,60" fill="#e0f2fe" fill-opacity="0.72" />
-      <polygon points="116,42 154,26 196,60 112,60" fill="#7dd3fc" fill-opacity="0.5" />
-      <polygon points="24,60 196,60 172,88 48,88" fill="#38bdf8" fill-opacity="0.25" />
-    </svg>
-
-    <!-- Iceberg cercano -->
-    <svg class="iceberg-drift-fast absolute top-[61%] left-0 w-32 sm:w-44 h-20 opacity-55" viewBox="0 0 190 80" fill="none">
-      <polygon points="16,48 56,16 104,34 168,48" fill="#f0f9ff" fill-opacity="0.75" />
-      <polygon points="104,34 168,48 92,48" fill="#bae6fd" fill-opacity="0.5" />
-      <polygon points="16,48 168,48 144,74 38,74" fill="#0284c7" fill-opacity="0.28" />
-    </svg>
+  <!-- FONDOS DINÁMICOS DE LA PÁGINA -->
+  <div class="stage-backdrop" aria-hidden="true">
+    <video id="bg-video-inicio" class="stage-media" src="assets/fondos/inicio.mp4" autoplay loop muted playsinline preload="metadata"></video>
+    <img id="bg-img-preguntas" class="stage-media" src="assets/fondos/Preguntas.jpg" alt="" />
+    <video id="bg-video-bonus" class="stage-media" src="assets/fondos/bonus.mp4" autoplay loop muted playsinline preload="metadata"></video>
+    <div class="stage-scrim"></div>
   </div>
 
   <!-- Capa global para destellos visuales (Verde, Naranja, Rojo) -->
@@ -377,6 +264,44 @@
   </div>
 
   <script>
+    /*************************************************************************
+     * 0. CONTROLADOR DE FONDOS POR ESTADO (inicio.mp4 / Preguntas.jpg / bonus.mp4)
+     *************************************************************************/
+    function syncStageBackdrop() {
+      const inicioVid = document.getElementById('bg-video-inicio');
+      const preguntasImg = document.getElementById('bg-img-preguntas');
+      const bonusVid = document.getElementById('bg-video-bonus');
+      if (!inicioVid || !preguntasImg || !bonusVid) return;
+
+      let activeMode = 'inicio';
+      if (currentView === 'play' && gameState) {
+        if (
+          gameState.phase === 'bonus_playing' ||
+          gameState.phase === 'won_prompt_bonus' ||
+          gameState.phase === 'final_victory'
+        ) {
+          activeMode = 'bonus';
+        } else {
+          activeMode = 'preguntas';
+        }
+      }
+
+      inicioVid.classList.toggle('is-active', activeMode === 'inicio');
+      preguntasImg.classList.toggle('is-active', activeMode === 'preguntas');
+      bonusVid.classList.toggle('is-active', activeMode === 'bonus');
+
+      if (activeMode === 'inicio') {
+        inicioVid.play().catch(() => {});
+        bonusVid.pause();
+      } else if (activeMode === 'bonus') {
+        bonusVid.play().catch(() => {});
+        inicioVid.pause();
+      } else {
+        inicioVid.pause();
+        bonusVid.pause();
+      }
+    }
+
     /*************************************************************************
      * 1. MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API - SIN URLs EXTERNAS)
      *************************************************************************/
@@ -990,7 +915,7 @@
         const theme = getThemeClasses(sec.color);
         const topPlayer = [...sec.leaderboard].sort((a, b) => b.points - a.points)[0];
         return `
-          <div onclick="openSection('${sec.id}')" class="group cursor-pointer bg-slate-900/90 border-2 ${theme.border} rounded-3xl p-6 shadow-xl ${theme.glow} transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between">
+          <div onclick="openSection('${sec.id}')" class="group cursor-pointer bg-slate-900/85 backdrop-blur-sm border-2 ${theme.border} rounded-3xl p-6 shadow-xl ${theme.glow} transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between">
             <div>
               <div class="flex items-start justify-between gap-3 mb-4">
                 <div class="w-16 h-16 rounded-2xl bg-slate-950/90 border border-slate-800/90 p-2 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
@@ -1006,11 +931,11 @@
                 </div>
               </div>
               <h3 class="text-2xl font-black text-white group-hover:text-cyan-300 transition mb-1.5">${escapeHtml(sec.name)}</h3>
-              <p class="text-sm text-slate-400 leading-relaxed mb-5">${escapeHtml(sec.description)}</p>
+              <p class="text-sm text-slate-300/85 leading-relaxed mb-5">${escapeHtml(sec.description)}</p>
             </div>
 
             <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2">
-              <div class="text-xs text-slate-400">
+              <div class="text-xs text-slate-300/80">
                 ${topPlayer
                   ? `👑 Líder: <strong class="text-amber-300">${escapeHtml(topPlayer.name)}</strong> (${topPlayer.points} pts)`
                   : '👑 Tabla sin récords aún'}
@@ -1025,7 +950,7 @@
 
       root.innerHTML = `
         <div class="space-y-8">
-          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900/90 via-sky-950/80 to-orange-950/45 border border-orange-400/30 p-6 sm:p-10 shadow-2xl backdrop-blur-sm">
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900/85 via-sky-950/75 to-orange-950/45 border border-orange-400/30 p-6 sm:p-10 shadow-2xl backdrop-blur-sm">
             <div class="flex flex-col md:flex-row items-center justify-between gap-8">
               <div class="text-center md:text-left max-w-2xl">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-400/40 text-orange-300 text-xs font-extrabold uppercase tracking-wider mb-4">
@@ -1034,7 +959,7 @@
                 <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight mb-3">
                   Las Preguntillas del <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-cyan-200 to-orange-400">Pingüino</span>
                 </h1>
-                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed mb-6">
                   13 preguntas de dificultad progresiva (<strong>Fácil</strong> a <strong>Imposible</strong>) por <strong>6900 pts</strong>, 5 comodines estratégicos en vivo y una <strong>Pregunta Bonus</strong> opcional de <strong>+100 pts</strong> para alcanzar la gloria de los <strong>7000 puntos</strong>.
                 </p>
                 <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
@@ -1068,8 +993,8 @@
 
           <div>
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl sm:text-2xl font-black text-white">Selecciona una Sección</h2>
-              <span class="text-xs font-bold text-slate-400">${appData.sections.length} secciones disponibles</span>
+              <h2 class="text-xl sm:text-2xl font-black text-white drop-shadow">Selecciona una Sección</h2>
+              <span class="text-xs font-bold text-slate-200 bg-slate-950/70 px-3 py-1 rounded-full border border-slate-800">${appData.sections.length} secciones disponibles</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               ${sectionsHtml}
@@ -1191,7 +1116,7 @@
         ? sec.quizzes.map(q => {
             const isLocked = hasLostQuiz(q.id);
             return `
-            <div class="bg-slate-900 border ${isLocked ? 'border-rose-500/40' : 'border-slate-800 hover:border-cyan-500/50'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition shadow-lg">
+            <div class="bg-slate-900/90 backdrop-blur-sm border ${isLocked ? 'border-rose-500/40' : 'border-slate-800 hover:border-cyan-500/50'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition shadow-lg">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
                   <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold">
@@ -1221,14 +1146,14 @@
             </div>
           `;
           }).join('')
-        : `<div class="rounded-2xl border-2 border-dashed border-slate-800 p-8 text-center">
-            <p class="text-slate-400 text-sm mb-3">No hay cuestionarios creados en esta sección todavía.</p>
+        : `<div class="rounded-2xl border-2 border-dashed border-slate-700/80 bg-slate-950/70 backdrop-blur-sm p-8 text-center">
+            <p class="text-slate-300 text-sm mb-3">No hay cuestionarios creados en esta sección todavía.</p>
             <button onclick="openQuizEditor(null)" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm">➕ Crear Primer Quiz</button>
           </div>`;
 
       root.innerHTML = `
         <div class="space-y-6">
-          <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+          <div class="bg-slate-900/90 backdrop-blur-sm border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-xl">
             <div class="flex items-center gap-4">
               <button onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300 transition">
                 ← Volver
@@ -1249,8 +1174,8 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-7 space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-lg font-black text-white">📋 Cuestionarios de ${escapeHtml(sec.name)}</h3>
-                <span class="text-xs text-slate-400">${sec.quizzes.length} disponibles</span>
+                <h3 class="text-lg font-black text-white drop-shadow">📋 Cuestionarios de ${escapeHtml(sec.name)}</h3>
+                <span class="text-xs text-slate-200 bg-slate-950/70 px-3 py-1 rounded-full border border-slate-800">${sec.quizzes.length} disponibles</span>
               </div>
               <div class="grid grid-cols-1 gap-4">
                 ${quizzesCards}
@@ -1258,7 +1183,7 @@
             </div>
 
             <div class="lg:col-span-5">
-              <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl">
+              <div class="bg-slate-900/90 backdrop-blur-sm border border-slate-800 rounded-3xl p-5 shadow-xl">
                 <div class="flex items-center justify-between gap-2 mb-4">
                   <div>
                     <h3 class="text-lg font-black text-white">🏆 Tabla de Puntajes</h3>
@@ -1313,7 +1238,7 @@
         };
         const letters = ['A', 'B', 'C', 'D'];
         return `
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="bg-slate-900/90 backdrop-blur-sm border border-slate-800 rounded-2xl p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center text-xs font-black text-white">${idx + 1}</span>
@@ -1355,7 +1280,7 @@
       const root = document.getElementById('app-root');
       root.innerHTML = `
         <div class="space-y-6 max-w-4xl mx-auto">
-          <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div class="bg-slate-900/90 backdrop-blur-sm border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl font-black text-white">${existing ? '✏️ Editar Cuestionario' : '➕ Crear Próximo Quiz'} (${escapeHtml(sec.name)})</h2>
               <p class="text-xs text-slate-400">Completa las 13 preguntas progresivas y la Pregunta Bonus final de comunidad.</p>
@@ -1365,7 +1290,7 @@
             </button>
           </div>
 
-          <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-900/90 backdrop-blur-sm border border-slate-800 rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Título del Cuestionario</label>
               <input id="ed-quiz-title" type="text" value="${escapeHtml(titleVal)}" placeholder="Ej: Especial Diego - Minecraft" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-cyan-400 focus:outline-none" />
@@ -1380,7 +1305,7 @@
             ${questionsFields}
           </div>
 
-          <div class="bg-gradient-to-br from-indigo-950/90 to-purple-950/80 border-2 border-purple-400/50 rounded-3xl p-6 space-y-3 shadow-xl">
+          <div class="bg-gradient-to-br from-indigo-950/90 to-purple-950/85 backdrop-blur-sm border-2 border-purple-400/50 rounded-3xl p-6 space-y-3 shadow-xl">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="px-3.5 py-1 rounded-full bg-purple-500/25 border border-purple-300/40 text-purple-200 text-xs font-black uppercase tracking-wider">
                 🌌 Pregunta Bonus Opcional (+100 pts extra)
@@ -1797,7 +1722,7 @@
 
       if (gameState.phase === 'gameover') {
         root.innerHTML = `
-          <div class="rounded-3xl bg-gradient-to-b from-rose-950 via-red-950 to-slate-950 border-2 border-rose-500/70 p-8 sm:p-12 text-center shadow-2xl shadow-rose-600/30 max-w-2xl mx-auto">
+          <div class="rounded-3xl bg-gradient-to-b from-rose-950/95 via-red-950/95 to-slate-950/95 backdrop-blur-sm border-2 border-rose-500/70 p-8 sm:p-12 text-center shadow-2xl shadow-rose-600/30 max-w-2xl mx-auto">
             <div class="text-6xl mb-4">☠ </div>
             <div class="inline-block px-4 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-black uppercase tracking-widest mb-3">
               Sin vidas restantes • Quiz bloqueado para este jugador
@@ -1825,7 +1750,7 @@
 
       if (gameState.phase === 'won_prompt_bonus') {
         root.innerHTML = `
-          <div class="rounded-3xl bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 border-2 border-purple-400/70 p-8 sm:p-12 text-center shadow-2xl shadow-purple-500/30 max-w-2xl mx-auto">
+          <div class="rounded-3xl bg-gradient-to-br from-purple-950/85 via-indigo-950/85 to-slate-950/90 backdrop-blur-sm border-2 border-purple-400/70 p-8 sm:p-12 text-center shadow-2xl shadow-purple-500/30 max-w-2xl mx-auto">
             <div class="text-6xl mb-4">👑</div>
             <div class="inline-block px-4 py-1 rounded-full bg-purple-500/25 border border-purple-300/40 text-purple-200 text-xs font-black uppercase tracking-widest mb-3">
               ¡Superaste las 13 preguntas!
@@ -1857,7 +1782,7 @@
 
       if (gameState.phase === 'final_victory') {
         root.innerHTML = `
-          <div class="rounded-3xl bg-gradient-to-br from-purple-950 via-fuchsia-950/90 to-slate-950 border-2 border-amber-400/70 p-8 sm:p-12 text-center shadow-2xl shadow-purple-600/35 max-w-2xl mx-auto">
+          <div class="rounded-3xl bg-gradient-to-br from-purple-950/85 via-fuchsia-950/85 to-slate-950/90 backdrop-blur-sm border-2 border-amber-400/70 p-8 sm:p-12 text-center shadow-2xl shadow-purple-600/35 max-w-2xl mx-auto">
             <div class="text-6xl mb-4">🏆</div>
             <div class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-black uppercase tracking-widest mb-3">
               Campeón de Las Preguntillas del Pingüino
@@ -1894,7 +1819,7 @@
       const lifelinesList = Object.values(gameState.lifelines).map(lf => {
         const isShieldActiveNow = lf.id === 'shield' && gameState.shieldArmed;
         const disabled = lf.used || gameState.answeredLocked || (isBonus && lf.id === 'shield');
-        let btnStyle = 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-white';
+        let btnStyle = 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-white';
         let statusTag = `-${lf.cost} pts`;
 
         if (isShieldActiveNow) {
@@ -1934,20 +1859,20 @@
       const optionsHtml = currentQ.options.map((optText, idx) => {
         const isEliminated = gameState.eliminatedOptions.includes(idx);
         let optClass = isBonus
-          ? 'bg-slate-950/80 hover:bg-purple-900/50 border-purple-400/40 text-white'
-          : 'bg-slate-950/90 hover:bg-slate-800 border-slate-700/90 text-white';
+          ? 'bg-slate-950/85 hover:bg-purple-900/60 border-purple-400/45 text-white'
+          : 'bg-slate-950/85 hover:bg-slate-800/95 border-slate-700/90 text-white';
 
         if (isEliminated) {
-          optClass = 'bg-slate-950/30 border-slate-800/40 text-slate-600 line-through opacity-40 cursor-not-allowed';
+          optClass = 'bg-slate-950/40 border-slate-800/50 text-slate-500 line-through opacity-40 cursor-not-allowed';
         } else if (gameState.answeredLocked) {
           if (idx === currentQ.correct) {
-            optClass = 'bg-emerald-600/35 border-emerald-400 text-emerald-100 ring-2 ring-emerald-400';
+            optClass = 'bg-emerald-600/40 border-emerald-400 text-emerald-100 ring-2 ring-emerald-400';
           } else if (idx === gameState.selectedOption) {
             optClass = gameState.lastResultType === 'shield_saved'
-              ? 'bg-orange-600/35 border-orange-400 text-orange-100 ring-2 ring-orange-400'
-              : 'bg-rose-600/35 border-rose-400 text-rose-100 ring-2 ring-rose-400';
+              ? 'bg-orange-600/40 border-orange-400 text-orange-100 ring-2 ring-orange-400'
+              : 'bg-rose-600/40 border-rose-400 text-rose-100 ring-2 ring-rose-400';
           } else {
-            optClass = 'bg-slate-950/50 border-slate-800 text-slate-500 opacity-60';
+            optClass = 'bg-slate-950/60 border-slate-800 text-slate-500 opacity-60';
           }
         }
 
@@ -1955,7 +1880,7 @@
           <button
             onclick="submitAnswer(${idx})"
             ${isEliminated || gameState.answeredLocked ? 'disabled' : ''}
-            class="w-full p-4 rounded-2xl border-2 text-left transition-all flex items-center gap-3.5 ${optClass}"
+            class="w-full p-4 rounded-2xl border-2 text-left transition-all flex items-center gap-3.5 backdrop-blur-sm ${optClass}"
           >
             <span class="w-9 h-9 shrink-0 rounded-xl bg-slate-800/90 border border-slate-600/60 flex items-center justify-center font-black text-sm text-cyan-300">
               ${letters[idx]}
@@ -1967,7 +1892,7 @@
 
       root.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <aside class="lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 shadow-xl space-y-3">
+          <aside class="lg:col-span-3 bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-3xl p-4 shadow-xl space-y-3">
             <div class="flex items-center justify-between px-1">
               <span class="text-xs font-black uppercase tracking-wider text-slate-400">🧰 Comodines</span>
               <span class="text-[11px] font-bold text-cyan-300">1 uso c/u</span>
@@ -1976,22 +1901,20 @@
               ${lifelinesList}
             </div>
             <div class="pt-2 border-t border-slate-800/80">
-              <button onclick="openSection('${gameState.sectionId}')" class="w-full py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-400 hover:text-slate-200 transition">
+              <button onclick="openSection('${gameState.sectionId}')" class="w-full py-2 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-400 hover:text-slate-200 transition">
                 ✖ Abandonar partida
               </button>
             </div>
           </aside>
 
-          <section class="lg:col-span-9 rounded-3xl border ${isBonus ? 'space-bg border-purple-400/60 shadow-purple-500/20' : 'bg-slate-900/95 border-slate-800'} p-6 sm:p-8 shadow-2xl relative">
-            ${isBonus ? '<div class="space-stars"></div><div class="space-stars-2"></div>' : ''}
-
+          <section class="lg:col-span-9 rounded-3xl border ${isBonus ? 'bg-indigo-950/75 backdrop-blur-md border-purple-400/60 shadow-purple-500/20' : 'bg-slate-900/80 backdrop-blur-md border-slate-700/80'} p-6 sm:p-8 shadow-2xl relative">
             <div class="relative z-10">
               <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b ${isBonus ? 'border-purple-400/30' : 'border-slate-800'}">
                 <div class="flex items-center gap-2.5 flex-wrap">
                   <span class="px-3.5 py-1.5 rounded-full border text-xs font-black uppercase tracking-wider ${slot.badge}">
                     ${isBonus ? '🌌 PREGUNTA BONUS' : `Pregunta ${gameState.currentIndex + 1} / 13 • ${slot.level}`}
                   </span>
-                  <span class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-xs font-bold text-slate-300">
+                  <span class="px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700 text-xs font-bold text-slate-300">
                     👤 ${escapeHtml(gameState.playerName)}
                   </span>
                   ${gameState.shieldArmed ? `
@@ -2003,10 +1926,10 @@
 
                 <div class="flex items-center gap-3">
                   <div class="text-right">
-                    <div class="text-[10px] uppercase font-bold text-slate-400">Valor</div>
+                    <div class="text-[10px] uppercase font-bold text-slate-300">Valor</div>
                     <div class="text-sm font-black text-emerald-300">+${slot.points} pts</div>
                   </div>
-                  <div class="px-4 py-2 rounded-2xl bg-slate-950 border border-cyan-500/40 text-right">
+                  <div class="px-4 py-2 rounded-2xl bg-slate-950/90 border border-cyan-500/40 text-right">
                     <div class="text-[10px] uppercase font-bold text-slate-400">Puntaje</div>
                     <div class="text-xl font-black text-cyan-300 tabular-nums">${gameState.score}</div>
                   </div>
@@ -2014,13 +1937,13 @@
               </div>
 
               <div class="mb-6">
-                <h2 class="text-xl sm:text-2xl font-black text-white leading-snug">
+                <h2 class="text-xl sm:text-2xl font-black text-white leading-snug drop-shadow">
                   ${escapeHtml(currentQ.q)}
                 </h2>
               </div>
 
               ${gameState.hintRevealed ? `
-                <div class="mb-6 p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-xs sm:text-sm flex items-start gap-3">
+                <div class="mb-6 p-4 rounded-2xl bg-amber-500/20 backdrop-blur-sm border border-amber-400/50 text-amber-100 text-xs sm:text-sm flex items-start gap-3">
                   <span class="text-xl">💡</span>
                   <div>
                     <div class="font-black uppercase text-[11px] text-amber-300 mb-0.5">Pista del Pingüino:</div>
@@ -2043,6 +1966,7 @@
      *************************************************************************/
     function render() {
       syncNavbarLogo();
+      syncStageBackdrop();
       if (currentView === 'home') renderHome();
       else if (currentView === 'section') renderSectionView();
       else if (currentView === 'editor') renderQuizEditor();
