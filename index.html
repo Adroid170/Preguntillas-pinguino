@@ -80,6 +80,22 @@
       animation: shakeScreen 0.45s ease-in-out;
     }
 
+    @keyframes fadeInBendy {
+      0% { opacity: 0; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .anim-gameover-screen {
+      animation: fadeInBendy 0.6s ease-out forwards;
+    }
+
+    @keyframes revealContinueBtn {
+      0% { opacity: 0; transform: translateY(14px); pointer-events: none; }
+      100% { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    }
+    .anim-reveal-continue {
+      animation: revealContinueBtn 0.6s ease-out forwards;
+    }
+
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
@@ -323,6 +339,12 @@
       soundEnabled = !soundEnabled;
       document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
       document.getElementById('sound-label').textContent = soundEnabled ? 'Sonido ON' : 'Silenciado';
+      const goAudio = document.getElementById('gameover-audio');
+      if (!soundEnabled && goAudio && !goAudio.paused) {
+        goAudio.pause();
+      } else if (soundEnabled && gameState && gameState.phase === 'gameover' && goAudio) {
+        goAudio.play().catch(() => {});
+      }
       if (soundEnabled) playBeep(520, 0.08, 'sine', 0.15);
     }
 
@@ -576,11 +598,11 @@
                 "id": "sc-2",
                 "name": "Faker",
                 "points": 5100,
-                "note": "Después de 5 horas Superó una Naimer"
+                "note": "Después de 5 horas Superó una Pesadilla"
               },
               {
                 "id": "sc-3",
-                "name": "Naimer ",
+                "name": "Pesadilla",
                 "points": 4900,
                 "note": "Gran partida"
               },
@@ -708,13 +730,53 @@
     let gameState = null;
     let discordTimerInterval = null;
     let discordSecondsLeft = 60;
+    let gameOverBtnTimeout = null;
 
     function getActiveSection() {
       return appData.sections.find(s => s.id === activeSectionId) || null;
     }
 
+    function startGameOverExperience() {
+      const bgAudio = document.getElementById('bg-audio');
+      const playPauseBtn = document.getElementById('play-pause-btn');
+      if (bgAudio && !bgAudio.paused) {
+        bgAudio.pause();
+        if (playPauseBtn) playPauseBtn.textContent = '▶ Play';
+      }
+
+      const goAudio = document.getElementById('gameover-audio');
+      if (goAudio && soundEnabled) {
+        goAudio.currentTime = 0;
+        goAudio.loop = true;
+        goAudio.volume = 0.85;
+        goAudio.play().catch(() => {});
+      }
+
+      if (gameOverBtnTimeout) clearTimeout(gameOverBtnTimeout);
+      gameOverBtnTimeout = setTimeout(() => {
+        const actionsBox = document.getElementById('gameover-continue-actions');
+        if (actionsBox) {
+          actionsBox.classList.remove('opacity-0', 'pointer-events-none');
+          actionsBox.classList.add('anim-reveal-continue');
+        }
+      }, 14000);
+    }
+
+    function stopGameOverAudio() {
+      if (gameOverBtnTimeout) {
+        clearTimeout(gameOverBtnTimeout);
+        gameOverBtnTimeout = null;
+      }
+      const goAudio = document.getElementById('gameover-audio');
+      if (goAudio) {
+        goAudio.pause();
+        goAudio.currentTime = 0;
+      }
+    }
+
     function navigateToHome() {
       stopDiscordTimer();
+      stopGameOverAudio();
       currentView = 'home';
       activeSectionId = null;
       render();
@@ -722,6 +784,7 @@
 
     function openSection(sectionId) {
       stopDiscordTimer();
+      stopGameOverAudio();
       activeSectionId = sectionId;
       currentView = 'section';
       render();
@@ -1398,6 +1461,7 @@
       const quiz = sec.quizzes.find(q => q.id === quizId);
       if (!quiz) return;
 
+      stopGameOverAudio();
       getAudioContext();
 
       gameState = {
@@ -1690,6 +1754,7 @@
             gameState.phase = 'gameover';
             recordGameScoreToLeaderboard(`Cayó en P.${gameState.currentIndex + 1} (${slot.level})`);
             render();
+            startGameOverExperience();
           }, 1600);
         }
       }
@@ -1722,26 +1787,32 @@
 
       if (gameState.phase === 'gameover') {
         root.innerHTML = `
-          <div class="rounded-3xl bg-gradient-to-b from-rose-950/95 via-red-950/95 to-slate-950/95 backdrop-blur-sm border-2 border-rose-500/70 p-8 sm:p-12 text-center shadow-2xl shadow-rose-600/30 max-w-2xl mx-auto">
-            <div class="text-6xl mb-4">☠ </div>
-            <div class="inline-block px-4 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-black uppercase tracking-widest mb-3">
-              Sin vidas restantes • Quiz bloqueado para este jugador
+          <div class="fixed inset-0 z-40 bg-black flex flex-col items-center justify-between p-4 sm:p-8 overflow-y-auto anim-gameover-screen">
+            <!-- Imagen de pantalla de Game Over (Bendy) -->
+            <img
+              src="assets/pantallas/over.png"
+              alt="Game Over"
+              class="fixed inset-0 w-full h-full object-contain sm:object-cover bg-black pointer-events-none select-none z-0"
+            />
+            <div class="fixed inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/65 pointer-events-none z-0"></div>
+
+            <!-- Cabecera superior con información de la derrota -->
+            <div class="relative z-10 mt-2 sm:mt-4 text-center max-w-xl mx-auto">
+              <div class="inline-block px-4 py-1.5 rounded-full bg-rose-950/85 border border-rose-500/60 text-rose-200 text-xs font-black uppercase tracking-widest shadow-lg">
+                ☠️ ${escapeHtml(gameState.playerName)} cayó en P.${gameState.currentIndex + 1} (${QUESTION_SLOTS[gameState.currentIndex].level}) • ${gameState.score} pts guardados
+              </div>
             </div>
-            <h2 class="text-4xl sm:text-6xl font-black text-rose-400 tracking-tight mb-3">GAME OVER</h2>
-            <p class="text-slate-200 text-base sm:text-lg mb-6">
-              <strong>${escapeHtml(gameState.playerName)}</strong> cayó en la pregunta <strong>#${gameState.currentIndex + 1}</strong> (${QUESTION_SLOTS[gameState.currentIndex].level}) y ya no podrá volver a jugar este quiz.
-            </p>
-            <div class="bg-slate-950/80 border border-rose-500/40 rounded-2xl p-5 mb-7 inline-block min-w-[240px]">
-              <div class="text-xs uppercase font-bold text-slate-400 mb-1">Puntaje Guardado en Tabla</div>
-              <div class="text-4xl font-black text-white tabular-nums">${gameState.score} <span class="text-lg text-rose-300">pts</span></div>
-            </div>
-            <div class="flex flex-wrap justify-center gap-3">
-              <button onclick="openSection('${gameState.sectionId}')" class="px-6 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-black text-sm shadow-lg transition">
-                🏆 Ver Tabla de Puntajes
-              </button>
-              <button onclick="navigateToHome()" class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
-                🏠 Volver al Inicio
-              </button>
+
+            <!-- Botón de continuar que aparece después de sonar la música (~14s) -->
+            <div id="gameover-continue-actions" class="relative z-10 mb-6 sm:mb-10 flex flex-col items-center gap-3 opacity-0 pointer-events-none transition-all">
+              <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="navigateToHome()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-black text-base shadow-2xl shadow-rose-600/40 border border-rose-300/40 transition transform hover:scale-105">
+                  ➡️ Continuar al Inicio
+                </button>
+                <button onclick="openSection('${gameState.sectionId}')" class="px-6 py-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-600/70 text-slate-200 font-extrabold text-sm shadow-xl transition">
+                  🏆 Ver Tabla de Puntajes
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -1987,6 +2058,7 @@
   </div>
 
   <audio id="bg-audio"></audio>
+  <audio id="gameover-audio" src="assets/pantallas/over.mp3" loop preload="auto"></audio>
 
   <script>
     // Lista de tus 2 canciones (asegúrate de que los nombres y extensiones coincidan)
