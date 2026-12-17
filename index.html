@@ -1029,6 +1029,9 @@
                   <button onclick="openNewSectionModal()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-orange-400 via-amber-400 to-sky-400 hover:from-orange-300 hover:to-sky-300 text-slate-950 font-black text-sm shadow-lg shadow-orange-500/25 transition">
                     ➕ Crear Nueva Sección
                   </button>
+                  <button onclick="startTotalRandomQuiz()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-black text-sm shadow-lg shadow-purple-500/30 transition transform hover:scale-[1.03]">
+                    🎲 Quiz Random Total
+                  </button>
                   <button onclick="exportBackupJSON()" class="px-4 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/30 text-sky-100 font-bold text-xs sm:text-sm transition">
                     💾 Exportar Datos
                   </button>
@@ -1491,6 +1494,7 @@
     }
 
     function recordGameScoreToLeaderboard(statusNote) {
+      if (!gameState || gameState.quiz?.isRandom || !gameState.sectionId) return;
       const sec = appData.sections.find(s => s.id === gameState.sectionId);
       if (!sec) return;
       sec.leaderboard.push({
@@ -1745,7 +1749,7 @@
           }, 1800);
         } else {
           gameState.lastResultType = 'wrong';
-          markQuizAsLost(gameState.quiz.id);
+          if (!gameState.quiz.isRandom) markQuizAsLost(gameState.quiz.id);
           triggerScreenFlash('anim-flash-red', true);
           playSoundGameOver();
           render();
@@ -1809,9 +1813,11 @@
                 <button onclick="navigateToHome()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-black text-base shadow-2xl shadow-rose-600/40 border border-rose-300/40 transition transform hover:scale-105">
                   ➡️ Continuar al Inicio
                 </button>
-                <button onclick="openSection('${gameState.sectionId}')" class="px-6 py-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-600/70 text-slate-200 font-extrabold text-sm shadow-xl transition">
-                  🏆 Ver Tabla de Puntajes
-                </button>
+                ${gameState.sectionId ? `
+                  <button onclick="openSection('${gameState.sectionId}')" class="px-6 py-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-600/70 text-slate-200 font-extrabold text-sm shadow-xl transition">
+                    🏆 Ver Tabla de Puntajes
+                  </button>
+                ` : ''}
               </div>
             </div>
           </div>
@@ -1867,9 +1873,11 @@
               <div class="text-5xl font-black text-white tabular-nums">${gameState.score} <span class="text-xl text-amber-300">/ 7000</span></div>
             </div>
             <div class="flex flex-wrap justify-center gap-3">
-              <button onclick="openSection('${gameState.sectionId}')" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition">
-                🏆 Ver Tabla de Puntajes
-              </button>
+              ${gameState.sectionId ? `
+                <button onclick="openSection('${gameState.sectionId}')" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition">
+                  🏆 Ver Tabla de Puntajes
+                </button>
+              ` : ''}
               <button onclick="navigateToHome()" class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
                 🏠 Volver al Inicio
               </button>
@@ -1972,7 +1980,7 @@
               ${lifelinesList}
             </div>
             <div class="pt-2 border-t border-slate-800/80">
-              <button onclick="openSection('${gameState.sectionId}')" class="w-full py-2 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-400 hover:text-slate-200 transition">
+              <button onclick="${gameState.sectionId ? `openSection('${gameState.sectionId}')` : 'navigateToHome()'}" class="w-full py-2 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-400 hover:text-slate-200 transition">
                 ✖ Abandonar partida
               </button>
             </div>
@@ -2030,6 +2038,106 @@
           </section>
         </div>
       `;
+    }
+
+    /*************************************************************************
+     * 9.5 MODO: QUIZ RANDOM TOTAL (INDEPENDIENTE DE SECCIONES)
+     *************************************************************************/
+    const RANDOM_POOL = {
+      easy: [
+        { q: "¿Cuál es el metal líquido a temperatura ambiente?", options: ["Mercurio", "Aluminio", "Hierro", "Plomo"], correct: 0, hint: "Se usaba en los termómetros clásicos." },
+        { q: "¿En qué videojuego aparece el Creeper como enemigo icónico?", options: ["Terraria", "Roblox", "Minecraft", "Fortnite"], correct: 2, hint: "Es verde y explota si te acercas." },
+        { q: "¿Cuál es el planeta más grande del sistema solar?", options: ["Saturno", "Marte", "Júpiter", "Neptuno"], correct: 2, hint: "Tiene la Gran Mancha Roja." },
+        { q: "¿Qué club de fútbol tiene más Champions League ganadas?", options: ["FC Barcelona", "AC Milan", "Real Madrid", "Liverpool"], correct: 2, hint: "Los reyes de Europa." },
+        { q: "¿Qué objeto necesitas para domesticar un lobo en Minecraft?", options: ["Carne podrida", "Hueso", "Manzana", "Pescado"], correct: 1, hint: "Lo sueltan los esqueletos." },
+        { q: "¿Cuántos lados tiene un hexágono?", options: ["5", "6", "7", "8"], correct: 1, hint: "Uno más que un pentágono." }
+      ],
+      medium: [
+        { q: "¿En qué región se desarrollan Pokémon Blanco y Negro?", options: ["Sinnoh", "Hoenn", "Teselia / Unova", "Kalos"], correct: 2, hint: "Es la quinta generación." },
+        { q: "¿Qué animal puede dormir con un ojo abierto y medio cerebro despierto?", options: ["Delfín", "Pingüino", "Tiburón", "Foca"], correct: 0, hint: "Es un mamífero marino muy inteligente." },
+        { q: "¿Cuál es el máximo goleador histórico del Real Madrid?", options: ["Raúl", "Karim Benzema", "Cristiano Ronaldo", "Di Stéfano"], correct: 2, hint: "CR7." },
+        { q: "¿Qué tipo de Pokémon es Lucario?", options: ["Lucha / Acero", "Psíquico / Lucha", "Siniestro / Acero", "Lucha puro"], correct: 0, hint: "Es débil al fuego y al tierra." },
+        { q: "¿Qué lenguaje de programación da la interactividad a las páginas web?", options: ["HTML", "CSS", "JavaScript", "SQL"], correct: 2, hint: "Se abrevia JS." },
+        { q: "¿Cuál es el océano más grande y profundo de la Tierra?", options: ["Atlántico", "Índico", "Ártico", "Pacífico"], correct: 3, hint: "Baña las costas de América y Asia." }
+      ],
+      hard: [
+        { q: "¿Cuál es el estudio de animación que creó 'One Piece' y 'Dragon Ball'?", options: ["MAPPA", "Toei Animation", "Ufotable", "Madhouse"], correct: 1, hint: "Uno de los estudios más antiguos de Japón." },
+        { q: "¿Qué elemento de la tabla periódica tiene el símbolo 'Au'?", options: ["Plata", "Argón", "Oro", "Aluminio"], correct: 2, hint: "Viene del latín 'aurum'." },
+        { q: "¿En qué año se lanzó oficialmente la versión 1.0 de Minecraft?", options: ["2009", "2010", "2011", "2012"], correct: 2, hint: "Dos años después de su alpha inicial." },
+        { q: "¿Cuál es el país con más husos horarios del mundo (incluyendo territorios)?", options: ["Rusia", "Estados Unidos", "Francia", "China"], correct: 2, hint: "Tiene territorios en casi todos los océanos." },
+        { q: "¿Qué número en decimal equivale al binario 1010?", options: ["8", "10", "12", "14"], correct: 1, hint: "8 + 2." }
+      ],
+      extreme: [
+        { q: "¿Cuántos corazones tiene un pulpo?", options: ["1", "2", "3", "4"], correct: 2, hint: "Dos bombean a las branquias y uno al resto del cuerpo." },
+        { q: "¿Cuál es el único mamífero capaz de volar de forma sostenida?", options: ["Ardilla voladora", "Murciélago", "Lémur volador", "Ornitorrinco"], correct: 1, hint: "Usa ecolocalización." },
+        { q: "¿En qué mes de 1995 salió la primera versión de JavaScript?", options: ["Enero", "Mayo", "Agosto", "Diciembre"], correct: 3, hint: "En pleno fin de año, creada en 10 días." },
+        { q: "¿Qué planeta del sistema solar gira en sentido contrario al de la mayoría (retrógrado)?", options: ["Marte", "Venus", "Mercurio", "Júpiter"], correct: 1, hint: "El más caliente de todos." }
+      ],
+      impossible: [
+        { q: "¿Cuál es el nombre del punto más profundo conocido de los océanos?", options: ["Fosa de Tonga", "Abismo de Challenger", "Fosa de Java", "Sima de Calipso"], correct: 1, hint: "Está dentro de la Fosa de las Marianas." },
+        { q: "¿Cuántos bits tiene un byte clásico en informática?", options: ["4", "8", "16", "32"], correct: 1, hint: "La base de todo el almacenamiento." }
+      ],
+      bonus: [
+        { q: "BONUS: ¿Cuál es el animal favorito de Adroid17?", options: ["Gato", "Lobo", "Pingüino", "Águila"], correct: 2, hint: "Míralo en el logo de la página." },
+        { q: "BONUS: ¿Qué pasa si le tiras una poción de curación a un zombi en Minecraft?", options: ["Lo cura", "Le hace daño", "No pasa nada", "Lo vuelve aldeano"], correct: 1, hint: "Los no-muertos funcionan al revés." }
+      ]
+    };
+
+    function pickRandomItems(arr, count) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, count);
+    }
+
+    function startTotalRandomQuiz() {
+      stopGameOverAudio();
+      getAudioContext();
+
+      const selectedQuestions = [
+        ...pickRandomItems(RANDOM_POOL.easy, 3),
+        ...pickRandomItems(RANDOM_POOL.medium, 3),
+        ...pickRandomItems(RANDOM_POOL.hard, 3),
+        ...pickRandomItems(RANDOM_POOL.extreme, 3),
+        ...pickRandomItems(RANDOM_POOL.impossible, 1)
+      ];
+      const selectedBonus = pickRandomItems(RANDOM_POOL.bonus, 1)[0];
+
+      const randomQuiz = {
+        id: 'random-' + Date.now(),
+        title: '🎲 Quiz Random Total',
+        player: 'Invitado Random',
+        isRandom: true,
+        questions: selectedQuestions,
+        bonus: selectedBonus
+      };
+
+      gameState = {
+        sectionId: null,
+        quiz: randomQuiz,
+        playerName: 'Jugador Random',
+        currentIndex: 0,
+        score: 0,
+        phase: 'playing',
+        shieldArmed: false,
+        hintRevealed: false,
+        eliminatedOptions: [],
+        answeredLocked: false,
+        selectedOption: null,
+        lastResultType: null,
+        lifelines: {
+          shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false },
+          hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false },
+          fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false },
+          discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false },
+          roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false }
+        }
+      };
+
+      currentView = 'play';
+      render();
     }
 
     /*************************************************************************
