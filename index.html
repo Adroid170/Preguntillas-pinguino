@@ -1791,24 +1791,21 @@
 
       if (gameState.phase === 'gameover') {
         root.innerHTML = `
-          <div class="fixed inset-0 z-40 bg-black flex flex-col items-center justify-between p-4 sm:p-8 overflow-y-auto anim-gameover-screen">
+          <div class="fixed inset-0 z-40 bg-black flex flex-col items-center justify-end p-4 sm:p-8 overflow-y-auto anim-gameover-screen">
             <!-- Imagen de pantalla de Game Over (Bendy) -->
             <img
               src="assets/pantallas/over.png"
               alt="Game Over"
               class="fixed inset-0 w-full h-full object-contain sm:object-cover bg-black pointer-events-none select-none z-0"
             />
-            <div class="fixed inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/65 pointer-events-none z-0"></div>
+            <div class="fixed inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent pointer-events-none z-0"></div>
 
-            <!-- Cabecera superior con información de la derrota -->
-            <div class="relative z-10 mt-2 sm:mt-4 text-center max-w-xl mx-auto">
-              <div class="inline-block px-4 py-1.5 rounded-full bg-rose-950/85 border border-rose-500/60 text-rose-200 text-xs font-black uppercase tracking-widest shadow-lg">
+            <!-- Resumen de puntos y botón de continuar juntos abajo (aparecen tras ~14s) -->
+            <div id="gameover-continue-actions" class="relative z-10 mb-6 sm:mb-10 flex flex-col items-center gap-3 max-w-xl mx-auto opacity-0 pointer-events-none transition-all">
+              <div class="inline-block px-4 py-2 rounded-full bg-rose-950/90 border border-rose-500/70 text-rose-100 text-xs sm:text-sm font-black uppercase tracking-wider shadow-xl text-center backdrop-blur-sm">
                 ☠️ ${escapeHtml(gameState.playerName)} cayó en P.${gameState.currentIndex + 1} (${QUESTION_SLOTS[gameState.currentIndex].level}) • ${gameState.score} pts guardados
               </div>
-            </div>
 
-            <!-- Botón de continuar que aparece después de sonar la música (~14s) -->
-            <div id="gameover-continue-actions" class="relative z-10 mb-6 sm:mb-10 flex flex-col items-center gap-3 opacity-0 pointer-events-none transition-all">
               <div class="flex flex-wrap justify-center gap-3">
                 <button onclick="navigateToHome()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-black text-base shadow-2xl shadow-rose-600/40 border border-rose-300/40 transition transform hover:scale-105">
                   ➡️ Continuar al Inicio
