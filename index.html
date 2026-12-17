@@ -738,10 +738,8 @@
 
     function startGameOverExperience() {
       const bgAudio = document.getElementById('bg-audio');
-      const playPauseBtn = document.getElementById('play-pause-btn');
       if (bgAudio && !bgAudio.paused) {
         bgAudio.pause();
-        if (playPauseBtn) playPauseBtn.textContent = '▶ Play';
       }
 
       const goAudio = document.getElementById('gameover-audio');
@@ -2154,61 +2152,98 @@
     });
   </script>
 
-  <!-- Reproductor de Música de Fondo -->
-  <div id="music-player" style="position: fixed; bottom: 48px; right: 16px; background: rgba(20, 20, 25, 0.92); color: #fff; padding: 10px 14px; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-family: sans-serif; box-shadow: 0 4px 15px rgba(0,0,0,0.4); z-index: 40; border: 1px solid rgba(56, 189, 248, 0.3);">
-    <button id="play-pause-btn" style="background: #4f46e5; color: white; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: bold;">▶ Play</button>
-    <button id="next-btn" style="background: #374151; color: white; border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer;" title="Siguiente pista">⏭</button>
-    <span id="track-name" style="font-size: 13px; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Pista 1</span>
-    <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.5" style="width: 65px; cursor: pointer;" title="Volumen">
+  <!-- Reproductor de Música de Fondo (Colapsable con iconos personalizados) -->
+  <div id="music-player" style="position: fixed; bottom: 48px; right: 16px; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(10px); color: #fff; padding: 8px 12px; border-radius: 16px; display: flex; align-items: center; gap: 10px; font-family: 'Inter', sans-serif; box-shadow: 0 8px 25px rgba(0,0,0,0.45); z-index: 40; border: 1px solid rgba(56, 189, 248, 0.35); transition: all 0.25s ease;">
+    <!-- Botón para esconder / sacar el reproductor -->
+    <button id="toggle-music-btn" title="Ocultar / Mostrar reproductor" style="background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; padding: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+      <img id="toggle-music-icon" src="assets/Pista/sacar.png" alt="Ocultar/Mostrar" style="width: 24px; height: 24px; object-fit: contain; transition: transform 0.25s ease;">
+    </button>
+
+    <!-- Controles del reproductor (se ocultan al colapsar) -->
+    <div id="music-controls" style="display: flex; align-items: center; gap: 10px;">
+      <button id="play-pause-btn" title="Play / Pausa" style="background: transparent; border: none; padding: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+        <img id="play-pause-icon" src="assets/Pista/play.png" alt="Play" style="width: 30px; height: 30px; object-fit: contain;">
+      </button>
+      <button id="next-btn" title="Siguiente pista" style="background: transparent; border: none; padding: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+        <img src="assets/Pista/siguiente.png" alt="Siguiente" style="width: 28px; height: 28px; object-fit: contain;">
+      </button>
+      <span id="track-name" style="font-size: 13px; font-weight: 700; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e2e8f0;">Pista 1</span>
+      <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.5" style="width: 65px; cursor: pointer; accent-color: #38bdf8;" title="Volumen">
+    </div>
   </div>
 
   <audio id="bg-audio"></audio>
   <audio id="gameover-audio" src="assets/pantallas/over.mp3" loop preload="auto"></audio>
 
   <script>
-    // Lista de tus 2 canciones (asegúrate de que los nombres y extensiones coincidan)
     const playlist = [
       { title: "Pista 1 - Lo-Fi Chill", src: "musica/pista1.mp3" },
       { title: "Pista 2 - Ambiental", src: "musica/pista2.mp3" }
     ];
 
     let currentTrack = 0;
+    let musicCollapsed = false;
     const audio = document.getElementById("bg-audio");
     const playPauseBtn = document.getElementById("play-pause-btn");
+    const playPauseIcon = document.getElementById("play-pause-icon");
     const nextBtn = document.getElementById("next-btn");
     const trackName = document.getElementById("track-name");
     const volumeSlider = document.getElementById("volume-slider");
+    const toggleMusicBtn = document.getElementById("toggle-music-btn");
+    const toggleMusicIcon = document.getElementById("toggle-music-icon");
+    const musicControls = document.getElementById("music-controls");
 
-    // Cargar la primera canción y ajustar volumen inicial al 50%
+    function updatePlayPauseUI() {
+      if (audio.paused) {
+        playPauseIcon.src = "assets/Pista/play.png";
+        playPauseIcon.alt = "Play";
+      } else {
+        playPauseIcon.src = "assets/Pista/pausa.png";
+        playPauseIcon.alt = "Pausa";
+      }
+    }
+
     audio.src = playlist[currentTrack].src;
     trackName.textContent = playlist[currentTrack].title;
     audio.volume = volumeSlider.value;
 
-    // Botón Play / Pausa
-    playPauseBtn.addEventListener("click", () => {
-      if (audio.paused) {
-        audio.play();
-        playPauseBtn.textContent = "⏸ Pausa";
+    // Botón para ocultar / sacar el reproductor
+    toggleMusicBtn.addEventListener("click", () => {
+      musicCollapsed = !musicCollapsed;
+      if (musicCollapsed) {
+        musicControls.style.display = "none";
+        toggleMusicIcon.style.transform = "rotate(180deg)";
       } else {
-        audio.pause();
-        playPauseBtn.textContent = "▶ Play";
+        musicControls.style.display = "flex";
+        toggleMusicIcon.style.transform = "rotate(0deg)";
       }
     });
 
-    // Función para cambiar de pista
+    // Botón Play / Pausa
+    playPauseBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+      updatePlayPauseUI();
+    });
+
+    // Sincronizar icono si se pausa desde Game Over
+    audio.addEventListener("play", updatePlayPauseUI);
+    audio.addEventListener("pause", updatePlayPauseUI);
+
     function nextTrack() {
       currentTrack = (currentTrack + 1) % playlist.length;
       audio.src = playlist[currentTrack].src;
       trackName.textContent = playlist[currentTrack].title;
-      audio.play();
-      playPauseBtn.textContent = "⏸ Pausa";
+      audio.play().catch(() => {});
+      updatePlayPauseUI();
     }
 
-    // Cambiar con el botón o automáticamente cuando termine una canción
     nextBtn.addEventListener("click", nextTrack);
     audio.addEventListener("ended", nextTrack);
 
-    // Control de volumen
     volumeSlider.addEventListener("input", (e) => {
       audio.volume = e.target.value;
     });
