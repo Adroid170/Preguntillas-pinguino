@@ -1024,12 +1024,14 @@
                   13 preguntas de dificultad progresiva (<strong>Fácil</strong> a <strong>Imposible</strong>) por <strong>6900 pts</strong>, 5 comodines estratégicos en vivo y una <strong>Pregunta Bonus</strong> opcional de <strong>+100 pts</strong> para alcanzar la gloria de los <strong>7000 puntos</strong>.
                 </p>
                 <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                  <button onclick="openNewSectionModal()" title="Crear Nueva Sección" class="p-0 bg-transparent border-0 shadow-none focus:outline-none transition transform hover:scale-105 active:scale-95 cursor-pointer">
-                    <img src="assets/inicio/crear.png" alt="Crear Nueva Sección" class="h-14 sm:h-16 w-auto object-contain block pointer-events-none drop-shadow-lg" />
-                  </button>
-                  <button onclick="startTotalRandomQuiz()" title="Quiz Random Total" class="p-0 bg-transparent border-0 shadow-none focus:outline-none transition transform hover:scale-105 active:scale-95 cursor-pointer">
-                    <img src="assets/inicio/ramdon.png" alt="Quiz Random Total" class="h-14 sm:h-16 w-auto object-contain block pointer-events-none drop-shadow-lg" />
-                  </button>
+                  <div class="w-full flex items-center justify-between sm:justify-start gap-3">
+                    <button onclick="openNewSectionModal()" title="Crear Nueva Sección" class="flex-1 sm:flex-none p-0 bg-transparent border-0 shadow-none focus:outline-none transition transform hover:scale-105 active:scale-95 cursor-pointer">
+                      <img src="assets/inicio/crear.png" alt="Crear Nueva Sección" class="h-16 sm:h-20 w-full sm:w-auto object-contain block pointer-events-none drop-shadow-lg" />
+                    </button>
+                    <button onclick="startTotalRandomQuiz()" title="Quiz Random Total" class="shrink-0 p-0 bg-transparent border-0 shadow-none focus:outline-none transition transform hover:scale-105 active:scale-95 cursor-pointer">
+                      <img src="assets/inicio/ramdon.png" alt="Quiz Random Total" class="h-12 w-12 sm:h-14 sm:w-14 object-contain block pointer-events-none drop-shadow-lg" />
+                    </button>
+                  </div>
                   <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/30 text-sky-100 font-bold text-xs sm:text-sm transition flex items-center gap-2.5">
                     <img src="assets/inicio/guardar.png" alt="Guardar" class="w-7 h-7 object-contain shrink-0 pointer-events-none" />
                     <span>Exportar Datos</span>
