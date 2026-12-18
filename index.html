@@ -293,7 +293,9 @@
       if (currentView === 'play' && gameState) {
         if (
           gameState.phase === 'bonus_playing' ||
+          gameState.phase === 'won_video' ||
           gameState.phase === 'won_prompt_bonus' ||
+          gameState.phase === 'bonus_lost_video' ||
           gameState.phase === 'final_victory'
         ) {
           activeMode = 'bonus';
@@ -339,12 +341,20 @@
       soundEnabled = !soundEnabled;
       document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
       document.getElementById('sound-label').textContent = soundEnabled ? 'Sonido ON' : 'Silenciado';
+
       const goAudio = document.getElementById('gameover-audio');
       if (!soundEnabled && goAudio && !goAudio.paused) {
         goAudio.pause();
       } else if (soundEnabled && gameState && gameState.phase === 'gameover' && goAudio) {
         goAudio.play().catch(() => {});
       }
+
+      // Sincronizar silencio en cualquier video de pantalla activo
+      const activeScreenVid = document.querySelector('.screen-overlay-video');
+      if (activeScreenVid) {
+        activeScreenVid.muted = !soundEnabled;
+      }
+
       if (soundEnabled) playBeep(520, 0.08, 'sine', 0.15);
     }
 
@@ -736,11 +746,15 @@
       return appData.sections.find(s => s.id === activeSectionId) || null;
     }
 
-    function startGameOverExperience() {
+    function pauseBgMusic() {
       const bgAudio = document.getElementById('bg-audio');
       if (bgAudio && !bgAudio.paused) {
         bgAudio.pause();
       }
+    }
+
+    function startGameOverExperience() {
+      pauseBgMusic();
 
       const goAudio = document.getElementById('gameover-audio');
       if (goAudio && soundEnabled) {
@@ -772,9 +786,17 @@
       }
     }
 
+    function stopScreenVideos() {
+      document.querySelectorAll('.screen-overlay-video').forEach(vid => {
+        vid.pause();
+        vid.currentTime = 0;
+      });
+    }
+
     function navigateToHome() {
       stopDiscordTimer();
       stopGameOverAudio();
+      stopScreenVideos();
       currentView = 'home';
       activeSectionId = null;
       render();
@@ -783,6 +805,7 @@
     function openSection(sectionId) {
       stopDiscordTimer();
       stopGameOverAudio();
+      stopScreenVideos();
       activeSectionId = sectionId;
       currentView = 'section';
       render();
@@ -1467,6 +1490,7 @@
       if (!quiz) return;
 
       stopGameOverAudio();
+      stopScreenVideos();
       getAudioContext();
 
       gameState = {
@@ -1476,6 +1500,7 @@
         currentIndex: 0,
         score: 0,
         phase: 'playing',
+        bonusResult: null, // 'won' | 'lost' | 'declined'
         shieldArmed: false,
         hintRevealed: false,
         eliminatedOptions: [],
@@ -1677,18 +1702,21 @@
         const isCorrect = optionIdx === bonusQ.correct;
         if (isCorrect) {
           gameState.score += 100;
+          gameState.bonusResult = 'won';
           gameState.lastResultType = 'correct';
           triggerScreenFlash('anim-flash-green', false);
           playSoundVictory();
         } else {
+          gameState.bonusResult = 'lost';
           gameState.lastResultType = 'wrong';
           triggerScreenFlash('anim-flash-red', true);
           playSoundGameOver();
         }
         render();
         setTimeout(() => {
-          gameState.phase = 'final_victory';
           recordGameScoreToLeaderboard(isCorrect ? '¡GANADOR + BONUS!' : '¡GANADOR (Falló Bonus)');
+          pauseBgMusic();
+          gameState.phase = isCorrect ? 'final_victory' : 'bonus_lost_video';
           render();
         }, 1600);
         return;
@@ -1711,8 +1739,8 @@
 
         setTimeout(() => {
           if (gameState.currentIndex + 1 >= 13) {
-            gameState.phase = 'won_prompt_bonus';
-            playSoundBonusUnlock();
+            pauseBgMusic();
+            gameState.phase = 'won_video';
             render();
           } else {
             gameState.currentIndex++;
@@ -1736,8 +1764,8 @@
 
           setTimeout(() => {
             if (gameState.currentIndex + 1 >= 13) {
-              gameState.phase = 'won_prompt_bonus';
-              playSoundBonusUnlock();
+              pauseBgMusic();
+              gameState.phase = 'won_video';
               render();
             } else {
               gameState.currentIndex++;
@@ -1766,7 +1794,23 @@
       }
     }
 
+    function finishWonVideo() {
+      if (!gameState || gameState.phase !== 'won_video') return;
+      stopScreenVideos();
+      gameState.phase = 'won_prompt_bonus';
+      playSoundBonusUnlock();
+      render();
+    }
+
+    function finishBonusLostVideo() {
+      if (!gameState || gameState.phase !== 'bonus_lost_video') return;
+      stopScreenVideos();
+      gameState.phase = 'final_victory';
+      render();
+    }
+
     function acceptBonusQuestion() {
+      stopScreenVideos();
       gameState.phase = 'bonus_playing';
       gameState.hintRevealed = false;
       gameState.eliminatedOptions = [];
@@ -1778,6 +1822,8 @@
     }
 
     function declineBonusQuestion() {
+      stopScreenVideos();
+      gameState.bonusResult = 'declined';
       gameState.phase = 'final_victory';
       recordGameScoreToLeaderboard('¡GANADOR! (Sin Bonus)');
       playSoundVictory();
@@ -1794,7 +1840,6 @@
       if (gameState.phase === 'gameover') {
         root.innerHTML = `
           <div class="fixed inset-0 z-40 bg-black flex flex-col items-center justify-end p-4 sm:p-8 overflow-y-auto anim-gameover-screen">
-            <!-- Imagen de pantalla de Game Over (Bendy) -->
             <img
               src="assets/pantallas/over.png"
               alt="Game Over"
@@ -1802,7 +1847,6 @@
             />
             <div class="fixed inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent pointer-events-none z-0"></div>
 
-            <!-- Resumen de puntos y botón de continuar juntos abajo (aparecen tras ~14s) -->
             <div id="gameover-continue-actions" class="relative z-10 mb-6 sm:mb-10 flex flex-col items-center gap-3 max-w-xl mx-auto opacity-0 pointer-events-none transition-all">
               <div class="inline-block px-4 py-2 rounded-full bg-rose-950/90 border border-rose-500/70 text-rose-100 text-xs sm:text-sm font-black uppercase tracking-wider shadow-xl text-center backdrop-blur-sm">
                 ☠️ ${escapeHtml(gameState.playerName)} cayó en P.${gameState.currentIndex + 1} (${QUESTION_SLOTS[gameState.currentIndex].level}) • ${gameState.score} pts guardados
@@ -1821,6 +1865,54 @@
             </div>
           </div>
         `;
+        return;
+      }
+
+      /* VIDEO AL GANAR LAS 13 PREGUNTAS (winer.mp4 - audio bajito ambiente, al terminar muestra el Bonus) */
+      if (gameState.phase === 'won_video') {
+        root.innerHTML = `
+          <div class="fixed inset-0 z-40 bg-black flex items-center justify-center overflow-hidden">
+            <video
+              id="winer-screen-video"
+              class="screen-overlay-video w-full h-full object-contain sm:object-cover bg-black"
+              src="assets/pantallas/winer.mp4"
+              autoplay
+              playsinline
+            ></video>
+          </div>
+        `;
+        const winVid = document.getElementById('winer-screen-video');
+        if (winVid) {
+          winVid.volume = 0.25;
+          winVid.muted = !soundEnabled;
+          winVid.addEventListener('ended', finishWonVideo);
+          winVid.addEventListener('error', finishWonVideo);
+          winVid.play().catch(() => {});
+        }
+        return;
+      }
+
+      /* VIDEO AL PERDER LA PREGUNTA BONUS (bonusoff.mp4 - audio normal, al terminar muestra resultados) */
+      if (gameState.phase === 'bonus_lost_video') {
+        root.innerHTML = `
+          <div class="fixed inset-0 z-40 bg-black flex items-center justify-center overflow-hidden">
+            <video
+              id="bonusoff-screen-video"
+              class="screen-overlay-video w-full h-full object-contain sm:object-cover bg-black"
+              src="assets/pantallas/bonusoff.mp4"
+              autoplay
+              playsinline
+            ></video>
+          </div>
+        `;
+        const lostVid = document.getElementById('bonusoff-screen-video');
+        if (lostVid) {
+          lostVid.volume = 1.0;
+          lostVid.muted = !soundEnabled;
+          lostVid.addEventListener('ended', finishBonusLostVideo);
+          lostVid.addEventListener('error', finishBonusLostVideo);
+          lostVid.play().catch(() => {});
+        }
         return;
       }
 
@@ -1857,8 +1949,23 @@
       }
 
       if (gameState.phase === 'final_victory') {
+        const showBonusOnBg = gameState.bonusResult === 'won';
         root.innerHTML = `
-          <div class="rounded-3xl bg-gradient-to-br from-purple-950/85 via-fuchsia-950/85 to-slate-950/90 backdrop-blur-sm border-2 border-amber-400/70 p-8 sm:p-12 text-center shadow-2xl shadow-purple-600/35 max-w-2xl mx-auto">
+          ${showBonusOnBg ? `
+            <div class="fixed inset-0 z-0 overflow-hidden bg-black pointer-events-none">
+              <video
+                id="bonuson-bg-video"
+                class="screen-overlay-video w-full h-full object-cover"
+                src="assets/pantallas/bonuson.mp4"
+                autoplay
+                loop
+                playsinline
+                style="filter: blur(3px); transform: scale(1.03);"
+              ></video>
+              <div class="absolute inset-0 bg-slate-950/55"></div>
+            </div>
+          ` : ''}
+          <div class="relative z-10 rounded-3xl bg-gradient-to-br from-purple-950/75 via-fuchsia-950/70 to-slate-950/80 backdrop-blur-sm border-2 border-amber-400/70 p-8 sm:p-12 text-center shadow-2xl shadow-purple-600/35 max-w-2xl mx-auto">
             <div class="text-6xl mb-4">🏆</div>
             <div class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-black uppercase tracking-widest mb-3">
               Campeón de Las Preguntillas del Pingüino
@@ -1883,6 +1990,14 @@
             </div>
           </div>
         `;
+        if (showBonusOnBg) {
+          const bonusOnVid = document.getElementById('bonuson-bg-video');
+          if (bonusOnVid) {
+            bonusOnVid.volume = 0.25;
+            bonusOnVid.muted = !soundEnabled;
+            bonusOnVid.play().catch(() => {});
+          }
+        }
         return;
       }
 
@@ -2093,6 +2208,7 @@
 
     function startTotalRandomQuiz() {
       stopGameOverAudio();
+      stopScreenVideos();
       getAudioContext();
 
       const selectedQuestions = [
@@ -2120,6 +2236,7 @@
         currentIndex: 0,
         score: 0,
         phase: 'playing',
+        bonusResult: null,
         shieldArmed: false,
         hintRevealed: false,
         eliminatedOptions: [],
@@ -2211,7 +2328,6 @@
     trackName.textContent = playlist[currentTrack].title;
     audio.volume = volumeSlider.value;
 
-    // Botón para ocultar / sacar el reproductor
     toggleMusicBtn.addEventListener("click", () => {
       musicCollapsed = !musicCollapsed;
       if (musicCollapsed) {
@@ -2223,7 +2339,6 @@
       }
     });
 
-    // Botón Play / Pausa
     playPauseBtn.addEventListener("click", () => {
       if (audio.paused) {
         audio.play().catch(() => {});
@@ -2233,7 +2348,6 @@
       updatePlayPauseUI();
     });
 
-    // Sincronizar icono si se pausa desde Game Over
     audio.addEventListener("play", updatePlayPauseUI);
     audio.addEventListener("pause", updatePlayPauseUI);
 
