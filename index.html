@@ -689,8 +689,8 @@
           sec.icon = 'assets/secciones/1.png';
         }
         if (sec.id === 'sec-pokemon' && (!sec.logo && sec.icon === '⚡')) {
-          sec.logo = 'assets/secciones/3.png';
-          sec.icon = 'assets/secciones/3.png';
+          sec.logo = 'assets/secciones/2.png';
+          sec.icon = 'assets/secciones/2.png';
         }
       });
       return data;
@@ -1024,17 +1024,21 @@
                   13 preguntas de dificultad progresiva (<strong>Fácil</strong> a <strong>Imposible</strong>) por <strong>6900 pts</strong>, 5 comodines estratégicos en vivo y una <strong>Pregunta Bonus</strong> opcional de <strong>+100 pts</strong> para alcanzar la gloria de los <strong>7000 puntos</strong>.
                 </p>
                 <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                  <button onclick="openNewSectionModal()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-orange-400 via-amber-400 to-sky-400 hover:from-orange-300 hover:to-sky-300 text-slate-950 font-black text-sm shadow-lg shadow-orange-500/25 transition">
-                    ➕ Crear Nueva Sección
+                  <button onclick="openNewSectionModal()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-orange-400 via-amber-400 to-sky-400 hover:from-orange-300 hover:to-sky-300 text-slate-950 font-black text-sm shadow-lg shadow-orange-500/25 transition flex items-center gap-2.5">
+                    <img src="assets/inicio/crear.png" alt="Crear" class="w-6 h-6 object-contain shrink-0 pointer-events-none" />
+                    <span>Crear Nueva Sección</span>
                   </button>
-                  <button onclick="startTotalRandomQuiz()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-black text-sm shadow-lg shadow-purple-500/30 transition transform hover:scale-[1.03]">
-                    🎲 Quiz Random Total
+                  <button onclick="startTotalRandomQuiz()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-black text-sm shadow-lg shadow-purple-500/30 transition transform hover:scale-[1.03] flex items-center gap-2.5">
+                    <img src="assets/inicio/ramdon.png" alt="Random" class="w-6 h-6 object-contain shrink-0 pointer-events-none" />
+                    <span>Quiz Random Total</span>
                   </button>
-                  <button onclick="exportBackupJSON()" class="px-4 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/30 text-sky-100 font-bold text-xs sm:text-sm transition">
-                    💾 Exportar Datos
+                  <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/30 text-sky-100 font-bold text-xs sm:text-sm transition flex items-center gap-2.5">
+                    <img src="assets/inicio/guardar.png" alt="Guardar" class="w-7 h-7 object-contain shrink-0 pointer-events-none" />
+                    <span>Exportar Datos</span>
                   </button>
-                  <label class="cursor-pointer px-4 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/30 text-sky-100 font-bold text-xs sm:text-sm transition">
-                    📂 Importar JSON
+                  <label class="cursor-pointer px-4 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/30 text-sky-100 font-bold text-xs sm:text-sm transition flex items-center gap-2.5">
+                    <img src="assets/inicio/json.png" alt="Importar JSON" class="w-6 h-6 object-contain shrink-0 pointer-events-none" />
+                    <span>Importar JSON</span>
                     <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
                   </label>
                 </div>
