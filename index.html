@@ -43,7 +43,7 @@
       background: radial-gradient(circle at center, rgba(2, 6, 23, 0.25) 0%, rgba(2, 6, 23, 0.6) 100%);
     }
 
-    /* Fondo provisional naranja para vistas sociales y auth */
+    /* Fondo naranja para vistas sociales y auth */
     .orange-provisional-bg {
       background: linear-gradient(135deg, #ea580c 0%, #c2410c 55%, #9a3412 100%);
     }
@@ -158,9 +158,7 @@
     </div>
   </footer>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL DE CONFIRMACIÓN GENÉRICO (CERRAR SESIÓN / ELIMINAR AMIGO)      -->
-  <!-- ===================================================================== -->
+  <!-- MODAL DE CONFIRMACIÓN GENÉRICO -->
   <div id="modal-confirm" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
       <div id="confirm-icon" class="text-4xl">⚠️</div>
@@ -173,9 +171,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: CREAR NUEVA SECCIÓN                                            -->
-  <!-- ===================================================================== -->
+  <!-- MODAL: CREAR NUEVA SECCIÓN -->
   <div id="modal-new-section" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -216,9 +212,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: AÑADIR / EDITAR PUNTAJE EN TABLA                               -->
-  <!-- ===================================================================== -->
+  <!-- MODAL: AÑADIR / EDITAR PUNTAJE EN TABLA -->
   <div id="modal-score-edit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -246,9 +240,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL COMODÍN: LLAMADA DE DISCORD                                     -->
-  <!-- ===================================================================== -->
+  <!-- MODAL COMODÍN: LLAMADA DE DISCORD -->
   <div id="modal-discord-timer" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
     <div class="bg-gradient-to-b from-indigo-950 to-slate-900 border-2 border-indigo-400/60 rounded-3xl max-w-md w-full p-7 text-center shadow-2xl">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-extrabold uppercase tracking-wider mb-3">
@@ -266,9 +258,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL COMODÍN: RULETA DE RECARGA                                      -->
-  <!-- ===================================================================== -->
+  <!-- MODAL COMODÍN: RULETA DE RECARGA -->
   <div id="modal-roulette" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
     <div class="bg-gradient-to-b from-amber-950/90 to-slate-900 border-2 border-amber-400/60 rounded-3xl max-w-md w-full p-7 text-center shadow-2xl">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-3">
@@ -301,7 +291,7 @@
         appData: '6b260f6400228f2d4076'
       },
       documentId: 'main_state',
-      bucketId: '' // Opcional: pon aquí el ID del bucket si usas Appwrite Storage para avatares
+      bucketId: ''
     };
 
     let appwriteClient = null;
@@ -311,9 +301,9 @@
     let appwriteReady = false;
 
     let authState = {
-      user: null,          // Cuenta Appwrite Auth
-      profile: null,       // Documento en tabla `users`
-      friends: [],         // Lista enriquecida de amigos
+      user: null,
+      profile: null,
+      friends: [],
       incomingRequests: [],
       outgoingRequests: [],
       friendsTab: 'friends',
@@ -351,13 +341,8 @@
       };
     }
 
-    function getQueryHelper() {
-      return Appwrite && Appwrite.Query ? Appwrite.Query : null;
-    }
-
-    function getIdHelper() {
-      return Appwrite && Appwrite.ID ? Appwrite.ID : null;
-    }
+    function getQueryHelper() { return Appwrite && Appwrite.Query ? Appwrite.Query : null; }
+    function getIdHelper() { return Appwrite && Appwrite.ID ? Appwrite.ID : null; }
 
     async function refreshAuthSession() {
       if (!appwriteReady || !appwriteAccount) {
@@ -385,7 +370,6 @@
     async function ensureUserProfileDoc(accountUser, desiredUsername = null) {
       if (!appwriteDatabases || !accountUser) return;
       const Query = getQueryHelper();
-      const ID = getIdHelper();
       const fallbackName = desiredUsername || accountUser.name || accountUser.email.split('@')[0];
 
       try {
@@ -401,15 +385,10 @@
             APPWRITE_CONFIG.databaseId,
             APPWRITE_CONFIG.tables.users,
             accountUser.$id,
-            {
-              username: fallbackName,
-              avatar: '',
-              online: true
-            }
+            { username: fallbackName, avatar: '', online: true }
           );
           authState.profile = normalizeUserDoc(doc, accountUser.$id, fallbackName);
         } catch (createErr) {
-          // Fallback si el esquema usa otro nombre de documento
           if (Query) {
             try {
               const res = await appwriteDatabases.listDocuments(
@@ -417,21 +396,11 @@
                 APPWRITE_CONFIG.tables.users,
                 [Query.equal('userId', accountUser.$id)]
               );
-              authState.profile = res.documents[0] || {
-                $id: accountUser.$id,
-                userId: accountUser.$id,
-                username: fallbackName,
-                avatarUrl: '',
-                isOnline: true
+              authState.profile = res.documents[0] ? normalizeUserDoc(res.documents[0], accountUser.$id, fallbackName) : {
+                $id: accountUser.$id, userId: accountUser.$id, username: fallbackName, avatarUrl: '', isOnline: true
               };
             } catch (_) {
-              authState.profile = {
-                $id: accountUser.$id,
-                userId: accountUser.$id,
-                username: fallbackName,
-                avatarUrl: '',
-                isOnline: true
-              };
+              authState.profile = { $id: accountUser.$id, userId: accountUser.$id, username: fallbackName, avatarUrl: '', isOnline: true };
             }
           }
         }
@@ -458,7 +427,7 @@
         if (authState.user) setUserOnlineStatus(true);
       }, 45000);
       authState.presencePollTimer = setInterval(async () => {
-        if (authState.user && (currentView === 'friends')) {
+        if (authState.user && currentView === 'friends') {
           await refreshSocialData();
           render();
         }
@@ -507,35 +476,23 @@
       const password = document.getElementById('reg-password').value;
       const confirmPassword = document.getElementById('reg-confirm').value;
 
-      if (!email || !username || !password) {
-        showToast('Completa todos los campos', 'warning');
-        return;
-      }
-      if (password.length < 8) {
-        showToast('La contraseña debe tener al menos 8 caracteres', 'warning');
-        return;
-      }
-      if (password !== confirmPassword) {
-        showToast('Las contraseñas no coinciden', 'danger');
-        return;
-      }
+      if (!email || !username || !password) { showToast('Completa todos los campos', 'warning'); return; }
+      if (password.length < 8) { showToast('La contraseña debe tener al menos 8 caracteres', 'warning'); return; }
+      if (password !== confirmPassword) { showToast('Las contraseñas no coinciden', 'danger'); return; }
 
       const taken = await isUsernameTaken(username);
-      if (taken) {
-        showToast('Ese nombre de usuario ya está en uso', 'danger');
-        return;
-      }
+      if (taken) { showToast('Ese nombre de usuario ya está en uso', 'danger'); return; }
 
       const ID = getIdHelper();
       try {
         await appwriteAccount.create(ID ? ID.unique() : 'unique()', email, password, username);
         await appwriteAccount.createEmailPasswordSession(email, password);
         const accountUser = await appwriteAccount.get();
+        authState.user = accountUser;
         await ensureUserProfileDoc(accountUser, username);
         await setUserOnlineStatus(true);
         await refreshSocialData();
         startPresenceLoops();
-        renderNavbarAuth();
         showToast(`¡Cuenta creada! Bienvenido, ${username}`, 'success');
         navigateToHome();
       } catch (e) {
@@ -547,10 +504,7 @@
       event.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
-      if (!email || !password) {
-        showToast('Ingresa tu correo y contraseña', 'warning');
-        return;
-      }
+      if (!email || !password) { showToast('Ingresa tu correo y contraseña', 'warning'); return; }
       try {
         await appwriteAccount.createEmailPasswordSession(email, password);
         await refreshAuthSession();
@@ -579,7 +533,6 @@
           authState.incomingRequests = [];
           authState.outgoingRequests = [];
           stopPresenceLoops();
-          renderNavbarAuth();
           showToast('Sesión cerrada', 'info');
           navigateToHome();
         }
@@ -593,17 +546,11 @@
       const fileInput = document.getElementById('profile-avatar-file');
       const file = fileInput && fileInput.files && fileInput.files[0];
 
-      if (!newUsername) {
-        showToast('El nombre de usuario no puede estar vacío', 'warning');
-        return;
-      }
+      if (!newUsername) { showToast('El nombre de usuario no puede estar vacío', 'warning'); return; }
 
       const currentUserId = authState.profile.userId || authState.user.$id;
       const taken = await isUsernameTaken(newUsername, currentUserId);
-      if (taken) {
-        showToast('Ese nombre de usuario ya está ocupado', 'danger');
-        return;
-      }
+      if (taken) { showToast('Ese nombre de usuario ya está ocupado', 'danger'); return; }
 
       let avatarUrl = authState.profile.avatarUrl || '';
       if (file) {
@@ -625,9 +572,7 @@
         }
       }
 
-      try {
-        await appwriteAccount.updateName(newUsername);
-      } catch (_) {}
+      try { await appwriteAccount.updateName(newUsername); } catch (_) {}
 
       const docId = authState.profile.$id || authState.user.$id;
       try {
@@ -721,23 +666,11 @@
           Query ? [Query.equal('username', targetUsername)] : []
         );
         const target = res.documents.find(u => u.username.toLowerCase() === targetUsername.toLowerCase());
-        if (!target) {
-          showToast('No se encontró ningún usuario con ese nombre', 'warning');
-          return;
-        }
+        if (!target) { showToast('No se encontró ningún usuario con ese nombre', 'warning'); return; }
         const targetId = target.userId || target.$id;
-        if (targetId === myId) {
-          showToast('No puedes enviarte solicitud a ti mismo', 'warning');
-          return;
-        }
-        if (authState.friends.some(f => f.otherId === targetId)) {
-          showToast('Ya es tu amigo', 'info');
-          return;
-        }
-        if (authState.outgoingRequests.some(r => r.toUserId === targetId)) {
-          showToast('Ya le enviaste una solicitud pendiente', 'info');
-          return;
-        }
+        if (targetId === myId) { showToast('No puedes enviarte solicitud a ti mismo', 'warning'); return; }
+        if (authState.friends.some(f => f.otherId === targetId)) { showToast('Ya es tu amigo', 'info'); return; }
+        if (authState.outgoingRequests.some(r => r.toUserId === targetId)) { showToast('Ya le enviaste una solicitud pendiente', 'info'); return; }
 
         await appwriteDatabases.createDocument(
           APPWRITE_CONFIG.databaseId,
@@ -859,27 +792,21 @@
     }
 
     function openAuthView(mode = 'login') {
-      stopDiscordTimer();
-      stopGameOverAudio();
-      stopScreenVideos();
+      stopDiscordTimer(); stopGameOverAudio(); stopScreenVideos();
       currentView = mode === 'register' ? 'register' : 'login';
       render();
     }
 
     function openProfileView() {
       if (!authState.user) return openAuthView('login');
-      stopDiscordTimer();
-      stopGameOverAudio();
-      stopScreenVideos();
+      stopDiscordTimer(); stopGameOverAudio(); stopScreenVideos();
       currentView = 'profile';
       render();
     }
 
     async function openFriendsView() {
       if (!authState.user) return openAuthView('login');
-      stopDiscordTimer();
-      stopGameOverAudio();
-      stopScreenVideos();
+      stopDiscordTimer(); stopGameOverAudio(); stopScreenVideos();
       currentView = 'friends';
       await refreshSocialData();
       render();
@@ -932,7 +859,7 @@
     }
 
     /*************************************************************************
-     * 1. FONDOS POR ESTADO (inicio.mp4 / Preguntas.jpg / bonus.mp4 / naranja)
+     * 1. FONDOS POR ESTADO
      *************************************************************************/
     function syncStageBackdrop() {
       const backdrop = document.getElementById('stage-backdrop');
@@ -972,20 +899,13 @@
       preguntasImg.classList.toggle('is-active', activeMode === 'preguntas');
       bonusVid.classList.toggle('is-active', activeMode === 'bonus');
 
-      if (activeMode === 'inicio') {
-        inicioVid.play().catch(() => {});
-        bonusVid.pause();
-      } else if (activeMode === 'bonus') {
-        bonusVid.play().catch(() => {});
-        inicioVid.pause();
-      } else {
-        inicioVid.pause();
-        bonusVid.pause();
-      }
+      if (activeMode === 'inicio') { inicioVid.play().catch(() => {}); bonusVid.pause(); }
+      else if (activeMode === 'bonus') { bonusVid.play().catch(() => {}); inicioVid.pause(); }
+      else { inicioVid.pause(); bonusVid.pause(); }
     }
 
     /*************************************************************************
-     * 2. MOTOR DE SONIDO (WEB AUDIO API)
+     * 2. MOTOR DE SONIDO
      *************************************************************************/
     let soundEnabled = true;
     let audioCtx = null;
@@ -1003,11 +923,9 @@
       soundEnabled = !soundEnabled;
       document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
       document.getElementById('sound-label').textContent = soundEnabled ? 'Sonido ON' : 'Silenciado';
-
       const goAudio = document.getElementById('gameover-audio');
       if (!soundEnabled && goAudio && !goAudio.paused) goAudio.pause();
       else if (soundEnabled && gameState && gameState.phase === 'gameover' && goAudio) goAudio.play().catch(() => {});
-
       const activeScreenVid = document.querySelector('.screen-overlay-video');
       if (activeScreenVid) activeScreenVid.muted = !soundEnabled;
       if (soundEnabled) playBeep(520, 0.08, 'sine', 0.15);
@@ -1031,34 +949,13 @@
       } catch (_) {}
     }
 
-    function playSoundCorrect() {
-      playBeep(523.25, 0.12, 'triangle', 0.22, 0);
-      playBeep(659.25, 0.12, 'triangle', 0.22, 0.1);
-      playBeep(783.99, 0.25, 'triangle', 0.25, 0.2);
-    }
-    function playSoundShieldBreak() {
-      playBeep(1180, 0.08, 'sawtooth', 0.25, 0);
-      playBeep(880, 0.12, 'square', 0.22, 0.06);
-      playBeep(320, 0.28, 'sawtooth', 0.25, 0.14);
-    }
-    function playSoundGameOver() {
-      playBeep(392.00, 0.22, 'sawtooth', 0.22, 0);
-      playBeep(349.23, 0.22, 'sawtooth', 0.22, 0.22);
-      playBeep(311.13, 0.25, 'sawtooth', 0.22, 0.44);
-      playBeep(261.63, 0.55, 'sawtooth', 0.25, 0.68);
-    }
-    function playSoundVictory() {
-      const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
-      const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
-      notes.forEach((n, i) => playBeep(n, 0.22, 'triangle', 0.25, times[i]));
-    }
-    function playSoundBonusUnlock() {
-      [440, 554.37, 659.25, 880, 1108.73].forEach((n, i) => playBeep(n, 0.2, 'sine', 0.2, i * 0.11));
-    }
+    function playSoundCorrect() { playBeep(523.25, 0.12, 'triangle', 0.22, 0); playBeep(659.25, 0.12, 'triangle', 0.22, 0.1); playBeep(783.99, 0.25, 'triangle', 0.25, 0.2); }
+    function playSoundShieldBreak() { playBeep(1180, 0.08, 'sawtooth', 0.25, 0); playBeep(880, 0.12, 'square', 0.22, 0.06); playBeep(320, 0.28, 'sawtooth', 0.25, 0.14); }
+    function playSoundGameOver() { playBeep(392.00, 0.22, 'sawtooth', 0.22, 0); playBeep(349.23, 0.22, 'sawtooth', 0.22, 0.22); playBeep(311.13, 0.25, 'sawtooth', 0.22, 0.44); playBeep(261.63, 0.55, 'sawtooth', 0.25, 0.68); }
+    function playSoundVictory() { const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]; const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68]; notes.forEach((n, i) => playBeep(n, 0.22, 'triangle', 0.25, times[i])); }
+    function playSoundBonusUnlock() { [440, 554.37, 659.25, 880, 1108.73].forEach((n, i) => playBeep(n, 0.2, 'sine', 0.2, i * 0.11)); }
     function playSoundTick() { playBeep(850, 0.04, 'square', 0.12, 0); }
-    function playSoundAlarm() {
-      for (let i = 0; i < 4; i++) playBeep(920, 0.14, 'square', 0.24, i * 0.2);
-    }
+    function playSoundAlarm() { for (let i = 0; i < 4; i++) playBeep(920, 0.14, 'square', 0.24, i * 0.2); }
 
     /*************************************************************************
      * 3. LOGOS DE SECCIONES Y DATOS
@@ -1080,16 +977,11 @@
 
     function renderSectionLogoGraphic(sec, sizeClass = 'w-11 h-11') {
       const source = sec.logo || sec.icon || SECTION_LOGOS[0].src;
-      if (isImageLogo(source)) {
-        return `<img src="${escapeHtml(source)}" alt="${escapeHtml(sec.name)}" class="${sizeClass} object-contain drop-shadow select-none" />`;
-      }
+      if (isImageLogo(source)) return `<img src="${escapeHtml(source)}" alt="${escapeHtml(sec.name)}" class="${sizeClass} object-contain drop-shadow select-none" />`;
       return `<span class="text-3xl select-none">${escapeHtml(source)}</span>`;
     }
 
-    function selectNewSectionLogo(src) {
-      selectedSectionLogo = src;
-      renderSectionLogoPicker();
-    }
+    function selectNewSectionLogo(src) { selectedSectionLogo = src; renderSectionLogoPicker(); }
 
     function renderSectionLogoPicker() {
       const picker = document.getElementById('section-logo-picker');
@@ -1131,10 +1023,7 @@
     const ATTEMPTED_QUIZZES_KEY = 'pinguino_attempted_quizzes_v1';
 
     function loadAttemptedQuizzes() {
-      try {
-        const raw = localStorage.getItem(ATTEMPTED_QUIZZES_KEY);
-        if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; }
-      } catch (_) {}
+      try { const raw = localStorage.getItem(ATTEMPTED_QUIZZES_KEY); if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } } catch (_) {}
       return [];
     }
     let attemptedQuizzes = loadAttemptedQuizzes();
@@ -1230,10 +1119,7 @@
     }
 
     function loadAppData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) { const parsed = JSON.parse(raw); if (parsed && Array.isArray(parsed.sections)) return migrateDefaultSectionLogos(parsed); }
-      } catch (_) {}
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const parsed = JSON.parse(raw); if (parsed && Array.isArray(parsed.sections)) return migrateDefaultSectionLogos(parsed); } } catch (_) {}
       return getDefaultData();
     }
 
@@ -1247,7 +1133,7 @@
     /*************************************************************************
      * 4. NAVEGACIÓN, MODALES Y HELPERS
      *************************************************************************/
-    let currentView = 'home'; // 'home' | 'section' | 'editor' | 'play' | 'login' | 'register' | 'profile' | 'friends'
+    let currentView = 'home';
     let activeSectionId = null;
     let editingQuizId = null;
     let editingScoreId = null;
@@ -1258,11 +1144,7 @@
 
     function getActiveSection() { return appData.sections.find(s => s.id === activeSectionId) || null; }
     function pauseBgMusic() { const bgAudio = document.getElementById('bg-audio'); if (bgAudio && !bgAudio.paused) bgAudio.pause(); }
-    function stopGameOverAudio() {
-      if (gameOverBtnTimeout) { clearTimeout(gameOverBtnTimeout); gameOverBtnTimeout = null; }
-      const goAudio = document.getElementById('gameover-audio');
-      if (goAudio) { goAudio.pause(); goAudio.currentTime = 0; }
-    }
+    function stopGameOverAudio() { if (gameOverBtnTimeout) { clearTimeout(gameOverBtnTimeout); gameOverBtnTimeout = null; } const goAudio = document.getElementById('gameover-audio'); if (goAudio) { goAudio.pause(); goAudio.currentTime = 0; } }
     function stopScreenVideos() { document.querySelectorAll('.screen-overlay-video').forEach(vid => { vid.pause(); vid.currentTime = 0; }); }
 
     function navigateToHome() { stopDiscordTimer(); stopGameOverAudio(); stopScreenVideos(); currentView = 'home'; activeSectionId = null; render(); }
@@ -1302,12 +1184,7 @@
       flash.className = 'fixed inset-0 pointer-events-none z-50';
       void flash.offsetWidth;
       flash.classList.add(colorClass);
-      if (shake) {
-        const root = document.getElementById('app-root');
-        root.classList.remove('anim-shake');
-        void root.offsetWidth;
-        root.classList.add('anim-shake');
-      }
+      if (shake) { const root = document.getElementById('app-root'); root.classList.remove('anim-shake'); void root.offsetWidth; root.classList.add('anim-shake'); }
     }
 
     function getThemeClasses(color) {
@@ -1327,13 +1204,12 @@
     }
 
     /*************************************************************************
-     * 5. VISTAS SOCIALES Y AUTH (FONDO PROVISIONAL NARANJA)
+     * 5. VISTAS SOCIALES Y AUTH (SIN ETIQUETAS DE PROVISIONAL)
      *************************************************************************/
     function renderLoginView() {
       document.getElementById('app-root').innerHTML = `
         <div class="max-w-md mx-auto bg-slate-950/85 backdrop-blur-md border-2 border-orange-300/40 rounded-3xl p-7 shadow-2xl space-y-5">
           <div class="text-center">
-            <div class="inline-block px-3 py-1 rounded-full bg-orange-500/20 border border-orange-300/40 text-orange-200 text-xs font-black uppercase mb-2">Plano Provisional</div>
             <h2 class="text-3xl font-black text-white">Iniciar sesión</h2>
             <p class="text-xs text-orange-100/80 mt-1">Entra con tu cuenta de Appwrite</p>
           </div>
@@ -1360,7 +1236,6 @@
       document.getElementById('app-root').innerHTML = `
         <div class="max-w-md mx-auto bg-slate-950/85 backdrop-blur-md border-2 border-orange-300/40 rounded-3xl p-7 shadow-2xl space-y-5">
           <div class="text-center">
-            <div class="inline-block px-3 py-1 rounded-full bg-orange-500/20 border border-orange-300/40 text-orange-200 text-xs font-black uppercase mb-2">Plano Provisional</div>
             <h2 class="text-3xl font-black text-white">Crear cuenta</h2>
             <p class="text-xs text-orange-100/80 mt-1">Elige un nombre de usuario único</p>
           </div>
@@ -1399,7 +1274,7 @@
       document.getElementById('app-root').innerHTML = `
         <div class="max-w-md mx-auto bg-slate-950/85 backdrop-blur-md border-2 border-orange-300/40 rounded-3xl p-7 shadow-2xl space-y-6">
           <div class="flex items-center justify-between">
-            <span class="px-3 py-1 rounded-full bg-orange-500/20 border border-orange-300/40 text-orange-200 text-xs font-black uppercase">Perfil • Provisional</span>
+            <h2 class="text-2xl font-black text-white">Perfil</h2>
             <button onclick="navigateToHome()" class="text-xs font-bold text-slate-300 hover:text-white">← Volver</button>
           </div>
 
@@ -1431,10 +1306,7 @@
       `;
     }
 
-    function setFriendsTab(tab) {
-      authState.friendsTab = tab;
-      render();
-    }
+    function setFriendsTab(tab) { authState.friendsTab = tab; render(); }
 
     function renderFriendsView() {
       const tab = authState.friendsTab || 'friends';
@@ -1481,10 +1353,7 @@
       document.getElementById('app-root').innerHTML = `
         <div class="max-w-3xl mx-auto bg-slate-950/85 backdrop-blur-md border-2 border-orange-300/40 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="px-3 py-1 rounded-full bg-orange-500/20 border border-orange-300/40 text-orange-200 text-xs font-black uppercase">Social • Provisional</span>
-              <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Amigos y Solicitudes</h2>
-            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">Amigos y Solicitudes</h2>
             <button onclick="navigateToHome()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">← Volver</button>
           </div>
 
@@ -1526,10 +1395,7 @@
       const desc = document.getElementById('new-sec-desc').value.trim() || 'Sección personalizada de preguntas y retos.';
       if (!name) { showToast('Escribe un nombre para la sección', 'warning'); return; }
       appData.sections.push({ id: 'sec-' + Date.now(), name, logo, icon: logo, color, description: desc, leaderboard: [], quizzes: [] });
-      saveAppData();
-      closeModal('modal-new-section');
-      showToast(`¡Sección "${name}" creada!`, 'success');
-      render();
+      saveAppData(); closeModal('modal-new-section'); showToast(`¡Sección "${name}" creada!`, 'success'); render();
     }
 
     function deleteSection(sectionId, event) {
@@ -1537,20 +1403,14 @@
       const sec = appData.sections.find(s => s.id === sectionId);
       if (!sec) return;
       appData.sections = appData.sections.filter(s => s.id !== sectionId);
-      saveAppData();
-      showToast(`Sección "${sec.name}" eliminada`, 'info');
-      render();
+      saveAppData(); showToast(`Sección "${sec.name}" eliminada`, 'info'); render();
     }
 
     function exportBackupJSON() {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'preguntillas-del-pinguino-backup.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Copia de seguridad descargada', 'success');
+      const a = document.createElement('a'); a.href = url; a.download = 'preguntillas-del-pinguino-backup.json'; a.click();
+      URL.revokeObjectURL(url); showToast('Copia de seguridad descargada', 'success');
     }
 
     function importBackupJSON(event) {
@@ -1560,12 +1420,8 @@
       reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.sections)) {
-            appData = migrateDefaultSectionLogos(parsed);
-            saveAppData();
-            showToast('¡Datos importados correctamente!', 'success');
-            render();
-          } else showToast('El archivo JSON no tiene el formato válido', 'danger');
+          if (parsed && Array.isArray(parsed.sections)) { appData = migrateDefaultSectionLogos(parsed); saveAppData(); showToast('¡Datos importados correctamente!', 'success'); render(); }
+          else showToast('El archivo JSON no tiene el formato válido', 'danger');
         } catch (_) { showToast('Error al leer el archivo JSON', 'danger'); }
       };
       reader.readAsText(file);
@@ -1654,219 +1510,49 @@
     /*************************************************************************
      * 7. VISTA 2: SECCIÓN + TABLA DE PUNTAJES
      *************************************************************************/
-    function openAddScoreModal() {
-      editingScoreId = null;
-      document.getElementById('score-modal-title').textContent = '🏆 Añadir Puntaje a la Tabla';
-      document.getElementById('score-player-name').value = '';
-      document.getElementById('score-player-points').value = '';
-      document.getElementById('score-player-note').value = '';
-      openModal('modal-score-edit');
-    }
-
-    function openEditScoreModal(scoreId) {
-      const sec = getActiveSection();
-      if (!sec) return;
-      const entry = sec.leaderboard.find(s => s.id === scoreId);
-      if (!entry) return;
-      editingScoreId = scoreId;
-      document.getElementById('score-modal-title').textContent = '✏️ Editar Puntaje';
-      document.getElementById('score-player-name').value = entry.name;
-      document.getElementById('score-player-points').value = entry.points;
-      document.getElementById('score-player-note').value = entry.note || '';
-      openModal('modal-score-edit');
-    }
-
-    function saveScoreEntry() {
-      const sec = getActiveSection();
-      if (!sec) return;
-      const name = document.getElementById('score-player-name').value.trim();
-      const points = parseInt(document.getElementById('score-player-points').value, 10);
-      const note = document.getElementById('score-player-note').value.trim();
-      if (!name || isNaN(points)) { showToast('Completa el nombre y los puntos válidos', 'warning'); return; }
-      if (editingScoreId) {
-        const idx = sec.leaderboard.findIndex(s => s.id === editingScoreId);
-        if (idx !== -1) sec.leaderboard[idx] = { ...sec.leaderboard[idx], name, points, note };
-      } else {
-        sec.leaderboard.push({ id: 'sc-' + Date.now(), name, points, note });
-      }
-      saveAppData();
-      closeModal('modal-score-edit');
-      showToast('Puntaje guardado', 'success');
-      render();
-    }
-
-    function deleteScoreEntry(scoreId) {
-      const sec = getActiveSection();
-      if (!sec) return;
-      sec.leaderboard = sec.leaderboard.filter(s => s.id !== scoreId);
-      saveAppData();
-      render();
-    }
-
-    function deleteQuiz(quizId) {
-      const sec = getActiveSection();
-      if (!sec) return;
-      sec.quizzes = sec.quizzes.filter(q => q.id !== quizId);
-      saveAppData();
-      render();
-    }
+    function openAddScoreModal() { editingScoreId = null; document.getElementById('score-modal-title').textContent = '🏆 Añadir Puntaje a la Tabla'; document.getElementById('score-player-name').value = ''; document.getElementById('score-player-points').value = ''; document.getElementById('score-player-note').value = ''; openModal('modal-score-edit'); }
+    function openEditScoreModal(scoreId) { const sec = getActiveSection(); if (!sec) return; const entry = sec.leaderboard.find(s => s.id === scoreId); if (!entry) return; editingScoreId = scoreId; document.getElementById('score-modal-title').textContent = '✏️ Editar Puntaje'; document.getElementById('score-player-name').value = entry.name; document.getElementById('score-player-points').value = entry.points; document.getElementById('score-player-note').value = entry.note || ''; openModal('modal-score-edit'); }
+    function saveScoreEntry() { const sec = getActiveSection(); if (!sec) return; const name = document.getElementById('score-player-name').value.trim(); const points = parseInt(document.getElementById('score-player-points').value, 10); const note = document.getElementById('score-player-note').value.trim(); if (!name || isNaN(points)) { showToast('Completa el nombre y los puntos válidos', 'warning'); return; } if (editingScoreId) { const idx = sec.leaderboard.findIndex(s => s.id === editingScoreId); if (idx !== -1) sec.leaderboard[idx] = { ...sec.leaderboard[idx], name, points, note }; } else { sec.leaderboard.push({ id: 'sc-' + Date.now(), name, points, note }); } saveAppData(); closeModal('modal-score-edit'); showToast('Puntaje guardado', 'success'); render(); }
+    function deleteScoreEntry(scoreId) { const sec = getActiveSection(); if (!sec) return; sec.leaderboard = sec.leaderboard.filter(s => s.id !== scoreId); saveAppData(); render(); }
+    function deleteQuiz(quizId) { const sec = getActiveSection(); if (!sec) return; sec.quizzes = sec.quizzes.filter(q => q.id !== quizId); saveAppData(); render(); }
 
     function renderSectionView() {
-      const sec = getActiveSection();
-      if (!sec) return navigateToHome();
+      const sec = getActiveSection(); if (!sec) return navigateToHome();
       const theme = getThemeClasses(sec.color);
       const sortedScores = [...sec.leaderboard].sort((a, b) => b.points - a.points);
-
-      const leaderboardRows = sortedScores.length
-        ? sortedScores.map((entry, idx) => `
-            <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition">
-              <td class="py-3 px-3 font-black text-sm ${idx === 0 ? 'text-amber-300' : 'text-slate-300'}">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}</td>
-              <td class="py-3 px-3"><div class="font-extrabold text-white text-sm">${escapeHtml(entry.name)}</div>${entry.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(entry.note)}</div>` : ''}</td>
-              <td class="py-3 px-3 text-right font-black text-cyan-300 text-sm tabular-nums">${entry.points} pts</td>
-              <td class="py-3 px-3 text-right"><div class="inline-flex gap-1.5"><button onclick="openEditScoreModal('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✏️</button><button onclick="deleteScoreEntry('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-rose-300">🗑️</button></div></td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="4" class="py-8 text-center text-sm text-slate-400">Aún no hay puntajes registrados.</td></tr>`;
-
-      const quizzesCards = sec.quizzes.length
-        ? sec.quizzes.map(q => {
-            const isLocked = hasLostQuiz(q.id);
-            return `
-              <div class="bg-slate-900/90 border ${isLocked ? 'border-rose-500/40' : 'border-slate-800 hover:border-cyan-500/50'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition shadow-lg">
-                <div>
-                  <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                    <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold">Jugador: ${escapeHtml(q.player || 'Invitado')}</span>
-                    <span class="text-xs text-slate-400 font-semibold">13 Preguntas + Bonus</span>
-                  </div>
-                  <h4 class="text-lg font-black text-white mb-1">${escapeHtml(q.title)}</h4>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">
-                  ${isLocked
-                    ? `<button disabled class="flex-1 py-2.5 px-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 font-black text-xs cursor-not-allowed">🔒 Ya perdiste este quiz</button>`
-                    : `<button onclick="startQuizGame('${q.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-md">▶️ Jugar Quiz</button>`
-                  }
-                  <button onclick="openQuizEditor('${q.id}')" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">✏️ Editar</button>
-                  <button onclick="deleteQuiz('${q.id}')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-300 font-bold text-xs">🗑️</button>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : `<div class="rounded-2xl border-2 border-dashed border-slate-700/80 bg-slate-950/70 p-8 text-center"><p class="text-slate-300 text-sm mb-3">No hay cuestionarios en esta sección.</p><button onclick="openQuizEditor(null)" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm">➕ Crear Primer Quiz</button></div>`;
-
-      document.getElementById('app-root').innerHTML = `
-        <div class="space-y-6">
-          <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-xl">
-            <div class="flex items-center gap-4">
-              <button onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-extrabold text-slate-300">← Volver</button>
-              <div class="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center">${renderSectionLogoGraphic(sec, 'w-12 h-12')}</div>
-              <div><h2 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(sec.name)}</h2><p class="text-xs sm:text-sm text-slate-400">${escapeHtml(sec.description)}</p></div>
-            </div>
-            <button onclick="openQuizEditor(null)" class="px-5 py-3 rounded-2xl bg-gradient-to-r ${theme.btn} font-black text-sm shadow-lg">➕ Crear Próximo Quiz</button>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-7 space-y-4">${quizzesCards}</div>
-            <div class="lg:col-span-5">
-              <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                  <h3 class="text-lg font-black text-white">🏆 Tabla de Puntajes</h3>
-                  <button onclick="openAddScoreModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-extrabold text-xs">➕ Añadir</button>
-                </div>
-                <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-2 px-3">Pos</th><th class="py-2 px-3">Jugador</th><th class="py-2 px-3 text-right">Puntos</th><th class="py-2 px-3 text-right">Editar</th></tr></thead><tbody>${leaderboardRows}</tbody></table></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+      const leaderboardRows = sortedScores.length ? sortedScores.map((entry, idx) => `<tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition"><td class="py-3 px-3 font-black text-sm ${idx === 0 ? 'text-amber-300' : 'text-slate-300'}">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}</td><td class="py-3 px-3"><div class="font-extrabold text-white text-sm">${escapeHtml(entry.name)}</div>${entry.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(entry.note)}</div>` : ''}</td><td class="py-3 px-3 text-right font-black text-cyan-300 text-sm tabular-nums">${entry.points} pts</td><td class="py-3 px-3 text-right"><div class="inline-flex gap-1.5"><button onclick="openEditScoreModal('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✏️</button><button onclick="deleteScoreEntry('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-rose-300">🗑️</button></div></td></tr>`).join('') : `<tr><td colspan="4" class="py-8 text-center text-sm text-slate-400">Aún no hay puntajes registrados.</td></tr>`;
+      const quizzesCards = sec.quizzes.length ? sec.quizzes.map(q => {
+        const isLocked = hasLostQuiz(q.id);
+        return `<div class="bg-slate-900/90 border ${isLocked ? 'border-rose-500/40' : 'border-slate-800 hover:border-cyan-500/50'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition shadow-lg"><div><div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold">Jugador: ${escapeHtml(q.player || 'Invitado')}</span><span class="text-xs text-slate-400 font-semibold">13 Preguntas + Bonus</span></div><h4 class="text-lg font-black text-white mb-1">${escapeHtml(q.title)}</h4></div><div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">${isLocked ? `<button disabled class="flex-1 py-2.5 px-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 font-black text-xs cursor-not-allowed">🔒 Ya perdiste este quiz</button>` : `<button onclick="startQuizGame('${q.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-md">▶️ Jugar Quiz</button>`}<button onclick="openQuizEditor('${q.id}')" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">✏️ Editar</button><button onclick="deleteQuiz('${q.id}')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-300 font-bold text-xs">🗑️</button></div></div>`;
+      }).join('') : `<div class="rounded-2xl border-2 border-dashed border-slate-700/80 bg-slate-950/70 p-8 text-center"><p class="text-slate-300 text-sm mb-3">No hay cuestionarios en esta sección.</p><button onclick="openQuizEditor(null)" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm">➕ Crear Primer Quiz</button></div>`;
+      document.getElementById('app-root').innerHTML = `<div class="space-y-6"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-xl"><div class="flex items-center gap-4"><button onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-extrabold text-slate-300">← Volver</button><div class="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center">${renderSectionLogoGraphic(sec, 'w-12 h-12')}</div><div><h2 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(sec.name)}</h2><p class="text-xs sm:text-sm text-slate-400">${escapeHtml(sec.description)}</p></div></div><button onclick="openQuizEditor(null)" class="px-5 py-3 rounded-2xl bg-gradient-to-r ${theme.btn} font-black text-sm shadow-lg">➕ Crear Próximo Quiz</button></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-6"><div class="lg:col-span-7 space-y-4">${quizzesCards}</div><div class="lg:col-span-5"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl"><div class="flex items-center justify-between gap-2 mb-4"><h3 class="text-lg font-black text-white">🏆 Tabla de Puntajes</h3><button onclick="openAddScoreModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-extrabold text-xs">➕ Añadir</button></div><div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-2 px-3">Pos</th><th class="py-2 px-3">Jugador</th><th class="py-2 px-3 text-right">Puntos</th><th class="py-2 px-3 text-right">Editar</th></tr></thead><tbody>${leaderboardRows}</tbody></table></div></div></div></div></div>`;
     }
 
     /*************************************************************************
      * 8. VISTA 3: EDITOR DE QUIZZES
      *************************************************************************/
     function renderQuizEditor() {
-      const sec = getActiveSection();
-      if (!sec) return navigateToHome();
+      const sec = getActiveSection(); if (!sec) return navigateToHome();
       const existing = editingQuizId ? sec.quizzes.find(q => q.id === editingQuizId) : null;
       const letters = ['A', 'B', 'C', 'D'];
       const questionsFields = QUESTION_SLOTS.map((slot, idx) => {
         const qData = (existing && existing.questions && existing.questions[idx]) || { q: '', options: ['', '', '', ''], correct: 0, hint: '' };
-        return `
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full border text-xs font-extrabold ${slot.badge}">${idx + 1}. ${slot.level} • ${slot.points} pts</span>
-              <select id="ed-correct-${idx}" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-emerald-500/40 text-emerald-300 text-xs font-black">
-                ${letters.map((L, oIdx) => `<option value="${oIdx}" ${qData.correct === oIdx ? 'selected' : ''}>Correcta: ${L}</option>`).join('')}
-              </select>
-            </div>
-            <input id="ed-q-${idx}" type="text" value="${escapeHtml(qData.q)}" placeholder="Pregunta #${idx + 1}" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${letters.map((L, oIdx) => `<input id="ed-opt-${idx}-${oIdx}" type="text" value="${escapeHtml(qData.options[oIdx] || '')}" placeholder="Opción ${L}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />`).join('')}
-            </div>
-            <input id="ed-hint-${idx}" type="text" value="${escapeHtml(qData.hint || '')}" placeholder="💡 Pista..." class="w-full px-4 py-2 rounded-xl bg-slate-950/70 border border-amber-500/30 text-amber-200 text-xs" />
-          </div>
-        `;
+        return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><span class="px-3 py-1 rounded-full border text-xs font-extrabold ${slot.badge}">${idx + 1}. ${slot.level} • ${slot.points} pts</span><select id="ed-correct-${idx}" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-emerald-500/40 text-emerald-300 text-xs font-black">${letters.map((L, oIdx) => `<option value="${oIdx}" ${qData.correct === oIdx ? 'selected' : ''}>Correcta: ${L}</option>`).join('')}</select></div><input id="ed-q-${idx}" type="text" value="${escapeHtml(qData.q)}" placeholder="Pregunta #${idx + 1}" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" /><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${letters.map((L, oIdx) => `<input id="ed-opt-${idx}-${oIdx}" type="text" value="${escapeHtml(qData.options[oIdx] || '')}" placeholder="Opción ${L}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />`).join('')}</div><input id="ed-hint-${idx}" type="text" value="${escapeHtml(qData.hint || '')}" placeholder="💡 Pista..." class="w-full px-4 py-2 rounded-xl bg-slate-950/70 border border-amber-500/30 text-amber-200 text-xs" /></div>`;
       }).join('');
-
       const bonusData = (existing && existing.bonus) || { q: '', options: ['', '', '', ''], correct: 0, hint: '' };
-      document.getElementById('app-root').innerHTML = `
-        <div class="space-y-6 max-w-4xl mx-auto">
-          <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex items-center justify-between">
-            <h2 class="text-2xl font-black text-white">${existing ? '✏️ Editar Quiz' : '➕ Nuevo Quiz'} (${escapeHtml(sec.name)})</h2>
-            <button onclick="openSection('${sec.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Cancelar</button>
-          </div>
-          <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input id="ed-quiz-title" type="text" value="${escapeHtml(existing?.title || '')}" placeholder="Título" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
-            <input id="ed-quiz-player" type="text" value="${escapeHtml(existing?.player || '')}" placeholder="Jugador" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
-          </div>
-          <div class="space-y-4">${questionsFields}</div>
-          <div class="bg-indigo-950/90 border-2 border-purple-400/50 rounded-3xl p-6 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-purple-200 uppercase">🌌 Pregunta Bonus (+100 pts)</span>
-              <select id="ed-bonus-correct" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-purple-400/50 text-purple-200 text-xs font-black">
-                ${letters.map((L, oIdx) => `<option value="${oIdx}" ${bonusData.correct === oIdx ? 'selected' : ''}>Correcta: ${L}</option>`).join('')}
-              </select>
-            </div>
-            <input id="ed-bonus-q" type="text" value="${escapeHtml(bonusData.q)}" placeholder="Pregunta Bonus" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-purple-400/40 text-white text-sm" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${letters.map((L, oIdx) => `<input id="ed-bonus-opt-${oIdx}" type="text" value="${escapeHtml(bonusData.options[oIdx] || '')}" placeholder="Opción ${L}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-400/30 text-white text-sm" />`).join('')}
-            </div>
-            <input id="ed-bonus-hint" type="text" value="${escapeHtml(bonusData.hint || '')}" placeholder="Pista Bonus" class="w-full px-4 py-2 rounded-xl bg-slate-950/70 border border-purple-400/30 text-purple-200 text-xs" />
-          </div>
-          <div class="flex justify-end gap-3 pb-8">
-            <button onclick="saveQuizFromEditor()" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-xl">💾 Guardar Cuestionario</button>
-          </div>
-        </div>
-      `;
+      document.getElementById('app-root').innerHTML = `<div class="space-y-6 max-w-4xl mx-auto"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex items-center justify-between"><h2 class="text-2xl font-black text-white">${existing ? '✏️ Editar Quiz' : '➕ Nuevo Quiz'} (${escapeHtml(sec.name)})</h2><button onclick="openSection('${sec.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Cancelar</button></div><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-2 gap-4"><input id="ed-quiz-title" type="text" value="${escapeHtml(existing?.title || '')}" placeholder="Título" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" /><input id="ed-quiz-player" type="text" value="${escapeHtml(existing?.player || '')}" placeholder="Jugador" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" /></div><div class="space-y-4">${questionsFields}</div><div class="bg-indigo-950/90 border-2 border-purple-400/50 rounded-3xl p-6 space-y-3"><div class="flex items-center justify-between"><span class="text-xs font-black text-purple-200 uppercase">🌌 Pregunta Bonus (+100 pts)</span><select id="ed-bonus-correct" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-purple-400/50 text-purple-200 text-xs font-black">${letters.map((L, oIdx) => `<option value="${oIdx}" ${bonusData.correct === oIdx ? 'selected' : ''}>Correcta: ${L}</option>`).join('')}</select></div><input id="ed-bonus-q" type="text" value="${escapeHtml(bonusData.q)}" placeholder="Pregunta Bonus" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-purple-400/40 text-white text-sm" /><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${letters.map((L, oIdx) => `<input id="ed-bonus-opt-${oIdx}" type="text" value="${escapeHtml(bonusData.options[oIdx] || '')}" placeholder="Opción ${L}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-400/30 text-white text-sm" />`).join('')}</div><input id="ed-bonus-hint" type="text" value="${escapeHtml(bonusData.hint || '')}" placeholder="Pista Bonus" class="w-full px-4 py-2 rounded-xl bg-slate-950/70 border border-purple-400/30 text-purple-200 text-xs" /></div><div class="flex justify-end gap-3 pb-8"><button onclick="saveQuizFromEditor()" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-xl">💾 Guardar Cuestionario</button></div></div>`;
     }
 
     function saveQuizFromEditor() {
-      const sec = getActiveSection();
-      if (!sec) return;
+      const sec = getActiveSection(); if (!sec) return;
       const title = document.getElementById('ed-quiz-title').value.trim() || 'Nuevo Cuestionario';
       const player = document.getElementById('ed-quiz-player').value.trim() || 'Invitado';
       const questions = [];
-      for (let i = 0; i < 13; i++) {
-        questions.push({
-          q: document.getElementById(`ed-q-${i}`).value.trim() || `Pregunta #${i + 1}`,
-          options: [0, 1, 2, 3].map(o => document.getElementById(`ed-opt-${i}-${o}`).value.trim() || `Opción ${['A','B','C','D'][o]}`),
-          correct: parseInt(document.getElementById(`ed-correct-${i}`).value, 10) || 0,
-          hint: document.getElementById(`ed-hint-${i}`).value.trim() || 'Piensa con calma.'
-        });
-      }
-      const bonus = {
-        q: document.getElementById('ed-bonus-q').value.trim() || 'Pregunta Bonus',
-        options: [0, 1, 2, 3].map(o => document.getElementById(`ed-bonus-opt-${o}`).value.trim() || `Opción ${['A','B','C','D'][o]}`),
-        correct: parseInt(document.getElementById('ed-bonus-correct').value, 10) || 0,
-        hint: document.getElementById('ed-bonus-hint').value.trim() || 'Pista bonus.'
-      };
-      if (editingQuizId) {
-        const idx = sec.quizzes.findIndex(q => q.id === editingQuizId);
-        if (idx !== -1) sec.quizzes[idx] = { id: editingQuizId, title, player, questions, bonus };
-      } else {
-        sec.quizzes.push({ id: 'quiz-' + Date.now(), title, player, questions, bonus });
-      }
-      saveAppData();
-      showToast('¡Cuestionario guardado!', 'success');
-      openSection(sec.id);
+      for (let i = 0; i < 13; i++) questions.push({ q: document.getElementById(`ed-q-${i}`).value.trim() || `Pregunta #${i + 1}`, options: [0, 1, 2, 3].map(o => document.getElementById(`ed-opt-${i}-${o}`).value.trim() || `Opción ${['A','B','C','D'][o]}`), correct: parseInt(document.getElementById(`ed-correct-${i}`).value, 10) || 0, hint: document.getElementById(`ed-hint-${i}`).value.trim() || 'Piensa con calma.' });
+      const bonus = { q: document.getElementById('ed-bonus-q').value.trim() || 'Pregunta Bonus', options: [0, 1, 2, 3].map(o => document.getElementById(`ed-bonus-opt-${o}`).value.trim() || `Opción ${['A','B','C','D'][o]}`), correct: parseInt(document.getElementById('ed-bonus-correct').value, 10) || 0, hint: document.getElementById('ed-bonus-hint').value.trim() || 'Pista bonus.' };
+      if (editingQuizId) { const idx = sec.quizzes.findIndex(q => q.id === editingQuizId); if (idx !== -1) sec.quizzes[idx] = { id: editingQuizId, title, player, questions, bonus }; }
+      else sec.quizzes.push({ id: 'quiz-' + Date.now(), title, player, questions, bonus });
+      saveAppData(); showToast('¡Cuestionario guardado!', 'success'); openSection(sec.id);
     }
 
     /*************************************************************************
@@ -1874,133 +1560,47 @@
      *************************************************************************/
     function startQuizGame(quizId) {
       if (hasLostQuiz(quizId)) { showToast('🔒 Ya perdiste este quiz.', 'danger'); render(); return; }
-      const sec = getActiveSection();
-      const quiz = sec?.quizzes.find(q => q.id === quizId);
-      if (!quiz) return;
+      const sec = getActiveSection(); const quiz = sec?.quizzes.find(q => q.id === quizId); if (!quiz) return;
       stopGameOverAudio(); stopScreenVideos(); getAudioContext();
-      gameState = {
-        sectionId: sec.id, quiz, playerName: quiz.player || 'Invitado',
-        currentIndex: 0, score: 0, phase: 'playing', bonusResult: null,
-        shieldArmed: false, hintRevealed: false, eliminatedOptions: [],
-        answeredLocked: false, selectedOption: null, lastResultType: null,
-        lifelines: {
-          shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false },
-          hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false },
-          fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false },
-          discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false },
-          roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false }
-        }
-      };
-      currentView = 'play';
-      render();
+      gameState = { sectionId: sec.id, quiz, playerName: quiz.player || 'Invitado', currentIndex: 0, score: 0, phase: 'playing', bonusResult: null, shieldArmed: false, hintRevealed: false, eliminatedOptions: [], answeredLocked: false, selectedOption: null, lastResultType: null, lifelines: { shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false }, hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false }, fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false }, discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false }, roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false } } };
+      currentView = 'play'; render();
     }
 
     function recordGameScoreToLeaderboard(statusNote) {
       if (!gameState || gameState.quiz?.isRandom || !gameState.sectionId) return;
-      const sec = appData.sections.find(s => s.id === gameState.sectionId);
-      if (!sec) return;
+      const sec = appData.sections.find(s => s.id === gameState.sectionId); if (!sec) return;
       sec.leaderboard.push({ id: 'sc-' + Date.now(), name: gameState.playerName, points: gameState.score, note: `${gameState.quiz.title} • ${statusNote}` });
       saveAppData();
     }
 
     function useLifelineShield() { if (!gameState || gameState.answeredLocked || gameState.phase !== 'playing') return; const lf = gameState.lifelines.shield; if (lf.used || gameState.shieldArmed) return; lf.used = true; gameState.shieldArmed = true; playBeep(660, 0.15, 'triangle', 0.22); showToast('🛡️ Escudo activado', 'info'); render(); }
     function useLifelineHint() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.hint; if (lf.used) return; lf.used = true; gameState.score -= lf.cost; gameState.hintRevealed = true; playBeep(740, 0.15, 'sine', 0.22); showToast('💡 Pista (-300 pts)', 'warning'); render(); }
-    function useLifelineFifty() {
-      if (!gameState || gameState.answeredLocked) return;
-      const lf = gameState.lifelines.fifty; if (lf.used) return;
-      const currentQ = gameState.phase === 'bonus_playing' ? gameState.quiz.bonus : gameState.quiz.questions[gameState.currentIndex];
-      const wrong = [0, 1, 2, 3].filter(i => i !== currentQ.correct).sort(() => Math.random() - 0.5);
-      gameState.eliminatedOptions = wrong.slice(0, 2);
-      lf.used = true; gameState.score -= lf.cost; playBeep(580, 0.14, 'square', 0.2); showToast('✂️ 50/50 (-500 pts)', 'warning'); render();
-    }
-    function useLifelineDiscord() {
-      if (!gameState || gameState.answeredLocked) return;
-      const lf = gameState.lifelines.discord; if (lf.used) return;
-      lf.used = true; gameState.score -= lf.cost; render();
-      stopDiscordTimer(); discordSecondsLeft = 60; updateDiscordTimerUI(); openModal('modal-discord-timer');
-      discordTimerInterval = setInterval(() => {
-        discordSecondsLeft--; updateDiscordTimerUI();
-        if (discordSecondsLeft <= 10 && discordSecondsLeft > 0) playSoundTick();
-        if (discordSecondsLeft <= 0) { stopDiscordTimer(); playSoundAlarm(); showToast('⏰ ¡Tiempo agotado!', 'danger'); }
-      }, 1000);
-    }
-    function updateDiscordTimerUI() {
-      const disp = document.getElementById('discord-countdown-display');
-      const bar = document.getElementById('discord-progress-bar');
-      if (!disp || !bar) return;
-      disp.textContent = `${String(Math.floor(discordSecondsLeft / 60)).padStart(2, '0')}:${String(discordSecondsLeft % 60).padStart(2, '0')}`;
-      bar.style.width = `${(discordSecondsLeft / 60) * 100}%`;
-    }
+    function useLifelineFifty() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.fifty; if (lf.used) return; const currentQ = gameState.phase === 'bonus_playing' ? gameState.quiz.bonus : gameState.quiz.questions[gameState.currentIndex]; const wrong = [0, 1, 2, 3].filter(i => i !== currentQ.correct).sort(() => Math.random() - 0.5); gameState.eliminatedOptions = wrong.slice(0, 2); lf.used = true; gameState.score -= lf.cost; playBeep(580, 0.14, 'square', 0.2); showToast('✂️ 50/50 (-500 pts)', 'warning'); render(); }
+    function useLifelineDiscord() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.discord; if (lf.used) return; lf.used = true; gameState.score -= lf.cost; render(); stopDiscordTimer(); discordSecondsLeft = 60; updateDiscordTimerUI(); openModal('modal-discord-timer'); discordTimerInterval = setInterval(() => { discordSecondsLeft--; updateDiscordTimerUI(); if (discordSecondsLeft <= 10 && discordSecondsLeft > 0) playSoundTick(); if (discordSecondsLeft <= 0) { stopDiscordTimer(); playSoundAlarm(); showToast('⏰ ¡Tiempo agotado!', 'danger'); } }, 1000); }
+    function updateDiscordTimerUI() { const disp = document.getElementById('discord-countdown-display'); const bar = document.getElementById('discord-progress-bar'); if (!disp || !bar) return; disp.textContent = `${String(Math.floor(discordSecondsLeft / 60)).padStart(2, '0')}:${String(discordSecondsLeft % 60).padStart(2, '0')}`; bar.style.width = `${(discordSecondsLeft / 60) * 100}%`; }
     function stopDiscordTimer() { if (discordTimerInterval) { clearInterval(discordTimerInterval); discordTimerInterval = null; } }
     function closeDiscordTimer() { stopDiscordTimer(); closeModal('modal-discord-timer'); }
-
-    function useLifelineRoulette() {
-      if (!gameState || gameState.answeredLocked) return;
-      const lf = gameState.lifelines.roulette; if (lf.used) return;
-      const candidates = Object.values(gameState.lifelines).filter(item => item.id !== 'roulette' && !(item.id === 'shield' && gameState.shieldArmed) && item.used);
-      if (!candidates.length) { showToast('No tienes comodines gastados', 'warning'); return; }
-      lf.used = true; gameState.score -= lf.cost; render();
-      const closeBtn = document.getElementById('btn-close-roulette');
-      const iconEl = document.getElementById('roulette-icon');
-      const labelEl = document.getElementById('roulette-label');
-      closeBtn.classList.add('hidden'); openModal('modal-roulette');
-      let ticks = 0;
-      const spin = setInterval(() => {
-        const sample = candidates[ticks % candidates.length];
-        iconEl.textContent = sample.icon; labelEl.textContent = sample.name; playSoundTick(); ticks++;
-        if (ticks >= 20) {
-          clearInterval(spin);
-          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-          chosen.used = false; iconEl.textContent = chosen.icon; labelEl.textContent = `¡Recargado: ${chosen.name}!`;
-          playSoundCorrect(); closeBtn.classList.remove('hidden'); render();
-        }
-      }, 95);
-    }
+    function useLifelineRoulette() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.roulette; if (lf.used) return; const candidates = Object.values(gameState.lifelines).filter(item => item.id !== 'roulette' && !(item.id === 'shield' && gameState.shieldArmed) && item.used); if (!candidates.length) { showToast('No tienes comodines gastados', 'warning'); return; } lf.used = true; gameState.score -= lf.cost; render(); const closeBtn = document.getElementById('btn-close-roulette'); const iconEl = document.getElementById('roulette-icon'); const labelEl = document.getElementById('roulette-label'); closeBtn.classList.add('hidden'); openModal('modal-roulette'); let ticks = 0; const spin = setInterval(() => { const sample = candidates[ticks % candidates.length]; iconEl.textContent = sample.icon; labelEl.textContent = sample.name; playSoundTick(); ticks++; if (ticks >= 20) { clearInterval(spin); const chosen = candidates[Math.floor(Math.random() * candidates.length)]; chosen.used = false; iconEl.textContent = chosen.icon; labelEl.textContent = `¡Recargado: ${chosen.name}!`; playSoundCorrect(); closeBtn.classList.remove('hidden'); render(); } }, 95); }
     function closeRouletteModal() { closeModal('modal-roulette'); }
 
     function submitAnswer(optionIdx) {
       if (!gameState || gameState.answeredLocked || gameState.eliminatedOptions.includes(optionIdx)) return;
       gameState.answeredLocked = true; gameState.selectedOption = optionIdx;
-
       if (gameState.phase === 'bonus_playing') {
         const ok = optionIdx === gameState.quiz.bonus.correct;
-        if (ok) { gameState.score += 100; gameState.bonusResult = 'won'; triggerScreenFlash('anim-flash-green'); playSoundVictory(); }
-        else { gameState.bonusResult = 'lost'; triggerScreenFlash('anim-flash-red', true); playSoundGameOver(); }
-        render();
-        setTimeout(() => { recordGameScoreToLeaderboard(ok ? '¡GANADOR + BONUS!' : '¡GANADOR (Falló Bonus)'); pauseBgMusic(); gameState.phase = ok ? 'final_victory' : 'bonus_lost_video'; render(); }, 1600);
-        return;
+        if (ok) { gameState.score += 100; gameState.bonusResult = 'won'; triggerScreenFlash('anim-flash-green'); playSoundVictory(); } else { gameState.bonusResult = 'lost'; triggerScreenFlash('anim-flash-red', true); playSoundGameOver(); }
+        render(); setTimeout(() => { recordGameScoreToLeaderboard(ok ? '¡GANADOR + BONUS!' : '¡GANADOR (Falló Bonus)'); pauseBgMusic(); gameState.phase = ok ? 'final_victory' : 'bonus_lost_video'; render(); }, 1600); return;
       }
-
-      const qObj = gameState.quiz.questions[gameState.currentIndex];
-      const slot = QUESTION_SLOTS[gameState.currentIndex];
+      const qObj = gameState.quiz.questions[gameState.currentIndex]; const slot = QUESTION_SLOTS[gameState.currentIndex];
       if (optionIdx === qObj.correct) {
         gameState.score += slot.points; gameState.shieldArmed = false; triggerScreenFlash('anim-flash-green'); playSoundCorrect(); render();
-        setTimeout(() => {
-          if (gameState.currentIndex + 1 >= 13) { pauseBgMusic(); gameState.phase = 'won_video'; render(); }
-          else { gameState.currentIndex++; gameState.hintRevealed = false; gameState.eliminatedOptions = []; gameState.answeredLocked = false; gameState.selectedOption = null; render(); }
-        }, 1450);
+        setTimeout(() => { if (gameState.currentIndex + 1 >= 13) { pauseBgMusic(); gameState.phase = 'won_video'; render(); } else { gameState.currentIndex++; gameState.hintRevealed = false; gameState.eliminatedOptions = []; gameState.answeredLocked = false; gameState.selectedOption = null; render(); } }, 1450);
       } else if (gameState.shieldArmed) {
         gameState.shieldArmed = false; gameState.score -= 500; gameState.lastResultType = 'shield_saved'; triggerScreenFlash('anim-flash-orange', true); playSoundShieldBreak(); render();
-        setTimeout(() => {
-          if (gameState.currentIndex + 1 >= 13) { pauseBgMusic(); gameState.phase = 'won_video'; render(); }
-          else { gameState.currentIndex++; gameState.hintRevealed = false; gameState.eliminatedOptions = []; gameState.answeredLocked = false; gameState.selectedOption = null; gameState.lastResultType = null; render(); }
-        }, 1800);
+        setTimeout(() => { if (gameState.currentIndex + 1 >= 13) { pauseBgMusic(); gameState.phase = 'won_video'; render(); } else { gameState.currentIndex++; gameState.hintRevealed = false; gameState.eliminatedOptions = []; gameState.answeredLocked = false; gameState.selectedOption = null; gameState.lastResultType = null; render(); } }, 1800);
       } else {
-        gameState.lastResultType = 'wrong';
-        if (!gameState.quiz.isRandom) markQuizAsLost(gameState.quiz.id);
-        triggerScreenFlash('anim-flash-red', true); playSoundGameOver(); render();
-        setTimeout(() => {
-          gameState.phase = 'gameover';
-          recordGameScoreToLeaderboard(`Cayó en P.${gameState.currentIndex + 1} (${slot.level})`);
-          render();
-          pauseBgMusic();
-          const goAudio = document.getElementById('gameover-audio');
-          if (goAudio && soundEnabled) { goAudio.currentTime = 0; goAudio.volume = 0.85; goAudio.play().catch(() => {}); }
-          gameOverBtnTimeout = setTimeout(() => {
-            const box = document.getElementById('gameover-continue-actions');
-            if (box) { box.classList.remove('opacity-0', 'pointer-events-none'); box.classList.add('anim-reveal-continue'); }
-          }, 14000);
-        }, 1600);
+        gameState.lastResultType = 'wrong'; if (!gameState.quiz.isRandom) markQuizAsLost(gameState.quiz.id); triggerScreenFlash('anim-flash-red', true); playSoundGameOver(); render();
+        setTimeout(() => { gameState.phase = 'gameover'; recordGameScoreToLeaderboard(`Cayó en P.${gameState.currentIndex + 1} (${slot.level})`); render(); pauseBgMusic(); const goAudio = document.getElementById('gameover-audio'); if (goAudio && soundEnabled) { goAudio.currentTime = 0; goAudio.volume = 0.85; goAudio.play().catch(() => {}); } gameOverBtnTimeout = setTimeout(() => { const box = document.getElementById('gameover-continue-actions'); if (box) { box.classList.remove('opacity-0', 'pointer-events-none'); box.classList.add('anim-reveal-continue'); } }, 14000); }, 1600);
       }
     }
 
@@ -2010,162 +1610,38 @@
     function declineBonusQuestion() { stopScreenVideos(); gameState.bonusResult = 'declined'; gameState.phase = 'final_victory'; recordGameScoreToLeaderboard('¡GANADOR! (Sin Bonus)'); playSoundVictory(); render(); }
 
     function renderGameplay() {
-      const root = document.getElementById('app-root');
-      if (!gameState) return navigateToHome();
-
-      if (gameState.phase === 'gameover') {
-        root.innerHTML = `
-          <div class="fixed inset-0 z-40 bg-black flex flex-col items-center justify-end p-4 sm:p-8 anim-gameover-screen">
-            <img src="assets/pantallas/over.png" alt="Game Over" class="fixed inset-0 w-full h-full object-contain sm:object-cover pointer-events-none z-0" />
-            <div id="gameover-continue-actions" class="relative z-10 mb-8 flex flex-col items-center gap-3 opacity-0 pointer-events-none">
-              <div class="px-4 py-2 rounded-full bg-rose-950/90 border border-rose-500/70 text-rose-100 text-xs font-black">☠️ ${escapeHtml(gameState.playerName)} • ${gameState.score} pts</div>
-              <button onclick="navigateToHome()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-black text-base shadow-2xl">➡️ Continuar al Inicio</button>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (gameState.phase === 'won_video') {
-        root.innerHTML = `<div class="fixed inset-0 z-40 bg-black flex items-center justify-center"><video id="winer-screen-video" class="screen-overlay-video w-full h-full object-contain sm:object-cover" src="assets/pantallas/winer.mp4" autoplay playsinline></video></div>`;
-        const v = document.getElementById('winer-screen-video');
-        if (v) { v.volume = 0.25; v.muted = !soundEnabled; v.addEventListener('ended', finishWonVideo); v.addEventListener('error', finishWonVideo); v.play().catch(() => {}); }
-        return;
-      }
-
-      if (gameState.phase === 'bonus_lost_video') {
-        root.innerHTML = `<div class="fixed inset-0 z-40 bg-black flex items-center justify-center"><video id="bonusoff-screen-video" class="screen-overlay-video w-full h-full object-contain sm:object-cover" src="assets/pantallas/bonusoff.mp4" autoplay playsinline></video></div>`;
-        const v = document.getElementById('bonusoff-screen-video');
-        if (v) { v.volume = 1.0; v.muted = !soundEnabled; v.addEventListener('ended', finishBonusLostVideo); v.addEventListener('error', finishBonusLostVideo); v.play().catch(() => {}); }
-        return;
-      }
-
-      if (gameState.phase === 'won_prompt_bonus') {
-        root.innerHTML = `
-          <div class="rounded-3xl bg-purple-950/90 border-2 border-purple-400/70 p-8 text-center max-w-2xl mx-auto space-y-5">
-            <div class="text-6xl">👑</div>
-            <h2 class="text-4xl font-black text-white">¡GANASTE EL RETO!</h2>
-            <p class="text-amber-300 font-black text-xl">${gameState.score} pts</p>
-            <div class="flex flex-wrap justify-center gap-3">
-              <button onclick="acceptBonusQuestion()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white font-black text-sm">🚀 Jugar Bonus (+100 pts)</button>
-              <button onclick="declineBonusQuestion()" class="px-6 py-3.5 rounded-2xl bg-slate-800 text-slate-200 font-bold text-sm">Plantarme</button>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (gameState.phase === 'final_victory') {
-        root.innerHTML = `
-          <div class="rounded-3xl bg-purple-950/90 border-2 border-amber-400/70 p-8 text-center max-w-2xl mx-auto space-y-5">
-            <div class="text-6xl">🏆</div>
-            <h2 class="text-5xl font-black text-white">¡GANASTE!</h2>
-            <div class="text-4xl font-black text-amber-300">${gameState.score} / 7000</div>
-            <button onclick="navigateToHome()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm">🏠 Volver al Inicio</button>
-          </div>
-        `;
-        return;
-      }
-
+      const root = document.getElementById('app-root'); if (!gameState) return navigateToHome();
+      if (gameState.phase === 'gameover') { root.innerHTML = `<div class="fixed inset-0 z-40 bg-black flex flex-col items-center justify-end p-4 sm:p-8 anim-gameover-screen"><img src="assets/pantallas/over.png" alt="Game Over" class="fixed inset-0 w-full h-full object-contain sm:object-cover pointer-events-none z-0" /><div id="gameover-continue-actions" class="relative z-10 mb-8 flex flex-col items-center gap-3 opacity-0 pointer-events-none"><div class="px-4 py-2 rounded-full bg-rose-950/90 border border-rose-500/70 text-rose-100 text-xs font-black">☠️ ${escapeHtml(gameState.playerName)} • ${gameState.score} pts</div><button onclick="navigateToHome()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-black text-base shadow-2xl">➡️ Continuar al Inicio</button></div></div>`; return; }
+      if (gameState.phase === 'won_video') { root.innerHTML = `<div class="fixed inset-0 z-40 bg-black flex items-center justify-center"><video id="winer-screen-video" class="screen-overlay-video w-full h-full object-contain sm:object-cover" src="assets/pantallas/winer.mp4" autoplay playsinline></video></div>`; const v = document.getElementById('winer-screen-video'); if (v) { v.volume = 0.25; v.muted = !soundEnabled; v.addEventListener('ended', finishWonVideo); v.addEventListener('error', finishWonVideo); v.play().catch(() => {}); } return; }
+      if (gameState.phase === 'bonus_lost_video') { root.innerHTML = `<div class="fixed inset-0 z-40 bg-black flex items-center justify-center"><video id="bonusoff-screen-video" class="screen-overlay-video w-full h-full object-contain sm:object-cover" src="assets/pantallas/bonusoff.mp4" autoplay playsinline></video></div>`; const v = document.getElementById('bonusoff-screen-video'); if (v) { v.volume = 1.0; v.muted = !soundEnabled; v.addEventListener('ended', finishBonusLostVideo); v.addEventListener('error', finishBonusLostVideo); v.play().catch(() => {}); } return; }
+      if (gameState.phase === 'won_prompt_bonus') { root.innerHTML = `<div class="rounded-3xl bg-purple-950/90 border-2 border-purple-400/70 p-8 text-center max-w-2xl mx-auto space-y-5"><div class="text-6xl">👑</div><h2 class="text-4xl font-black text-white">¡GANASTE EL RETO!</h2><p class="text-amber-300 font-black text-xl">${gameState.score} pts</p><div class="flex flex-wrap justify-center gap-3"><button onclick="acceptBonusQuestion()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white font-black text-sm">🚀 Jugar Bonus (+100 pts)</button><button onclick="declineBonusQuestion()" class="px-6 py-3.5 rounded-2xl bg-slate-800 text-slate-200 font-bold text-sm">Plantarme</button></div></div>`; return; }
+      if (gameState.phase === 'final_victory') { root.innerHTML = `<div class="rounded-3xl bg-purple-950/90 border-2 border-amber-400/70 p-8 text-center max-w-2xl mx-auto space-y-5"><div class="text-6xl">🏆</div><h2 class="text-5xl font-black text-white">¡GANASTE!</h2><div class="text-4xl font-black text-amber-300">${gameState.score} / 7000</div><button onclick="navigateToHome()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm">🏠 Volver al Inicio</button></div>`; return; }
       const isBonus = gameState.phase === 'bonus_playing';
       const currentQ = isBonus ? gameState.quiz.bonus : gameState.quiz.questions[gameState.currentIndex];
       const slot = isBonus ? { level: 'BONUS', points: 100, badge: 'bg-purple-500/30 text-purple-200 border-purple-300/50' } : QUESTION_SLOTS[gameState.currentIndex];
       const letters = ['A', 'B', 'C', 'D'];
-
-      const lifelinesList = Object.values(gameState.lifelines).map(lf => {
-        const activeShield = lf.id === 'shield' && gameState.shieldArmed;
-        const disabled = lf.used || gameState.answeredLocked || (isBonus && lf.id === 'shield');
-        const handler = lf.id === 'shield' ? 'useLifelineShield()' : lf.id === 'hint' ? 'useLifelineHint()' : lf.id === 'fifty' ? 'useLifelineFifty()' : lf.id === 'discord' ? 'useLifelineDiscord()' : 'useLifelineRoulette()';
-        return `<button onclick="${handler}" ${disabled ? 'disabled' : ''} class="w-full p-3 rounded-2xl border text-left transition flex items-center gap-2.5 ${activeShield ? 'bg-orange-500/25 border-orange-400 text-orange-200' : disabled ? 'bg-slate-950/60 border-slate-800 text-slate-500 opacity-50' : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-white'}"><span class="text-xl">${lf.icon}</span><div><div class="font-extrabold text-xs">${lf.name}</div><div class="text-[10px] opacity-80">${activeShield ? 'ACTIVO' : lf.used ? 'GASTADO' : `-${lf.cost} pts`}</div></div></button>`;
-      }).join('');
-
-      const optionsHtml = currentQ.options.map((optText, idx) => {
-        const isElim = gameState.eliminatedOptions.includes(idx);
-        let optClass = 'bg-slate-950/85 hover:bg-slate-800/95 border-slate-700/90 text-white';
-        if (isElim) optClass = 'bg-slate-950/40 border-slate-800 text-slate-500 line-through opacity-40 cursor-not-allowed';
-        else if (gameState.answeredLocked) {
-          if (idx === currentQ.correct) optClass = 'bg-emerald-600/40 border-emerald-400 text-emerald-100 ring-2 ring-emerald-400';
-          else if (idx === gameState.selectedOption) optClass = 'bg-rose-600/40 border-rose-400 text-rose-100 ring-2 ring-rose-400';
-        }
-        return `<button onclick="submitAnswer(${idx})" ${isElim || gameState.answeredLocked ? 'disabled' : ''} class="w-full p-4 rounded-2xl border-2 text-left transition flex items-center gap-3.5 ${optClass}"><span class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 flex items-center justify-center font-black text-sm text-cyan-300">${letters[idx]}</span><span class="font-bold text-sm sm:text-base">${escapeHtml(optText)}</span></button>`;
-      }).join('');
-
-      root.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <aside class="lg:col-span-3 bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-3xl p-4 space-y-2.5">${lifelinesList}</aside>
-          <section class="lg:col-span-9 rounded-3xl border bg-slate-900/85 backdrop-blur-md border-slate-700 p-6 sm:p-8 shadow-2xl">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-800">
-              <span class="px-3.5 py-1.5 rounded-full border text-xs font-black ${slot.badge}">${isBonus ? '🌌 BONUS' : `Pregunta ${gameState.currentIndex + 1}/13 • ${slot.level}`}</span>
-              <span class="text-xl font-black text-cyan-300 tabular-nums">${gameState.score} pts</span>
-            </div>
-            <h2 class="text-xl sm:text-2xl font-black text-white mb-6">${escapeHtml(currentQ.q)}</h2>
-            ${gameState.hintRevealed ? `<div class="mb-5 p-4 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-100 text-sm">💡 ${escapeHtml(currentQ.hint)}</div>` : ''}
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${optionsHtml}</div>
-          </section>
-        </div>
-      `;
+      const lifelinesList = Object.values(gameState.lifelines).map(lf => { const activeShield = lf.id === 'shield' && gameState.shieldArmed; const disabled = lf.used || gameState.answeredLocked || (isBonus && lf.id === 'shield'); const handler = lf.id === 'shield' ? 'useLifelineShield()' : lf.id === 'hint' ? 'useLifelineHint()' : lf.id === 'fifty' ? 'useLifelineFifty()' : lf.id === 'discord' ? 'useLifelineDiscord()' : 'useLifelineRoulette()'; return `<button onclick="${handler}" ${disabled ? 'disabled' : ''} class="w-full p-3 rounded-2xl border text-left transition flex items-center gap-2.5 ${activeShield ? 'bg-orange-500/25 border-orange-400 text-orange-200' : disabled ? 'bg-slate-950/60 border-slate-800 text-slate-500 opacity-50' : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-white'}"><span class="text-xl">${lf.icon}</span><div><div class="font-extrabold text-xs">${lf.name}</div><div class="text-[10px] opacity-80">${activeShield ? 'ACTIVO' : lf.used ? 'GASTADO' : `-${lf.cost} pts`}</div></div></button>`; }).join('');
+      const optionsHtml = currentQ.options.map((optText, idx) => { const isElim = gameState.eliminatedOptions.includes(idx); let optClass = 'bg-slate-950/85 hover:bg-slate-800/95 border-slate-700/90 text-white'; if (isElim) optClass = 'bg-slate-950/40 border-slate-800 text-slate-500 line-through opacity-40 cursor-not-allowed'; else if (gameState.answeredLocked) { if (idx === currentQ.correct) optClass = 'bg-emerald-600/40 border-emerald-400 text-emerald-100 ring-2 ring-emerald-400'; else if (idx === gameState.selectedOption) optClass = 'bg-rose-600/40 border-rose-400 text-rose-100 ring-2 ring-rose-400'; } return `<button onclick="submitAnswer(${idx})" ${isElim || gameState.answeredLocked ? 'disabled' : ''} class="w-full p-4 rounded-2xl border-2 text-left transition flex items-center gap-3.5 ${optClass}"><span class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 flex items-center justify-center font-black text-sm text-cyan-300">${letters[idx]}</span><span class="font-bold text-sm sm:text-base">${escapeHtml(optText)}</span></button>`; }).join('');
+      root.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"><aside class="lg:col-span-3 bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-3xl p-4 space-y-2.5">${lifelinesList}</aside><section class="lg:col-span-9 rounded-3xl border bg-slate-900/85 backdrop-blur-md border-slate-700 p-6 sm:p-8 shadow-2xl"><div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-800"><span class="px-3.5 py-1.5 rounded-full border text-xs font-black ${slot.badge}">${isBonus ? '🌌 BONUS' : `Pregunta ${gameState.currentIndex + 1}/13 • ${slot.level}`}</span><span class="text-xl font-black text-cyan-300 tabular-nums">${gameState.score} pts</span></div><h2 class="text-xl sm:text-2xl font-black text-white mb-6">${escapeHtml(currentQ.q)}</h2>${gameState.hintRevealed ? `<div class="mb-5 p-4 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-100 text-sm">💡 ${escapeHtml(currentQ.hint)}</div>` : ''}<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${optionsHtml}</div></section></div>`;
     }
 
     const RANDOM_POOL = {
-      easy: [
-        { q: '¿Cuál es el metal líquido a temperatura ambiente?', options: ['Mercurio', 'Aluminio', 'Hierro', 'Plomo'], correct: 0, hint: 'Termómetros.' },
-        { q: '¿En qué juego aparece el Creeper?', options: ['Terraria', 'Roblox', 'Minecraft', 'Fortnite'], correct: 2, hint: 'Explota.' },
-        { q: '¿Planeta más grande del sistema solar?', options: ['Saturno', 'Marte', 'Júpiter', 'Neptuno'], correct: 2, hint: 'Gran Mancha Roja.' }
-      ],
-      medium: [
-        { q: '¿Región de Pokémon Blanco y Negro?', options: ['Sinnoh', 'Hoenn', 'Teselia', 'Kalos'], correct: 2, hint: '5.ª Gen.' },
-        { q: '¿Máximo goleador histórico del Real Madrid?', options: ['Raúl', 'Benzema', 'Cristiano Ronaldo', 'Di Stéfano'], correct: 2, hint: 'CR7.' },
-        { q: '¿Océano más grande?', options: ['Atlántico', 'Índico', 'Ártico', 'Pacífico'], correct: 3, hint: 'América y Asia.' }
-      ],
-      hard: [
-        { q: '¿Símbolo químico del oro?', options: ['Ag', 'Ar', 'Au', 'Al'], correct: 2, hint: 'Aurum.' },
-        { q: '¿Año de lanzamiento de Minecraft 1.0?', options: ['2009', '2010', '2011', '2012'], correct: 2, hint: 'Después de Beta.' },
-        { q: '¿1010 en binario equivale a?', options: ['8', '10', '12', '14'], correct: 1, hint: '8 + 2.' }
-      ],
-      extreme: [
-        { q: '¿Cuántos corazones tiene un pulpo?', options: ['1', '2', '3', '4'], correct: 2, hint: 'Tres.' },
-        { q: '¿Único mamífero que vuela?', options: ['Ardilla', 'Murciélago', 'Lémur', 'Ornitorrinco'], correct: 1, hint: 'Ecolocalización.' },
-        { q: '¿Planeta con rotación retrógrada?', options: ['Marte', 'Venus', 'Mercurio', 'Júpiter'], correct: 1, hint: 'El más caliente.' }
-      ],
-      impossible: [
-        { q: '¿Punto más profundo del océano?', options: ['Tonga', 'Abismo de Challenger', 'Java', 'Calipso'], correct: 1, hint: 'Marianas.' }
-      ],
-      bonus: [
-        { q: 'BONUS: ¿Animal favorito de Adroid17?', options: ['Gato', 'Lobo', 'Pingüino', 'Águila'], correct: 2, hint: 'El logo.' }
-      ]
+      easy: [{ q: '¿Cuál es el metal líquido a temperatura ambiente?', options: ['Mercurio', 'Aluminio', 'Hierro', 'Plomo'], correct: 0, hint: 'Termómetros.' }, { q: '¿En qué juego aparece el Creeper?', options: ['Terraria', 'Roblox', 'Minecraft', 'Fortnite'], correct: 2, hint: 'Explota.' }, { q: '¿Planeta más grande del sistema solar?', options: ['Saturno', 'Marte', 'Júpiter', 'Neptuno'], correct: 2, hint: 'Gran Mancha Roja.' }],
+      medium: [{ q: '¿Región de Pokémon Blanco y Negro?', options: ['Sinnoh', 'Hoenn', 'Teselia', 'Kalos'], correct: 2, hint: '5.ª Gen.' }, { q: '¿Máximo goleador histórico del Real Madrid?', options: ['Raúl', 'Benzema', 'Cristiano Ronaldo', 'Di Stéfano'], correct: 2, hint: 'CR7.' }, { q: '¿Océano más grande?', options: ['Atlántico', 'Índico', 'Ártico', 'Pacífico'], correct: 3, hint: 'América y Asia.' }],
+      hard: [{ q: '¿Símbolo químico del oro?', options: ['Ag', 'Ar', 'Au', 'Al'], correct: 2, hint: 'Aurum.' }, { q: '¿Año de lanzamiento de Minecraft 1.0?', options: ['2009', '2010', '2011', '2012'], correct: 2, hint: 'Después de Beta.' }, { q: '¿1010 en binario equivale a?', options: ['8', '10', '12', '14'], correct: 1, hint: '8 + 2.' }],
+      extreme: [{ q: '¿Cuántos corazones tiene un pulpo?', options: ['1', '2', '3', '4'], correct: 2, hint: 'Tres.' }, { q: '¿Único mamífero que vuela?', options: ['Ardilla', 'Murciélago', 'Lémur', 'Ornitorrinco'], correct: 1, hint: 'Ecolocalización.' }, { q: '¿Planeta con rotación retrógrada?', options: ['Marte', 'Venus', 'Mercurio', 'Júpiter'], correct: 1, hint: 'El más caliente.' }],
+      impossible: [{ q: '¿Punto más profundo del océano?', options: ['Tonga', 'Abismo de Challenger', 'Java', 'Calipso'], correct: 1, hint: 'Marianas.' }],
+      bonus: [{ q: 'BONUS: ¿Animal favorito de Adroid17?', options: ['Gato', 'Lobo', 'Pingüino', 'Águila'], correct: 2, hint: 'El logo.' }]
     };
 
-    function pickRandomItems(arr, count) {
-      const c = [...arr];
-      for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
-      return c.slice(0, count);
-    }
+    function pickRandomItems(arr, count) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c.slice(0, count); }
 
     function startTotalRandomQuiz() {
       stopGameOverAudio(); stopScreenVideos(); getAudioContext();
-      const questions = [
-        ...pickRandomItems(RANDOM_POOL.easy, 3),
-        ...pickRandomItems(RANDOM_POOL.medium, 3),
-        ...pickRandomItems(RANDOM_POOL.hard, 3),
-        ...pickRandomItems(RANDOM_POOL.extreme, 3),
-        ...pickRandomItems(RANDOM_POOL.impossible, 1)
-      ];
+      const questions = [...pickRandomItems(RANDOM_POOL.easy, 3), ...pickRandomItems(RANDOM_POOL.medium, 3), ...pickRandomItems(RANDOM_POOL.hard, 3), ...pickRandomItems(RANDOM_POOL.extreme, 3), ...pickRandomItems(RANDOM_POOL.impossible, 1)];
       while (questions.length < 13) questions.push(RANDOM_POOL.easy[0]);
-      gameState = {
-        sectionId: null,
-        quiz: { id: 'random-' + Date.now(), title: '🎲 Quiz Random Total', player: 'Invitado Random', isRandom: true, questions, bonus: RANDOM_POOL.bonus[0] },
-        playerName: 'Jugador Random', currentIndex: 0, score: 0, phase: 'playing', bonusResult: null,
-        shieldArmed: false, hintRevealed: false, eliminatedOptions: [], answeredLocked: false, selectedOption: null, lastResultType: null,
-        lifelines: {
-          shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false },
-          hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false },
-          fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false },
-          discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false },
-          roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false }
-        }
-      };
-      currentView = 'play';
-      render();
+      gameState = { sectionId: null, quiz: { id: 'random-' + Date.now(), title: '🎲 Quiz Random Total', player: 'Invitado Random', isRandom: true, questions, bonus: RANDOM_POOL.bonus[0] }, playerName: 'Jugador Random', currentIndex: 0, score: 0, phase: 'playing', bonusResult: null, shieldArmed: false, hintRevealed: false, eliminatedOptions: [], answeredLocked: false, selectedOption: null, lastResultType: null, lifelines: { shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false }, hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false }, fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false }, discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false }, roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false } } };
+      currentView = 'play'; render();
     }
 
     /*************************************************************************
@@ -2184,7 +1660,6 @@
       else if (currentView === 'profile') renderProfileView();
       else if (currentView === 'friends') renderFriendsView();
     }
-
 
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('.btn-remove-friend');
