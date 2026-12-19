@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Appwrite Web SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@15.0.0"></script>
   <style>
     * {
       font-family: 'Inter', sans-serif;
@@ -280,6 +282,87 @@
   </div>
 
   <script>
+    /*************************************************************************
+     * -1. CONEXIÓN CON APPWRITE (BASE DE DATOS EN LA NUBE)
+     *************************************************************************/
+    const APPWRITE_CONFIG = {
+      endpoint: 'https://nyc.cloud.appwrite.io/v1',
+      projectId: '6b26094200315ffe4214',
+      // Cuando crees tu base de datos y colección en Appwrite, cambia estos dos IDs:
+      databaseId: 'default',
+      collectionId: 'app_data',
+      documentId: 'main_state'
+    };
+
+    let appwriteClient = null;
+    let appwriteDatabases = null;
+    let appwriteReady = false;
+
+    function initAppwrite() {
+      try {
+        if (typeof Appwrite === 'undefined') {
+          console.warn('Appwrite SDK no cargó aún.');
+          return;
+        }
+        const { Client, Databases } = Appwrite;
+        appwriteClient = new Client()
+          .setEndpoint(APPWRITE_CONFIG.endpoint)
+          .setProject(APPWRITE_CONFIG.projectId);
+        appwriteDatabases = new Databases(appwriteClient);
+        appwriteReady = true;
+        console.log('✅ Appwrite inicializado correctamente:', APPWRITE_CONFIG.projectId);
+      } catch (e) {
+        console.warn('No se pudo inicializar Appwrite:', e);
+      }
+    }
+
+    async function loadAppDataFromAppwrite() {
+      if (!appwriteReady || !appwriteDatabases) return;
+      try {
+        const doc = await appwriteDatabases.getDocument(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collectionId,
+          APPWRITE_CONFIG.documentId
+        );
+        if (doc && doc.payload) {
+          const parsed = JSON.parse(doc.payload);
+          if (parsed && Array.isArray(parsed.sections)) {
+            appData = migrateDefaultSectionLogos(parsed);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            render();
+            console.log('☁️ Datos sincronizados desde Appwrite.');
+          }
+        }
+      } catch (e) {
+        // Si la colección/documento aún no existe o faltan permisos, sigue usando localStorage sin romper la app
+        console.info('Appwrite: usando datos locales por ahora.', e && e.message ? e.message : e);
+      }
+    }
+
+    async function saveAppDataToAppwrite() {
+      if (!appwriteReady || !appwriteDatabases) return;
+      const payload = JSON.stringify(appData);
+      try {
+        await appwriteDatabases.updateDocument(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collectionId,
+          APPWRITE_CONFIG.documentId,
+          { payload }
+        );
+      } catch (e) {
+        try {
+          await appwriteDatabases.createDocument(
+            APPWRITE_CONFIG.databaseId,
+            APPWRITE_CONFIG.collectionId,
+            APPWRITE_CONFIG.documentId,
+            { payload }
+          );
+        } catch (err) {
+          console.info('Appwrite save omitido (revisa IDs/permisos en tu consola):', err && err.message ? err.message : err);
+        }
+      }
+    }
+
     /*************************************************************************
      * 0. CONTROLADOR DE FONDOS POR ESTADO (inicio.mp4 / Preguntas.jpg / bonus.mp4)
      *************************************************************************/
@@ -727,6 +810,7 @@
       } catch (e) {
         showToast('Error al guardar en el navegador', 'danger');
       }
+      saveAppDataToAppwrite();
     }
 
     /*************************************************************************
@@ -2269,7 +2353,9 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initAppwrite();
       render();
+      loadAppDataFromAppwrite();
     });
   </script>
 
