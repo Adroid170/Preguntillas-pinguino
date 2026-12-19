@@ -171,6 +171,37 @@
     </div>
   </div>
 
+  <!-- MODAL: CREAR TABLA OFICIAL (PREGUNTILLAS DEL PINGÜINO) -->
+  <div id="modal-new-official-board" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-orange-400/50 rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-black text-white">🏆 Crear Tabla Oficial</h3>
+        <button onclick="closeModal('modal-new-official-board')" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Nombre de la Tabla</label>
+          <input id="new-board-name" type="text" placeholder="Ej: Copa Discord, Especial Nightmer..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-orange-400 focus:outline-none" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Elige una de las 5 Imágenes</label>
+            <span id="selected-board-logo-label" class="text-[11px] font-bold text-orange-300">Logo #1 seleccionado</span>
+          </div>
+          <div id="official-board-logo-picker" class="grid grid-cols-5 gap-2.5"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Descripción corta</label>
+          <input id="new-board-desc" type="text" placeholder="Ranking oficial de las preguntillas en vivo" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-orange-400 focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('modal-new-official-board')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm">Cancelar</button>
+          <button onclick="createOfficialBoard()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-400 to-amber-500 text-slate-950 font-black text-sm shadow-lg">Crear Tabla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CREAR NUEVA SECCIÓN -->
   <div id="modal-new-section" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl">
@@ -846,6 +877,7 @@
         if (doc && doc.payload) {
           const parsed = JSON.parse(doc.payload);
           if (parsed && Array.isArray(parsed.sections)) {
+            if (!Array.isArray(parsed.officialBoards)) parsed.officialBoards = [];
             appData = migrateDefaultSectionLogos(parsed);
             updated = true;
           }
@@ -932,7 +964,9 @@
 
       backdrop.classList.remove('orange-provisional-bg');
       let activeMode = 'inicio';
-      if (currentView === 'play' && gameState) {
+      if (currentView === 'official_boards') {
+        activeMode = 'bonus';
+      } else if (currentView === 'play' && gameState) {
         if (
           gameState.phase === 'bonus_playing' ||
           gameState.phase === 'won_video' ||
@@ -1103,6 +1137,7 @@
 
     function getDefaultData() {
       return {
+        officialBoards: [],
         sections: [
           {
             id: 'sec-pokemon',
@@ -1170,7 +1205,10 @@
     }
 
     function loadAppData() {
-      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const parsed = JSON.parse(raw); if (parsed && Array.isArray(parsed.sections)) return migrateDefaultSectionLogos(parsed); } } catch (_) {}
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const parsed = JSON.parse(raw); if (parsed && Array.isArray(parsed.sections)) {
+            if (!Array.isArray(parsed.officialBoards)) parsed.officialBoards = [];
+            return migrateDefaultSectionLogos(parsed);
+          } } } catch (_) {}
       return getDefaultData();
     }
 
@@ -1437,6 +1475,248 @@
     }
 
     /*************************************************************************
+     * 5.5 PERMISOS (PINGUINO17), AUTORÍA DE QUIZZES Y TABLAS OFICIALES
+     *************************************************************************/
+    let activeOfficialBoardId = null;
+    let selectedOfficialBoardLogo = SECTION_LOGOS[0].src;
+    let scoreModalContext = { mode: 'section', boardId: null };
+
+    function getCurrentUsername() {
+      return (authState.profile && authState.profile.username) || (authState.user && authState.user.name) || '';
+    }
+
+    function getCurrentUserId() {
+      return (authState.profile && authState.profile.userId) || (authState.user && authState.user.$id) || '';
+    }
+
+    function isPinguino17Admin() {
+      return getCurrentUsername().trim().toLowerCase() === 'pinguino17';
+    }
+
+    function canManageQuiz(quiz) {
+      if (!quiz) return false;
+      if (isPinguino17Admin()) return true;
+      const myId = getCurrentUserId();
+      const myName = getCurrentUsername().trim().toLowerCase();
+      if (quiz.createdByUserId && myId && quiz.createdByUserId === myId) return true;
+      if (quiz.createdByUsername && myName && quiz.createdByUsername.trim().toLowerCase() === myName) return true;
+      return false;
+    }
+
+    function openOfficialBoardsView(boardId = null) {
+      stopDiscordTimer(); stopGameOverAudio(); stopScreenVideos();
+      activeSectionId = null;
+      activeOfficialBoardId = boardId;
+      currentView = 'official_boards';
+      render();
+    }
+
+    function openNewOfficialBoardModal() {
+      if (!isPinguino17Admin()) {
+        showToast('Solo Pinguino17 puede crear tablas oficiales.', 'warning');
+        return;
+      }
+      selectedOfficialBoardLogo = SECTION_LOGOS[0].src;
+      document.getElementById('new-board-name').value = '';
+      document.getElementById('new-board-desc').value = '';
+      renderOfficialBoardLogoPicker();
+      openModal('modal-new-official-board');
+    }
+
+    function selectOfficialBoardLogo(src) {
+      selectedOfficialBoardLogo = src;
+      renderOfficialBoardLogoPicker();
+    }
+
+    function renderOfficialBoardLogoPicker() {
+      const picker = document.getElementById('official-board-logo-picker');
+      const labelEl = document.getElementById('selected-board-logo-label');
+      if (!picker) return;
+      const activeItem = SECTION_LOGOS.find(l => l.src === selectedOfficialBoardLogo) || SECTION_LOGOS[0];
+      if (labelEl) labelEl.textContent = `${activeItem.label} seleccionado`;
+      picker.innerHTML = SECTION_LOGOS.map(item => {
+        const isSelected = item.src === selectedOfficialBoardLogo;
+        return `
+          <button type="button" onclick="selectOfficialBoardLogo('${item.src}')" class="group relative aspect-square rounded-2xl p-2 bg-slate-950 border-2 transition-all flex flex-col items-center justify-center gap-1 ${isSelected ? 'border-orange-400 ring-2 ring-orange-400/40 bg-orange-950/30 scale-[1.03]' : 'border-slate-800 hover:border-slate-600 opacity-75 hover:opacity-100'}">
+            <img src="${item.src}" alt="${item.label}" class="w-11 h-11 object-contain pointer-events-none" />
+            <span class="text-[10px] font-extrabold ${isSelected ? 'text-orange-300' : 'text-slate-500'}">#${item.id}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function createOfficialBoard() {
+      if (!isPinguino17Admin()) {
+        showToast('Solo Pinguino17 puede crear tablas oficiales.', 'warning');
+        return;
+      }
+      const name = document.getElementById('new-board-name').value.trim();
+      const desc = document.getElementById('new-board-desc').value.trim() || 'Ranking oficial de Las Preguntillas del Pingüino.';
+      if (!name) { showToast('Escribe un nombre para la tabla', 'warning'); return; }
+      if (!Array.isArray(appData.officialBoards)) appData.officialBoards = [];
+      const newBoard = {
+        id: 'board-' + Date.now(),
+        name,
+        logo: selectedOfficialBoardLogo || SECTION_LOGOS[0].src,
+        description: desc,
+        leaderboard: []
+      };
+      appData.officialBoards.push(newBoard);
+      activeOfficialBoardId = newBoard.id;
+      saveAppData();
+      closeModal('modal-new-official-board');
+      showToast(`¡Tabla oficial "${name}" creada!`, 'success');
+      render();
+    }
+
+    function deleteOfficialBoard(boardId, event) {
+      if (event) event.stopPropagation();
+      if (!isPinguino17Admin()) {
+        showToast('Solo Pinguino17 puede eliminar tablas oficiales.', 'warning');
+        return;
+      }
+      appData.officialBoards = (appData.officialBoards || []).filter(b => b.id !== boardId);
+      if (activeOfficialBoardId === boardId) activeOfficialBoardId = null;
+      saveAppData();
+      showToast('Tabla oficial eliminada', 'info');
+      render();
+    }
+
+    function openAddOfficialScoreModal(boardId) {
+      if (!isPinguino17Admin()) return showToast('Solo Pinguino17 puede editar esta tabla.', 'warning');
+      scoreModalContext = { mode: 'official', boardId };
+      editingScoreId = null;
+      document.getElementById('score-modal-title').textContent = '🏆 Añadir Jugador a Tabla Oficial';
+      document.getElementById('score-player-name').value = '';
+      document.getElementById('score-player-points').value = '';
+      document.getElementById('score-player-note').value = '';
+      openModal('modal-score-edit');
+    }
+
+    function openEditOfficialScoreModal(boardId, scoreId) {
+      if (!isPinguino17Admin()) return showToast('Solo Pinguino17 puede editar esta tabla.', 'warning');
+      const board = (appData.officialBoards || []).find(b => b.id === boardId);
+      const entry = board?.leaderboard?.find(s => s.id === scoreId);
+      if (!entry) return;
+      scoreModalContext = { mode: 'official', boardId };
+      editingScoreId = scoreId;
+      document.getElementById('score-modal-title').textContent = '✏️ Editar Jugador en Tabla Oficial';
+      document.getElementById('score-player-name').value = entry.name;
+      document.getElementById('score-player-points').value = entry.points;
+      document.getElementById('score-player-note').value = entry.note || '';
+      openModal('modal-score-edit');
+    }
+
+    function deleteOfficialScoreEntry(boardId, scoreId) {
+      if (!isPinguino17Admin()) return showToast('Solo Pinguino17 puede editar esta tabla.', 'warning');
+      const board = (appData.officialBoards || []).find(b => b.id === boardId);
+      if (!board) return;
+      board.leaderboard = (board.leaderboard || []).filter(s => s.id !== scoreId);
+      saveAppData();
+      render();
+    }
+
+    function renderOfficialBoardsView() {
+      const boards = Array.isArray(appData.officialBoards) ? appData.officialBoards : [];
+      const isAdmin = isPinguino17Admin();
+      const selectedBoard = activeOfficialBoardId ? boards.find(b => b.id === activeOfficialBoardId) : null;
+
+      const createBtnHtml = isAdmin
+        ? `<button onclick="openNewOfficialBoardModal()" title="Crear Tabla Oficial" class="w-12 h-12 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-2xl flex items-center justify-center shadow-lg shadow-orange-500/30 transition transform hover:scale-105">+</button>`
+        : '';
+
+      if (selectedBoard) {
+        const sorted = [...(selectedBoard.leaderboard || [])].sort((a, b) => b.points - a.points);
+        const rows = sorted.length
+          ? sorted.map((entry, idx) => `
+              <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition">
+                <td class="py-3 px-3 font-black text-sm ${idx === 0 ? 'text-amber-300' : 'text-slate-300'}">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}</td>
+                <td class="py-3 px-3">
+                  <div class="font-extrabold text-white text-sm">${escapeHtml(entry.name)}</div>
+                  ${entry.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(entry.note)}</div>` : ''}
+                </td>
+                <td class="py-3 px-3 text-right font-black text-orange-300 text-sm tabular-nums">${entry.points} pts</td>
+                ${isAdmin ? `<td class="py-3 px-3 text-right"><div class="inline-flex gap-1.5"><button onclick="openEditOfficialScoreModal('${selectedBoard.id}','${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✏️</button><button onclick="deleteOfficialScoreEntry('${selectedBoard.id}','${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-rose-300">🗑️</button></div></td>` : ''}
+              </tr>
+            `).join('')
+          : `<tr><td colspan="${isAdmin ? 4 : 3}" class="py-8 text-center text-sm text-slate-400">Aún no hay jugadores en esta tabla.</td></tr>`;
+
+        document.getElementById('app-root').innerHTML = `
+          <div class="space-y-6 max-w-5xl mx-auto">
+            <div class="bg-slate-950/85 backdrop-blur-md border border-orange-400/40 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-2xl">
+              <div class="flex items-center gap-4">
+                <button onclick="openOfficialBoardsView(null)" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-slate-200">← Todas las tablas</button>
+                <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-orange-400/30 p-2 flex items-center justify-center">
+                  ${renderSectionLogoGraphic(selectedBoard, 'w-12 h-12')}
+                </div>
+                <div>
+                  <h2 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(selectedBoard.name)}</h2>
+                  <p class="text-xs sm:text-sm text-orange-100/80">${escapeHtml(selectedBoard.description || '')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${isAdmin ? `<button onclick="openAddOfficialScoreModal('${selectedBoard.id}')" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-xs shadow-lg">➕ Añadir / Editar</button>` : ''}
+                ${createBtnHtml}
+              </div>
+            </div>
+            <div class="bg-slate-950/85 backdrop-blur-md border border-slate-800 rounded-3xl p-5 shadow-2xl">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                      <th class="py-2 px-3">Pos</th>
+                      <th class="py-2 px-3">Jugador</th>
+                      <th class="py-2 px-3 text-right">Puntos</th>
+                      ${isAdmin ? '<th class="py-2 px-3 text-right">Editar</th>' : ''}
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const listHtml = boards.length
+        ? boards.map(b => `
+            <div onclick="openOfficialBoardsView('${b.id}')" class="cursor-pointer bg-slate-950/85 hover:bg-slate-900/95 backdrop-blur-md border border-orange-400/35 hover:border-orange-400 rounded-2xl p-4 flex items-center justify-between gap-4 transition shadow-xl">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="w-14 h-14 shrink-0 rounded-2xl bg-slate-900 border border-slate-800 p-2 flex items-center justify-center">
+                  ${renderSectionLogoGraphic(b, 'w-10 h-10')}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-lg font-black text-white truncate">${escapeHtml(b.name)}</div>
+                  <div class="text-xs text-slate-400 truncate">${escapeHtml(b.description || '')} • ${(b.leaderboard || []).length} jugadores</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${isAdmin ? `<button onclick="deleteOfficialBoard('${b.id}', event)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 border border-slate-700 text-rose-300 text-xs font-bold">🗑️</button>` : ''}
+                <span class="px-3.5 py-2 rounded-xl bg-orange-500/20 border border-orange-400/40 text-orange-200 font-black text-xs">Ver →</span>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="rounded-2xl border-2 border-dashed border-orange-400/30 bg-slate-950/75 p-10 text-center text-sm text-slate-300">Aún no hay tablas oficiales de Las Preguntillas del Pingüino.</div>`;
+
+      document.getElementById('app-root').innerHTML = `
+        <div class="space-y-6 max-w-4xl mx-auto">
+          <div class="bg-slate-950/85 backdrop-blur-md border border-orange-400/45 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-2xl">
+            <div class="flex items-center gap-3">
+              <button onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-slate-200">← Inicio</button>
+              <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">🏆 Tablas de Las Preguntillas del Pingüino</h2>
+                <p class="text-xs text-orange-200/80">Rankings oficiales en vivo • Solo Pinguino17 puede crear o editar</p>
+              </div>
+            </div>
+            ${createBtnHtml}
+          </div>
+          <div class="space-y-3">${listHtml}</div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
      * 6. VISTA 1: INICIO
      *************************************************************************/
     function createNewSection() {
@@ -1451,6 +1731,7 @@
 
     function deleteSection(sectionId, event) {
       event.stopPropagation();
+      if (!isPinguino17Admin()) { showToast('Solo Pinguino17 puede eliminar secciones.', 'warning'); return; }
       const sec = appData.sections.find(s => s.id === sectionId);
       if (!sec) return;
       appData.sections = appData.sections.filter(s => s.id !== sectionId);
@@ -1492,7 +1773,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="px-3 py-1 rounded-full border text-xs font-extrabold ${theme.badge}">${sec.quizzes.length} ${sec.quizzes.length === 1 ? 'Quiz' : 'Quizzes'}</span>
-                  <button onclick="deleteSection('${sec.id}', event)" class="w-8 h-8 rounded-xl bg-slate-950/80 hover:bg-rose-500/20 border border-slate-800 text-slate-400 hover:text-rose-300 text-xs font-bold transition" title="Eliminar sección">🗑️</button>
+                  ${isPinguino17Admin() ? `<button onclick="deleteSection('${sec.id}', event)" class="w-8 h-8 rounded-xl bg-slate-950/80 hover:bg-rose-500/20 border border-slate-800 text-slate-400 hover:text-rose-300 text-xs font-bold transition" title="Eliminar sección">🗑️</button>` : ''}
                 </div>
               </div>
               <h3 class="text-2xl font-black text-white group-hover:text-cyan-300 transition mb-1.5">${escapeHtml(sec.name)}</h3>
@@ -1553,6 +1834,9 @@
               <span class="text-xs font-bold text-slate-200 bg-slate-950/70 px-3 py-1 rounded-full border border-slate-800">${appData.sections.length} secciones disponibles</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${sectionsHtml}</div>
+            <div class="mt-6 flex justify-center">
+              <button onclick="openOfficialBoardsView(null)" title="Tablas de Las Preguntillas del Pingüino" class="w-11 h-11 rounded-2xl bg-slate-950/85 hover:bg-orange-500/20 border border-orange-400/50 text-amber-300 text-xl flex items-center justify-center shadow-lg transition transform hover:scale-105">🏆</button>
+            </div>
           </div>
         </div>
       `;
@@ -1561,22 +1845,47 @@
     /*************************************************************************
      * 7. VISTA 2: SECCIÓN + TABLA DE PUNTAJES
      *************************************************************************/
-    function openAddScoreModal() { editingScoreId = null; document.getElementById('score-modal-title').textContent = '🏆 Añadir Puntaje a la Tabla'; document.getElementById('score-player-name').value = ''; document.getElementById('score-player-points').value = ''; document.getElementById('score-player-note').value = ''; openModal('modal-score-edit'); }
-    function openEditScoreModal(scoreId) { const sec = getActiveSection(); if (!sec) return; const entry = sec.leaderboard.find(s => s.id === scoreId); if (!entry) return; editingScoreId = scoreId; document.getElementById('score-modal-title').textContent = '✏️ Editar Puntaje'; document.getElementById('score-player-name').value = entry.name; document.getElementById('score-player-points').value = entry.points; document.getElementById('score-player-note').value = entry.note || ''; openModal('modal-score-edit'); }
-    function saveScoreEntry() { const sec = getActiveSection(); if (!sec) return; const name = document.getElementById('score-player-name').value.trim(); const points = parseInt(document.getElementById('score-player-points').value, 10); const note = document.getElementById('score-player-note').value.trim(); if (!name || isNaN(points)) { showToast('Completa el nombre y los puntos válidos', 'warning'); return; } if (editingScoreId) { const idx = sec.leaderboard.findIndex(s => s.id === editingScoreId); if (idx !== -1) sec.leaderboard[idx] = { ...sec.leaderboard[idx], name, points, note }; } else { sec.leaderboard.push({ id: 'sc-' + Date.now(), name, points, note }); } saveAppData(); closeModal('modal-score-edit'); showToast('Puntaje guardado', 'success'); render(); }
-    function deleteScoreEntry(scoreId) { const sec = getActiveSection(); if (!sec) return; sec.leaderboard = sec.leaderboard.filter(s => s.id !== scoreId); saveAppData(); render(); }
-    function deleteQuiz(quizId) { const sec = getActiveSection(); if (!sec) return; sec.quizzes = sec.quizzes.filter(q => q.id !== quizId); saveAppData(); render(); }
+    function openAddScoreModal() { if (!isPinguino17Admin()) return showToast('Solo Pinguino17 puede editar las tablas de puntos.', 'warning'); scoreModalContext = { mode: 'section', boardId: null }; editingScoreId = null; document.getElementById('score-modal-title').textContent = '🏆 Añadir Puntaje a la Tabla'; document.getElementById('score-player-name').value = ''; document.getElementById('score-player-points').value = ''; document.getElementById('score-player-note').value = ''; openModal('modal-score-edit'); }
+    function openEditScoreModal(scoreId) { if (!isPinguino17Admin()) return showToast('Solo Pinguino17 puede editar las tablas de puntos.', 'warning'); const sec = getActiveSection(); if (!sec) return; const entry = sec.leaderboard.find(s => s.id === scoreId); if (!entry) return; scoreModalContext = { mode: 'section', boardId: null }; editingScoreId = scoreId; document.getElementById('score-modal-title').textContent = '✏️ Editar Puntaje'; document.getElementById('score-player-name').value = entry.name; document.getElementById('score-player-points').value = entry.points; document.getElementById('score-player-note').value = entry.note || ''; openModal('modal-score-edit'); }
+    function saveScoreEntry() {
+      if (!isPinguino17Admin()) return showToast('Solo Pinguino17 puede editar las tablas de puntos.', 'warning');
+      const name = document.getElementById('score-player-name').value.trim();
+      const points = parseInt(document.getElementById('score-player-points').value, 10);
+      const note = document.getElementById('score-player-note').value.trim();
+      if (!name || isNaN(points)) { showToast('Completa el nombre y los puntos válidos', 'warning'); return; }
+      if (scoreModalContext.mode === 'official') {
+        const board = (appData.officialBoards || []).find(b => b.id === scoreModalContext.boardId);
+        if (!board) return;
+        if (!Array.isArray(board.leaderboard)) board.leaderboard = [];
+        if (editingScoreId) {
+          const idx = board.leaderboard.findIndex(s => s.id === editingScoreId);
+          if (idx !== -1) board.leaderboard[idx] = { ...board.leaderboard[idx], name, points, note };
+        } else {
+          board.leaderboard.push({ id: 'sc-' + Date.now(), name, points, note });
+        }
+      } else {
+        const sec = getActiveSection(); if (!sec) return;
+        if (editingScoreId) { const idx = sec.leaderboard.findIndex(s => s.id === editingScoreId); if (idx !== -1) sec.leaderboard[idx] = { ...sec.leaderboard[idx], name, points, note }; }
+        else { sec.leaderboard.push({ id: 'sc-' + Date.now(), name, points, note }); }
+      }
+      saveAppData(); closeModal('modal-score-edit'); showToast('Puntaje guardado', 'success'); render();
+    }
+    function deleteScoreEntry(scoreId) { if (!isPinguino17Admin()) return showToast('Solo Pinguino17 puede editar las tablas de puntos.', 'warning'); const sec = getActiveSection(); if (!sec) return; sec.leaderboard = sec.leaderboard.filter(s => s.id !== scoreId); saveAppData(); render(); }
+    function deleteQuiz(quizId) { const sec = getActiveSection(); if (!sec) return; const quiz = sec.quizzes.find(q => q.id === quizId); if (!canManageQuiz(quiz)) return showToast('Solo el creador de este quiz puede borrarlo.', 'warning'); sec.quizzes = sec.quizzes.filter(q => q.id !== quizId); saveAppData(); render(); }
 
     function renderSectionView() {
       const sec = getActiveSection(); if (!sec) return navigateToHome();
       const theme = getThemeClasses(sec.color);
+      const isAdmin = isPinguino17Admin();
       const sortedScores = [...sec.leaderboard].sort((a, b) => b.points - a.points);
-      const leaderboardRows = sortedScores.length ? sortedScores.map((entry, idx) => `<tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition"><td class="py-3 px-3 font-black text-sm ${idx === 0 ? 'text-amber-300' : 'text-slate-300'}">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}</td><td class="py-3 px-3"><div class="font-extrabold text-white text-sm">${escapeHtml(entry.name)}</div>${entry.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(entry.note)}</div>` : ''}</td><td class="py-3 px-3 text-right font-black text-cyan-300 text-sm tabular-nums">${entry.points} pts</td><td class="py-3 px-3 text-right"><div class="inline-flex gap-1.5"><button onclick="openEditScoreModal('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✏️</button><button onclick="deleteScoreEntry('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-rose-300">🗑️</button></div></td></tr>`).join('') : `<tr><td colspan="4" class="py-8 text-center text-sm text-slate-400">Aún no hay puntajes registrados.</td></tr>`;
+      const leaderboardRows = sortedScores.length ? sortedScores.map((entry, idx) => `<tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition"><td class="py-3 px-3 font-black text-sm ${idx === 0 ? 'text-amber-300' : 'text-slate-300'}">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}</td><td class="py-3 px-3"><div class="font-extrabold text-white text-sm">${escapeHtml(entry.name)}</div>${entry.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(entry.note)}</div>` : ''}</td><td class="py-3 px-3 text-right font-black text-cyan-300 text-sm tabular-nums">${entry.points} pts</td>${isAdmin ? `<td class="py-3 px-3 text-right"><div class="inline-flex gap-1.5"><button onclick="openEditScoreModal('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✏️</button><button onclick="deleteScoreEntry('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-rose-300">🗑️</button></div></td>` : ''}</tr>`).join('') : `<tr><td colspan="${isAdmin ? 4 : 3}" class="py-8 text-center text-sm text-slate-400">Aún no hay puntajes registrados.</td></tr>`;
       const quizzesCards = sec.quizzes.length ? sec.quizzes.map(q => {
         const isLocked = hasLostQuiz(q.id);
-        return `<div class="bg-slate-900/90 border ${isLocked ? 'border-rose-500/40' : 'border-slate-800 hover:border-cyan-500/50'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition shadow-lg"><div><div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold">Jugador: ${escapeHtml(q.player || 'Invitado')}</span><span class="text-xs text-slate-400 font-semibold">13 Preguntas + Bonus</span></div><h4 class="text-lg font-black text-white mb-1">${escapeHtml(q.title)}</h4></div><div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">${isLocked ? `<button disabled class="flex-1 py-2.5 px-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 font-black text-xs cursor-not-allowed">🔒 Ya perdiste este quiz</button>` : `<button onclick="startQuizGame('${q.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-md">▶️ Jugar Quiz</button>`}<button onclick="openQuizEditor('${q.id}')" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">✏️ Editar</button><button onclick="deleteQuiz('${q.id}')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-300 font-bold text-xs">🗑️</button></div></div>`;
+        const canEdit = canManageQuiz(q);
+        const creatorLabel = q.createdByUsername || 'Anónimo';
+        return `<div class="bg-slate-900/90 border ${isLocked ? 'border-rose-500/40' : 'border-slate-800 hover:border-cyan-500/50'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition shadow-lg"><div><div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold">Para: ${escapeHtml(q.player || 'Invitado')}</span><span class="text-xs text-slate-400 font-semibold">Creado por: <strong class="text-orange-300">${escapeHtml(creatorLabel)}</strong></span></div><h4 class="text-lg font-black text-white mb-1">${escapeHtml(q.title)}</h4></div><div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">${isLocked ? `<button disabled class="flex-1 py-2.5 px-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 font-black text-xs cursor-not-allowed">🔒 Ya perdiste este quiz</button>` : `<button onclick="startQuizGame('${q.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-md">▶️ Jugar Quiz</button>`}${canEdit ? `<button onclick="openQuizEditor('${q.id}')" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">✏️ Editar</button><button onclick="deleteQuiz('${q.id}')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-300 font-bold text-xs">🗑️</button>` : ''}</div></div>`;
       }).join('') : `<div class="rounded-2xl border-2 border-dashed border-slate-700/80 bg-slate-950/70 p-8 text-center"><p class="text-slate-300 text-sm mb-3">No hay cuestionarios en esta sección.</p><button onclick="openQuizEditor(null)" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm">➕ Crear Primer Quiz</button></div>`;
-      document.getElementById('app-root').innerHTML = `<div class="space-y-6"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-xl"><div class="flex items-center gap-4"><button onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-extrabold text-slate-300">← Volver</button><div class="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center">${renderSectionLogoGraphic(sec, 'w-12 h-12')}</div><div><h2 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(sec.name)}</h2><p class="text-xs sm:text-sm text-slate-400">${escapeHtml(sec.description)}</p></div></div><button onclick="openQuizEditor(null)" class="px-5 py-3 rounded-2xl bg-gradient-to-r ${theme.btn} font-black text-sm shadow-lg">➕ Crear Próximo Quiz</button></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-6"><div class="lg:col-span-7 space-y-4">${quizzesCards}</div><div class="lg:col-span-5"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl"><div class="flex items-center justify-between gap-2 mb-4"><h3 class="text-lg font-black text-white">🏆 Tabla de Puntajes</h3><button onclick="openAddScoreModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-extrabold text-xs">➕ Añadir</button></div><div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-2 px-3">Pos</th><th class="py-2 px-3">Jugador</th><th class="py-2 px-3 text-right">Puntos</th><th class="py-2 px-3 text-right">Editar</th></tr></thead><tbody>${leaderboardRows}</tbody></table></div></div></div></div></div>`;
+      document.getElementById('app-root').innerHTML = `<div class="space-y-6"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-xl"><div class="flex items-center gap-4"><button onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-extrabold text-slate-300">← Volver</button><div class="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center">${renderSectionLogoGraphic(sec, 'w-12 h-12')}</div><div><h2 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(sec.name)}</h2><p class="text-xs sm:text-sm text-slate-400">${escapeHtml(sec.description)}</p></div></div><button onclick="openQuizEditor(null)" class="px-5 py-3 rounded-2xl bg-gradient-to-r ${theme.btn} font-black text-sm shadow-lg">➕ Crear Próximo Quiz</button></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-6"><div class="lg:col-span-7 space-y-4">${quizzesCards}</div><div class="lg:col-span-5"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl"><div class="flex items-center justify-between gap-2 mb-4"><h3 class="text-lg font-black text-white">🏆 Tabla de Puntajes</h3>${isAdmin ? `<button onclick="openAddScoreModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-extrabold text-xs">➕ Añadir</button>` : ''}</div><div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-2 px-3">Pos</th><th class="py-2 px-3">Jugador</th><th class="py-2 px-3 text-right">Puntos</th>${isAdmin ? '<th class="py-2 px-3 text-right">Editar</th>' : ''}</tr></thead><tbody>${leaderboardRows}</tbody></table></div></div></div></div></div>`;
     }
 
     /*************************************************************************
@@ -1601,8 +1910,34 @@
       const questions = [];
       for (let i = 0; i < 13; i++) questions.push({ q: document.getElementById(`ed-q-${i}`).value.trim() || `Pregunta #${i + 1}`, options: [0, 1, 2, 3].map(o => document.getElementById(`ed-opt-${i}-${o}`).value.trim() || `Opción ${['A','B','C','D'][o]}`), correct: parseInt(document.getElementById(`ed-correct-${i}`).value, 10) || 0, hint: document.getElementById(`ed-hint-${i}`).value.trim() || 'Piensa con calma.' });
       const bonus = { q: document.getElementById('ed-bonus-q').value.trim() || 'Pregunta Bonus', options: [0, 1, 2, 3].map(o => document.getElementById(`ed-bonus-opt-${o}`).value.trim() || `Opción ${['A','B','C','D'][o]}`), correct: parseInt(document.getElementById('ed-bonus-correct').value, 10) || 0, hint: document.getElementById('ed-bonus-hint').value.trim() || 'Pista bonus.' };
-      if (editingQuizId) { const idx = sec.quizzes.findIndex(q => q.id === editingQuizId); if (idx !== -1) sec.quizzes[idx] = { id: editingQuizId, title, player, questions, bonus }; }
-      else sec.quizzes.push({ id: 'quiz-' + Date.now(), title, player, questions, bonus });
+      const creatorId = getCurrentUserId();
+      const creatorName = getCurrentUsername() || 'Invitado';
+      if (editingQuizId) {
+        const idx = sec.quizzes.findIndex(q => q.id === editingQuizId);
+        if (idx !== -1) {
+          const prev = sec.quizzes[idx];
+          if (!canManageQuiz(prev)) return showToast('Solo el creador de este quiz puede editarlo.', 'warning');
+          sec.quizzes[idx] = {
+            id: editingQuizId,
+            title,
+            player,
+            createdByUserId: prev.createdByUserId || creatorId,
+            createdByUsername: prev.createdByUsername || creatorName,
+            questions,
+            bonus
+          };
+        }
+      } else {
+        sec.quizzes.push({
+          id: 'quiz-' + Date.now(),
+          title,
+          player,
+          createdByUserId: creatorId,
+          createdByUsername: creatorName,
+          questions,
+          bonus
+        });
+      }
       saveAppData(); showToast('¡Cuestionario guardado!', 'success'); openSection(sec.id);
     }
 
@@ -1613,14 +1948,32 @@
       if (hasLostQuiz(quizId)) { showToast('🔒 Ya perdiste este quiz.', 'danger'); render(); return; }
       const sec = getActiveSection(); const quiz = sec?.quizzes.find(q => q.id === quizId); if (!quiz) return;
       stopGameOverAudio(); stopScreenVideos(); getAudioContext();
-      gameState = { sectionId: sec.id, quiz, playerName: quiz.player || 'Invitado', currentIndex: 0, score: 0, phase: 'playing', bonusResult: null, shieldArmed: false, hintRevealed: false, eliminatedOptions: [], answeredLocked: false, selectedOption: null, lastResultType: null, lifelines: { shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false }, hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false }, fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false }, discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false }, roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false } } };
+      const activePlayerName = getCurrentUsername() || 'Invitado';
+      gameState = { sectionId: sec.id, quiz, playerName: activePlayerName, currentIndex: 0, score: 0, phase: 'playing', bonusResult: null, shieldArmed: false, hintRevealed: false, eliminatedOptions: [], answeredLocked: false, selectedOption: null, lastResultType: null, lifelines: { shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false }, hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false }, fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false }, discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false }, roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false } } };
       currentView = 'play'; render();
     }
 
     function recordGameScoreToLeaderboard(statusNote) {
       if (!gameState || gameState.quiz?.isRandom || !gameState.sectionId) return;
       const sec = appData.sections.find(s => s.id === gameState.sectionId); if (!sec) return;
-      sec.leaderboard.push({ id: 'sc-' + Date.now(), name: gameState.playerName, points: gameState.score, note: `${gameState.quiz.title} • ${statusNote}` });
+      const playerKey = (gameState.playerName || 'Invitado').trim();
+      const existingIdx = sec.leaderboard.findIndex(e => (e.name || '').trim().toLowerCase() === playerKey.toLowerCase());
+      if (existingIdx !== -1) {
+        const prev = sec.leaderboard[existingIdx];
+        sec.leaderboard[existingIdx] = {
+          ...prev,
+          name: playerKey,
+          points: (parseInt(prev.points, 10) || 0) + (parseInt(gameState.score, 10) || 0),
+          note: `Último: ${gameState.quiz.title} • ${statusNote}`
+        };
+      } else {
+        sec.leaderboard.push({
+          id: 'sc-' + Date.now(),
+          name: playerKey,
+          points: parseInt(gameState.score, 10) || 0,
+          note: `${gameState.quiz.title} • ${statusNote}`
+        });
+      }
       saveAppData();
     }
 
@@ -1710,6 +2063,7 @@
       else if (currentView === 'register') renderRegisterView();
       else if (currentView === 'profile') renderProfileView();
       else if (currentView === 'friends') renderFriendsView();
+      else if (currentView === 'official_boards') renderOfficialBoardsView();
     }
 
     document.addEventListener('click', (e) => {
