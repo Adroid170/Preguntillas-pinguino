@@ -815,6 +815,25 @@
     /*************************************************************************
      * 0.5 SINCRONIZACIÓN DE APP DATA (LOCAL + APPWRITE)
      *************************************************************************/
+    function buildAppDataDocument() {
+      const sections = Array.isArray(appData.sections) ? appData.sections : [];
+      const quizzesData = sections.map(sec => ({
+        sectionId: sec.id,
+        sectionName: sec.name,
+        quizzes: Array.isArray(sec.quizzes) ? sec.quizzes : []
+      }));
+      const pointsData = sections.map(sec => ({
+        sectionId: sec.id,
+        sectionName: sec.name,
+        leaderboard: Array.isArray(sec.leaderboard) ? sec.leaderboard : []
+      }));
+      return {
+        payload: JSON.stringify(appData),
+        quizzes: JSON.stringify(quizzesData),
+        point: JSON.stringify(pointsData)
+      };
+    }
+
     async function loadAppDataFromAppwrite() {
       if (!appwriteReady || !appwriteDatabases) return;
       try {
@@ -823,13 +842,45 @@
           APPWRITE_CONFIG.tables.appData,
           APPWRITE_CONFIG.documentId
         );
+        let updated = false;
         if (doc && doc.payload) {
           const parsed = JSON.parse(doc.payload);
           if (parsed && Array.isArray(parsed.sections)) {
             appData = migrateDefaultSectionLogos(parsed);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            render();
+            updated = true;
           }
+        }
+        if (doc && doc.quizzes) {
+          try {
+            const parsedQuizzes = JSON.parse(doc.quizzes);
+            if (Array.isArray(parsedQuizzes) && Array.isArray(appData.sections)) {
+              parsedQuizzes.forEach(item => {
+                const sec = appData.sections.find(s => s.id === item.sectionId);
+                if (sec && Array.isArray(item.quizzes)) {
+                  sec.quizzes = item.quizzes;
+                  updated = true;
+                }
+              });
+            }
+          } catch (_) {}
+        }
+        if (doc && doc.point) {
+          try {
+            const parsedPoints = JSON.parse(doc.point);
+            if (Array.isArray(parsedPoints) && Array.isArray(appData.sections)) {
+              parsedPoints.forEach(item => {
+                const sec = appData.sections.find(s => s.id === item.sectionId);
+                if (sec && Array.isArray(item.leaderboard)) {
+                  sec.leaderboard = item.leaderboard;
+                  updated = true;
+                }
+              });
+            }
+          } catch (_) {}
+        }
+        if (updated) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          render();
         }
       } catch (e) {
         console.info('Appwrite app_data: usando datos locales.', e && e.message ? e.message : e);
@@ -838,13 +889,13 @@
 
     async function saveAppDataToAppwrite() {
       if (!appwriteReady || !appwriteDatabases) return;
-      const payload = JSON.stringify(appData);
+      const docData = buildAppDataDocument();
       try {
         await appwriteDatabases.updateDocument(
           APPWRITE_CONFIG.databaseId,
           APPWRITE_CONFIG.tables.appData,
           APPWRITE_CONFIG.documentId,
-          { payload }
+          docData
         );
       } catch (e) {
         try {
@@ -852,7 +903,7 @@
             APPWRITE_CONFIG.databaseId,
             APPWRITE_CONFIG.tables.appData,
             APPWRITE_CONFIG.documentId,
-            { payload }
+            docData
           );
         } catch (_) {}
       }
