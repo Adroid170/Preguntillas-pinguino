@@ -28,37 +28,56 @@ export default async ({ req, res, log, error }) => {
       );
     }
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const model = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+    const url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
-    log(`Kira enviando prompt a ${model}`);
+    log(`Kira enviando prompt a ${model} via interactions`);
 
     const geminiRes = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        model,
+        input: prompt,
       }),
     });
 
-    const data = await geminiRes.json();
-
-    if (!geminiRes.ok) {
-      const msg = data?.error?.message || `Error HTTP ${geminiRes.status}`;
-      error(`Gemini falló: ${msg}`);
-      return res.json({ ok: false, error: msg }, 502);
+    const rawText = await geminiRes.text();
+    let data = {};
+    try {
+      data = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      data = { raw: rawText };
     }
 
+    if (!geminiRes.ok) {
+      const msg =
+        data?.error?.message ||
+        data?.message ||
+        rawText ||
+        `Error HTTP ${geminiRes.status}`;
+      error(`Gemini falló (${geminiRes.status}): ${msg}`);
+      return res.json({ ok: false, status: geminiRes.status, error: msg }, 502);
+    }
+
+    const outputs = Array.isArray(data?.outputs) ? data.outputs : [];
     const reply =
-      data?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || '')
+      outputs
+        .map((item) => item?.text ?? item?.content ?? '')
+        .filter((v) => typeof v === 'string')
         .join('')
-        .trim() || '';
+        .trim() ||
+      data?.output_text ||
+      '';
 
     return res.json({
       ok: true,
       model,
       reply,
+      raw: reply ? undefined : data,
     });
   } catch (err) {
     error(`Error en Kira: ${err.message}`);
