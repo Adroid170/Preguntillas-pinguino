@@ -43,6 +43,7 @@ export default async ({ req, res, log, error }) => {
         model,
         input: prompt,
       }),
+      signal: AbortSignal.timeout(10000),
     });
 
     const rawText = await geminiRes.text();
@@ -73,12 +74,16 @@ export default async ({ req, res, log, error }) => {
       data?.output_text ||
       '';
 
-    return res.json({
+    const payload = {
       ok: true,
       model,
       reply,
-      raw: reply ? undefined : data,
-    });
+    };
+    if (!reply) {
+      payload.raw = data;
+    }
+
+    return res.json(payload);
   } catch (err) {
     error(`Error en Kira: ${err.message}`);
     return res.json({ ok: false, error: err.message }, 500);
