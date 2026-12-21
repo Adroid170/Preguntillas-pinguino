@@ -501,77 +501,6 @@
       return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
     };
 
-    function parseJsonSafe(raw) {
-      if (!raw || typeof raw !== "string") return null;
-      try { return JSON.parse(raw); } catch { return null; }
-    }
-
-    function loadLocalProfile() {
-      const params = new URLSearchParams(window.location.search);
-      const urlUser = (params.get("user") || params.get("username") || "").trim();
-      const urlId = (params.get("uid") || params.get("userId") || "").trim();
-      const urlAvatar = (params.get("avatar") || "").trim();
-
-      const storages = [window.sessionStorage, window.localStorage];
-      const keys = [
-        "pinguino_user", "pinguino_session", "appwrite_user", "current_user",
-        "user", "usuario", "profile", "auth_user", "preguntilla_user", "session_user"
-      ];
-
-      let found = null;
-      for (const st of storages) {
-        if (!st) continue;
-        for (const k of keys) {
-          const raw = st.getItem(k);
-          if (!raw) continue;
-          const obj = parseJsonSafe(raw);
-          if (obj && typeof obj === "object") {
-            const nested = obj.user || obj.profile || obj.data || obj;
-            const id = nested.$id || nested.id || nested.userId || nested.uid || "";
-            const username = nested.username || nested.name || nested.displayName || nested.nick || nested.email || "";
-            const avatar = nested.avatar || nested.photo || nested.picture || "🐧";
-            if (id || username) {
-              found = { $id: id || "local_user", name: username, username, avatar };
-              break;
-            }
-          } else if (typeof raw === "string" && raw.trim().length > 1 && !raw.trim().startsWith("{")) {
-            found = { $id: "local_user", name: raw.trim(), username: raw.trim(), avatar: "🐧" };
-            break;
-          }
-        }
-        if (found) break;
-
-        // Fallback: scan any key mentioning user/session/auth
-        for (let i = 0; i < st.length; i++) {
-          const key = st.key(i) || "";
-          if (!/user|auth|session|perfil|account|pinguino/i.test(key)) continue;
-          const obj = parseJsonSafe(st.getItem(key));
-          if (obj && typeof obj === "object") {
-            const nested = obj.user || obj.profile || obj.data || obj;
-            const id = nested.$id || nested.id || nested.userId || nested.uid || "";
-            const username = nested.username || nested.name || nested.displayName || nested.nick || "";
-            const avatar = nested.avatar || "🐧";
-            if (id || username) {
-              found = { $id: id || "local_user", name: username || id, username: username || id, avatar };
-              break;
-            }
-          }
-        }
-        if (found) break;
-      }
-
-      if (urlUser || urlId) {
-        found = {
-          $id: urlId || found?.$id || "local_user",
-          name: urlUser || found?.username || urlId,
-          username: urlUser || found?.username || urlId,
-          avatar: urlAvatar || found?.avatar || "🐧"
-        };
-      }
-
-      return found;
-    }
-
     function withTimeout(promise, ms = 4000) {
       return Promise.race([
         promise,
@@ -608,37 +537,49 @@
       }
     }
 
+    function readQueryUser() {
+      const params = new URLSearchParams(window.location.search);
+      const user = (params.get("user") || params.get("username") || "").trim();
+      const uid = (params.get("uid") || params.get("userId") || "").trim();
+      const avatar = (params.get("avatar") || "").trim();
+      if (!user && !uid) return null;
+      return {
+        $id: uid || "query_user",
+        name: user || uid,
+        username: user || uid,
+        avatar: avatar || "🐧"
+      };
+    }
+
     async function initAppwrite() {
       const banner = document.getElementById("configBanner");
       const pill = document.getElementById("sessionInfo");
 
-      // 1) Inyectar perfil local de inmediato para que nunca se quede en "Verificando cuenta..."
-      const localProfile = loadLocalProfile();
-      if (localProfile) {
-        currentUser = localProfile;
-        userProfileMap.set(localProfile.$id, {
-          $id: localProfile.$id,
-          username: localProfile.username,
-          avatar: localProfile.avatar
+      const queryUser = readQueryUser();
+      if (queryUser) {
+        currentUser = queryUser;
+        userProfileMap.set(queryUser.$id, {
+          $id: queryUser.$id,
+          username: queryUser.username,
+          avatar: queryUser.avatar
         });
-        pill.textContent = `👤 ${localProfile.username}`;
+        pill.textContent = `👤 ${queryUser.username}`;
       } else {
-        pill.textContent = "Modo invitado";
+        pill.textContent = "Verificando cuenta...";
       }
 
       if (!window.Appwrite) {
-        banner.textContent = "SDK de Appwrite no cargó; usando perfil local/invitado.";
+        banner.textContent = "SDK de Appwrite no cargó.";
         banner.classList.remove("hidden");
         return;
       }
 
       if (!isConfigReady()) {
-        banner.textContent = "Falta configurar projectId y databaseId en APPWRITE_CONFIG. La interfaz y el perfil local ya están activos.";
+        banner.textContent = "Falta configurar projectId y databaseId en APPWRITE_CONFIG.";
         banner.classList.remove("hidden");
         return;
       }
 
-      // 2) Sincronizar con Appwrite en segundo plano con timeout
       try {
         const { Client, Account, Databases } = Appwrite;
         client = new Client()
@@ -651,16 +592,16 @@
         currentUser = remoteUser;
         await hydrateProfiles([remoteUser.$id]);
         const prof = userProfileMap.get(remoteUser.$id);
-        const displayName = prof?.username || remoteUser.name || remoteUser.email || localProfile?.username || "Jugador";
+        const displayName = prof?.username || remoteUser.name || remoteUser.email || queryUser?.username || "Jugador";
         pill.textContent = `👤 ${displayName}`;
         banner.classList.add("hidden");
       } catch (err) {
-        console.warn("Fallback de sesión aplicado:", err);
+        console.warn("Sesión remota no disponible:", err);
         if (currentUser) {
-          pill.textContent = `👤 ${currentUser.username || currentUser.name} (local)`;
+          pill.textContent = `👤 ${currentUser.username || currentUser.name}`;
         } else {
-          pill.textContent = "Sin sesión remota";
-          banner.textContent = "No se detectó sesión activa en Appwrite ni en localStorage. Puedes revisar el menú o volver al inicio para iniciar sesión.";
+          pill.textContent = "Sin sesión";
+          banner.textContent = "No se detectó sesión activa. Vuelve al inicio para iniciar sesión.";
           banner.classList.remove("hidden");
         }
       }
@@ -671,7 +612,7 @@
         toast("Completa projectId y databaseId en APPWRITE_CONFIG para guardar en servidor.");
         return false;
       }
-      if (!currentUser || currentUser.$id === "local_user") {
+      if (!currentUser || currentUser.$id === "query_user") {
         toast("Inicia sesión en Appwrite para sincronizar salas multijugador.");
         return false;
       }
@@ -853,7 +794,7 @@
         `databases.${APPWRITE_CONFIG.databaseId}.collections.${APPWRITE_CONFIG.tables.players}.documents`
       ];
       try {
-        realtimeUnsub = client.subscribe(channels, () => refreshRoomState());
+        if (client) realtimeUnsub = client.subscribe(channels, () => refreshRoomState());
       } catch {}
       pollTimer = setInterval(refreshRoomState, 2500);
     }
