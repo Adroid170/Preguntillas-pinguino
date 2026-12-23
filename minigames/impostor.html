@@ -508,12 +508,18 @@
         const displayName = currentProfile.username || currentUser.name || currentUser.email;
         document.getElementById("sessionInfo").textContent = `👤 ${displayName}`;
         showView("viewMenu");
-      } catch {
-        document.getElementById("sessionInfo").textContent = "Sin sesión";
-        document.getElementById("authBlockedMsg").textContent = "Debes iniciar sesión para jugar.";
-        showView("viewAuthBlocked");
-        toast("Debes iniciar sesión para jugar.");
-        setTimeout(() => { window.location.href = "../index.html"; }, 1400);
+      } catch (err) {
+        console.warn("Appwrite session check failed:", err);
+        currentUser = null;
+        currentProfile = null;
+        const sessionEl = document.getElementById("sessionInfo");
+        if (sessionEl) sessionEl.textContent = "Sin sesión (modo seguro)";
+        const authMsg = document.getElementById("authBlockedMsg");
+        if (authMsg) {
+          authMsg.textContent = "No se detectó sesión activa en esta pestaña. Abre index.html para iniciar sesión y sincronizar salas.";
+        }
+        showView("viewMenu");
+        toast("Sin sesión activa en esta pestaña; funciones online limitadas.");
       }
     }
 
@@ -687,14 +693,29 @@
 
     function startSync(roomId) {
       stopSync();
+      if (!roomId) return;
       const channels = [
         `databases.${APPWRITE_CONFIG.databaseId}.collections.${APPWRITE_CONFIG.collections.rooms}.documents.${roomId}`,
         `databases.${APPWRITE_CONFIG.databaseId}.collections.${APPWRITE_CONFIG.collections.players}.documents`
       ];
+      let syncBusy = false;
+      const safeRefresh = async () => {
+        if (syncBusy) return;
+        syncBusy = true;
+        try {
+          await refreshRoomState();
+        } catch (err) {
+          console.warn("Room sync warning:", err);
+        } finally {
+          syncBusy = false;
+        }
+      };
       try {
-        realtimeUnsub = client.subscribe(channels, () => refreshRoomState());
-      } catch {}
-      pollTimer = setInterval(refreshRoomState, 2500);
+        realtimeUnsub = client.subscribe(channels, () => { safeRefresh(); });
+      } catch (err) {
+        console.warn("Realtime subscribe warning:", err);
+      }
+      pollTimer = setInterval(() => { safeRefresh(); }, 3000);
     }
 
     function stopSync() {
