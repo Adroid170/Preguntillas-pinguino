@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Impostor — La Preguntilla del Pingüino</title>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@15.0.0"></script>
+  <style>
+    :root {
+      --bg-orange: #ea580c;
+      --bg-orange-dark: #9a3412;
+      --card: rgba(20, 14, 12, 0.88);
+      --card-soft: rgba(255, 255, 255, 0.08);
+      --text: #fff7ed;
+      --muted: #fed7aa;
+      --accent: #fb923c;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(255, 237, 213, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg-orange) var(--game-bg, none) center/cover no-repeat fixed;
+      padding-top: 68px;
+    }
+
+    /* Botón fijo superior para volver al index raíz */
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 58px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      background: rgba(15, 10, 8, 0.78);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #1c1917;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+
+    .session-pill {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--card-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden { display: none !important; }
+
+    h1, h2, h3 { margin: 0 0 12px; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      font-size: 0.98rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      background: var(--accent);
+      color: #1c1917;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: var(--card-soft); color: var(--text); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.ok { background: var(--ok); color: #052e16; }
+
+    input, select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; }
+
+    .room-list { display: grid; gap: 10px; margin-top: 12px; }
+    .room-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .lobby-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .player-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+    }
+
+    .avatar {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #292524;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Círculo de partida */
+    .arena {
+      position: relative;
+      width: min(560px, 92vw);
+      height: min(560px, 92vw);
+      margin: 18px auto;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 237, 213, 0.3);
+    }
+
+    .center-card {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 52%;
+      min-height: 150px;
+      border-radius: 22px;
+      background: rgba(15, 10, 8, 0.94);
+      border: 2px solid var(--accent);
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .circle-player {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 88px;
+    }
+
+    .circle-player.dead { opacity: 0.35; filter: grayscale(1); }
+    .circle-player img, .circle-player .avatar {
+      width: 58px; height: 58px;
+      margin: 0 auto 4px;
+      border: 2px solid var(--text);
+    }
+    .circle-player .name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 2px 6px;
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Modal / plano */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: grid;
+      place-items: center;
+      z-index: 900;
+      padding: 16px;
+    }
+    .modal {
+      width: min(460px, 100%);
+      background: #1c1411;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px; right: 18px;
+      z-index: 1100;
+      background: #18181b;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a class="home-btn" href="../index.html">⬅ Volver al inicio</a>
+    <span class="session-pill" id="sessionInfo">Verificando cuenta...</span>
+  </header>
+
+  <main class="container">
+    <!-- VISTA 0: BLOQUEO SIN SESIÓN -->
+    <section id="viewAuthBlocked" class="panel hidden">
+      <h2>🔒 Sesión requerida</h2>
+      <p id="authBlockedMsg">Debes iniciar sesión en la página principal para jugar.</p>
+      <a class="home-btn" href="../index.html">Ir a iniciar sesión</a>
+    </section>
+
+    <!-- VISTA 1: MENÚ INICIAL -->
+    <section id="viewMenu" class="panel hidden">
+      <h1>👾 El Impostor</h1>
+      <p>Solo cuentas iniciadas. Sala privada = no aparece en el listado público.</p>
+      <div class="menu-grid">
+        <button id="btnOpenCreate">➕ Crear sala</button>
+        <button id="btnOpenPublic" class="secondary">🌐 Unirse a sala</button>
+        <button id="btnOpenCode" class="secondary">🔑 Unirse por código</button>
+        <button id="btnOpenFriends" class="secondary">👥 Unirse a un amigo</button>
+      </div>
+    </section>
+
+    <!-- VISTA 2: SALAS PÚBLICAS -->
+    <section id="viewPublic" class="panel hidden">
+      <div class="lobby-header">
+        <h2>Salas públicas</h2>
+        <button class="secondary" onclick="showView('viewMenu')">Volver</button>
+      </div>
+      <div id="publicRoomsList" class="room-list"></div>
+    </section>
+
+    <!-- VISTA 3: SALAS DE AMIGOS -->
+    <section id="viewFriends" class="panel hidden">
+      <div class="lobby-header">
+        <h2>Salas de amigos</h2>
+        <button class="secondary" onclick="showView('viewMenu')">Volver</button>
+      </div>
+      <div id="friendsRoomsList" class="room-list"></div>
+    </section>
+
+    <!-- VISTA 4: LOBBY -->
+    <section id="viewLobby" class="panel hidden">
+      <div class="lobby-header">
+        <div>
+          <h2 id="lobbyTitle">Sala</h2>
+          <small>Código: <strong id="lobbyCode">------</strong> · Ronda máx: <span id="lobbyMaxRounds">-</span></small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnCopyCode" class="secondary">📋 Copiar código</button>
+          <button id="btnInviteFriends" class="secondary">📨 Invitar amigos</button>
+          <button id="btnSettings" class="secondary hidden">⚙️</button>
+          <button id="btnLeaveRoom" class="danger">Salir</button>
+        </div>
+      </div>
+
+      <div id="lobbyPlayers" class="players-grid"></div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="btnReady" class="ok">✅ Listo</button>
+        <button id="btnStartGame" class="hidden">🚀 Iniciar partida</button>
+      </div>
+    </section>
+
+    <!-- VISTA 5: PARTIDA EN CÍRCULO -->
+    <section id="viewGame" class="panel hidden">
+      <div class="lobby-header">
+        <div>
+          <h2>Ronda <span id="gameRound">1</span> / <span id="gameMaxRounds">1</span></h2>
+          <small>Código: <strong id="gameCode">------</strong></small>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnGameInvite" class="secondary">📨 Invitar amigos</button>
+          <button id="btnNextRound" class="secondary hidden">▶ Siguiente ronda</button>
+        </div>
+      </div>
+
+      <div class="arena" id="circleArena">
+        <div class="center-card">
+          <div id="roleBadge" style="font-weight:900; font-size:1.1rem;">ROL</div>
+          <div id="wordText" style="font-size:1.45rem; font-weight:900;">---</div>
+          <small id="voteStatus">Toca un jugador para votar (60% expulsión)</small>
+        </div>
+      </div>
+
+      <div id="voteButtons" class="menu-grid"></div>
+    </section>
+  </main>
+
+  <!-- MODAL CREAR SALA -->
+  <div id="modalCreate" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Crear sala</h3>
+      <div class="field">
+        <label>Nombre de la sala</label>
+        <input id="createName" placeholder="Ej. Pingüinos vs Impostores" maxlength="64" />
+      </div>
+      <div class="field">
+        <label>Visibilidad</label>
+        <select id="createPrivacy">
+          <option value="false">Pública (aparece en Unirse a sala)</option>
+          <option value="true">Privada (oculta, solo por código o invitación)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Cantidad de impostores (1 a 3)</label>
+        <select id="createImpostors">
+          <option value="1">1 impostor</option>
+          <option value="2" selected>2 impostores</option>
+          <option value="3">3 impostores</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Máximo de jugadores (3 a 8)</label>
+        <select id="createMaxPlayers">
+          <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          <option value="6">6</option><option value="7">7</option><option value="8" selected>8</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="secondary" onclick="closeModal('modalCreate')">Cancelar</button>
+        <button id="btnConfirmCreate">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL UNIRSE POR CÓDIGO -->
+  <div id="modalCode" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Unirse por código</h3>
+      <div class="field">
+        <label>Código de sala privada</label>
+        <input id="joinCodeInput" placeholder="Ej. A7K9P2" maxlength="16" style="text-transform:uppercase;" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="secondary" onclick="closeModal('modalCode')">Cancelar</button>
+        <button id="btnConfirmCode">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AJUSTES (TUERCA DEL HOST) -->
+  <div id="modalSettings" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Ajustes de sala (Host)</h3>
+      <div class="field">
+        <label>Máximo de jugadores (3 a 8)</label>
+        <select id="editMaxPlayers">
+          <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          <option value="6">6</option><option value="7">7</option><option value="8">8</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Impostores (1 a 3)</label>
+        <select id="editImpostors">
+          <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="secondary" onclick="closeModal('modalSettings')">Cerrar</button>
+        <button id="btnSaveSettings">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN APPWRITE (sincronizada con index.html)
+    // =========================================================================
+    const APPWRITE_CONFIG = {
+      endpoint: "https://nyc.cloud.appwrite.io/v1",
+      projectId: "6b26094200315ffe4214",
+      databaseId: "6b260a17003ba8b681e7",
+      collections: {
+        rooms: "6b28b22d001457ba9a10",       // impostor_room
+        players: "6b28b22d4300095115654d",     // impostor_players
+        users: "6b2614ea003437719b8f",
+        friendships: "6b26159c002431fd3e35"
+      },
+      // IDs extra opcionales si quieres forzar amigos manualmente
+      friendUserIds: []
+    };
+
+    const { Client, Account, Databases, Query, ID } = Appwrite;
+    const client = new Client()
+      .setEndpoint(APPWRITE_CONFIG.endpoint)
+      .setProject(APPWRITE_CONFIG.projectId);
+    const account = new Account(client);
+    const databases = new Databases(client);
+
+    // =========================================================================
+    // 2. BANCO DE 1,000 PALABRAS
+    // =========================================================================
+    const WORD_BANK = (() => {
+      const bases = {
+        pokemon: [
+          "Pikachu","Charizard","Lucario","Reshiram","Sylveon","Gengar","Snorlax","Eevee","Mewtwo","Rayquaza",
+          "Bulbasaur","Squirtle","Charmander","Rowlet","Greninja","Dragonite","Lapras","Umbreon","Espeon","Zoroark",
+          "Gardevoir","Mimikyu","Psyduck","Ditto","Machamp","Arcanine","Blastoise","Venusaur","Togepi","Jigglypuff",
+          "Absol","Scizor","Tyranitar","Metagross","Darkrai","Suicune","Entei","Raikou","Lugia","Ho-Oh",
+          "Pokébola","Master Ball","Gimnasio","Centro Pokémon","Liga Pokémon","Baya Aranja","MT Rayo","Evolución","Piedra Trueno","Entrenador"
+        ],
+        minecraft: [
+          "Creeper","Enderman","Steve","Alex","Aldeano","Gólem de Hierro","Warden","Dragón del End","Wither","Slime",
+          "Bloque de Diamante","Mesa de Crafteo","Pico de Netherita","TNT","Redstone","Portal al Nether","Elytra","Cohete","Antorcha","Bedrock",
+          "Bioma de Selva","Alfarería","Yunque","Escudo","Tridente","Calabaza","Obsidiana","Esmeralda","Poción","Lobo Domesticado",
+          "Zombie","Esqueleto","Araña","Blaze","Ghast","Shulker","Axolote","Abeja","Campana","Farol",
+          "Servidor","Hardcore","Chunk","Seed","Encantamiento","Cofre","Horno","Cama","Vagoneta","Riel"
+        ],
+        fnaf: [
+          "Freddy Fazbear","Bonnie","Chica","Foxy","Golden Freddy","Springtrap","Puppet","Baby","Funtime Freddy","Ballora",
+          "Mangle","Balloon Boy","Withered Bonnie","Ennard","Glamrock Freddy","Roxy","Monty","Vanny","Fazbear Pizza","Cámara de Seguridad",
+          "Puerta Eléctrica","Ventilación","Máscara","Caja Musical","Jumpscare","Noche 5","Guardia Nocturno","Endoesqueleto","Cupcake","Peluche",
+          "Lefty","Scrap Baby","Molten Freddy","Helpy","Nightmarionne","Plushtrap","Fredbear","Cinta VHS","Alarma","Batería",
+          "Pizzería","Escenario","Pasillo Oeste","Cocina","Showtime","Mascota","Control","Estática","Reloj de las 6","Contrato"
+        ],
+        onePiece: [
+          "Luffy","Zoro","Nami","Usopp","Sanji","Chopper","Robin","Franky","Brook","Jinbe",
+          "Fruta del Diablo","Gomu Gomu","Haki","Thousand Sunny","Going Merry","Grand Line","Red Line","Shanks","Ace","Sabo",
+          "Barbanegra","Kaido","Big Mom","Law","Kid","Boa Hancock","Crocodile","Doflamingo","Enel","Buggy",
+          "Sombrero de Paja","One Piece","Poneglyph","Log Pose","Den Den Mushi","Marineford","Wano","Alabasta","Skypiea","Impell Down",
+          "Recompensa","Yonko","Almirante","Tripulación","Espada","Mapa","Tesoro","Isla del Cielo","Bandera Pirata","Nakama"
+        ],
+        stevenUniverse: [
+          "Steven","Garnet","Perla","Amatista","Connie","Greg","Lapislázuli","Peridot","Bismuto","Diamante Rosa",
+          "Diamante Azul","Diamante Amarillo","Diamante Blanco","León","Rubí","Zafiro","Rose Cuarzo","Ópalo","Alejandrita","Stevonnie",
+          "Templo de Cristal","Ciudad Playa","Dona Gigante","Espada de Rosa","Escudo","Fusión","Gema","Burbuja","Cuarto del Templo","Látigo",
+          "Cañón","Canción","Estrella","Granero","Campamento","Corrupción","Poof","Reforma","Prisma","Guardiana"
+        ],
+        gravityFalls: [
+          "Dipper","Mabel","Tío Stan","Ford","Soos","Wendy","Bill Cipher","Pato","Gnomos","Diario 3",
+          "Cabaña del Misterio","Portal","Gancho de Agarre","Suéter Estrellado","Duendecillos","Pacific","Gideon","McGucket","Raromagedón","Piedra de Memoria",
+          "Lago Gravity","Bosque","Zombi","Mapa","Linterna","Reloj","Cristal","Cifrado","Sombrero","Espejo",
+          "Búho","Insignia","Minigolf","Carnaval","Cueva","Sótano","Estatua","Código","Profecía","Trampa"
+        ],
+        adventureTime: [
+          "Finn","Jake","Marceline","Dulce Princesa","Rey Helado","BMO","Gunter","Princesa Grumosa","Limón Agrio","Cazador de Magos",
+          "Espada Finn","Tierra de Ooo","Casa del Árbol","Dulce Reino","Nocheosfera","Corona","Caracol","Enchiridion","Lich","Fern",
+          "Zapatos","Mochila","Flauta","Hacha Bajo","Chicle","Hielo","Fuego","Dimensión","Portal","Aventura",
+          "Dragón","Monstruo","Pícnic","Reino","Mascota","Sombrero","Pociones","Burbujas","Cueva","Héroe"
+        ],
+        gumball: [
+          "Gumball","Darwin","Anais","Nicole","Richard","Penny","Tobías","Banana Joe","Carrie","Rob",
+          "Elmore","Escuela de Elmore","Vacío","Señor Robinson","Director Brown","Hot Dog Guy","Leslie","Alan","Ocho","Sussie",
+          "Multa","Factura","Pez","Gato","Conejo","Caos","Risa","Castigo","Almuerzo","Bus Escolar",
+          "Mando","Televisor","Sofá","Vecino","Examen","Desastre","Chiste","Disfraz","Peluche","Travesura"
+        ],
+        objetos: [
+          "Linterna","Brújula","Llave","Candado","Mochila","Reloj","Espejo","Cámara","Micrófono","Auriculares",
+          "Teclado","Control","Lámpara","Paraguas","Maleta","Libro","Mapa","Botella","Taza","Martillo",
+          "Escaleras","Cuerda","Imán","Batería","Tarjeta","Sobre","Moneda","Trofeo","Banderín","Silbato",
+          "Gafas","Sombrero","Zapatillas","Cable","Disco","Cinta","Caja","Tijeras","Pincel","Cuaderno"
+        ],
+        acciones: [
+          "Esconderse","Sospechar","Mentir","Investigar","Correr","Susurrar","Votar","Acusar","Defenderse","Observar",
+          "Saltar","Sabotear","Reparar","Escapar","Negociar","Señalar","Fingir","Pausar","Desconfiar","Celebrar",
+          "Buscar","Copiar","Bluffear","Adivinar","Confirmar","Interrumpir","Proteger","Traicionar","Escuchar","Apuntar",
+          "Planear","Improvisar","Ocultar","Revisar","Convencer","Reír","Esperar","Avanzar","Retroceder","Ganar"
+        ]
+      };
+
+      const pool = [];
+      for (const [cat, list] of Object.entries(bases)) {
+        for (const word of list) pool.push(`${word} (${cat})`);
+      }
+      const cats = Object.keys(bases);
+      const modifiers = ["Clásico","Dorado","Oscuro","Rápido","Gigante","Mini","Secreto","Legendario","Roto","Inverso"];
+      let i = 0;
+      while (pool.length < 1000) {
+        const cat = cats[i % cats.length];
+        const baseList = bases[cat];
+        const item = baseList[i % baseList.length];
+        const mod = modifiers[Math.floor(i / baseList.length) % modifiers.length];
+        const candidate = `${item} ${mod}`;
+        if (!pool.includes(candidate)) pool.push(candidate);
+        i++;
+      }
+      return pool.slice(0, 1000);
+    })();
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL
+    // =========================================================================
+    let currentUser = null;
+    let currentProfile = null;
+    let currentRoom = null;
+    let currentPlayers = [];
+    let pollTimer = null;
+    let realtimeUnsub = null;
+
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    };
+
+    const showView = (id) => {
+      for (const v of ["viewAuthBlocked","viewMenu","viewPublic","viewFriends","viewLobby","viewGame"]) {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      }
+    };
+    const openModal = (id) => document.getElementById(id).classList.remove("hidden");
+    const closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+    const randomCode = () => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    };
+
+    const renderAvatarContent = (val) =>
+      val && String(val).startsWith("http") ? `<img class="avatar" src="${val}">` : (val || "🐧");
+
+    // =========================================================================
+    // 4. AUTENTICACIÓN OBLIGATORIA (All users)
+    // =========================================================================
+    async function initAuth() {
+      try {
+        currentUser = await account.get();
+        try {
+          currentProfile = await databases.getDocument(
+            APPWRITE_CONFIG.databaseId,
+            APPWRITE_CONFIG.collections.users,
+            currentUser.$id
+          );
+        } catch {
+          currentProfile = {
+            username: currentUser.name || currentUser.email.split("@")[0],
+            avatar: currentUser.prefs?.avatar || "🐧"
+          };
+        }
+        const displayName = currentProfile.username || currentUser.name || currentUser.email;
+        document.getElementById("sessionInfo").textContent = `👤 ${displayName}`;
+        showView("viewMenu");
+      } catch {
+        document.getElementById("sessionInfo").textContent = "Sin sesión";
+        document.getElementById("authBlockedMsg").textContent = "Debes iniciar sesión para jugar.";
+        showView("viewAuthBlocked");
+        toast("Debes iniciar sesión para jugar.");
+        setTimeout(() => { window.location.href = "../index.html"; }, 1400);
+      }
+    }
+
+    async function getFriendUserIds() {
+      const ids = new Set(APPWRITE_CONFIG.friendUserIds || []);
+      try {
+        const res = await databases.listDocuments(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collections.friendships,
+          [Query.limit(200)]
+        );
+        for (const f of res.documents) {
+          if (f.userA === currentUser.$id) ids.add(f.userB);
+          if (f.userB === currentUser.$id) ids.add(f.userA);
+        }
+      } catch {}
+      return [...ids];
+    }
+
+    // =========================================================================
+    // 5. SALAS Y LOBBY
+    // =========================================================================
+    async function createRoom() {
+      if (!currentUser) return toast("Verifica tu sesión primero.");
+      const name = (document.getElementById("createName").value || "Sala Pingüino").trim();
+      const is_private = document.getElementById("createPrivacy").value === "true";
+      const impostor_count = Number(document.getElementById("createImpostors").value);
+      const max_players = Number(document.getElementById("createMaxPlayers").value);
+
+      const room = await databases.createDocument(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.rooms,
+        ID.unique(),
+        {
+          code: randomCode(),
+          name,
+          host_user_id: currentUser.$id,
+          is_private,
+          status: "lobby",
+          max_players,
+          impostor_count,
+          secret_word: "",
+          round: 1,
+          updated_at: new Date().toISOString()
+        }
+      );
+
+      closeModal("modalCreate");
+      await joinRoom(room);
+    }
+
+    async function loadPublicRooms() {
+      showView("viewPublic");
+      const res = await databases.listDocuments(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.rooms,
+        [Query.equal("is_private", false), Query.limit(30)]
+      );
+      renderRoomList("publicRoomsList", res.documents, "No hay salas públicas disponibles.");
+    }
+
+    async function loadFriendsRooms() {
+      showView("viewFriends");
+      const friendIds = await getFriendUserIds();
+      if (!friendIds.length) {
+        renderRoomList("friendsRoomsList", [], "Aún no tienes amigos agregados o IDs en friendUserIds.");
+        return;
+      }
+      const res = await databases.listDocuments(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.rooms,
+        [Query.equal("host_user_id", friendIds), Query.limit(30)]
+      );
+      renderRoomList("friendsRoomsList", res.documents, "Tus amigos no tienen salas activas.");
+    }
+
+    function renderRoomList(containerId, rows, emptyText) {
+      const box = document.getElementById(containerId);
+      if (!rows.length) {
+        box.innerHTML = `<p>${emptyText}</p>`;
+        return;
+      }
+      box.innerHTML = "";
+      for (const r of rows) {
+        const div = document.createElement("div");
+        div.className = "room-item";
+        div.innerHTML = `<div><strong>${r.name}</strong><br><small>Código: ${r.code} · Estado: ${r.status}</small></div><span>Entrar ➡</span>`;
+        div.onclick = () => joinRoom(r);
+        box.appendChild(div);
+      }
+    }
+
+    async function joinByCode() {
+      const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+      if (!code) return;
+      const res = await databases.listDocuments(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.rooms,
+        [Query.equal("code", code), Query.limit(1)]
+      );
+      if (!res.documents.length) return toast("Código no encontrado.");
+      closeModal("modalCode");
+      await joinRoom(res.documents[0]);
+    }
+
+    async function joinRoom(room) {
+      currentRoom = room;
+      const existing = await databases.listDocuments(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.players,
+        [Query.equal("room_id", room.$id), Query.equal("user_id", currentUser.$id)]
+      );
+
+      if (!existing.documents.length) {
+        await databases.createDocument(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collections.players,
+          ID.unique(),
+          {
+            room_id: room.$id,
+            user_id: currentUser.$id,
+            username: currentProfile?.username || currentUser.name || "Jugador",
+            avatar: currentProfile?.avatar || currentUser.prefs?.avatar || "🐧",
+            is_ready: false,
+            role: "",
+            is_alive: true,
+            voted_for_user_id: ""
+          }
+        );
+      }
+
+      startSync(room.$id);
+      await refreshRoomState();
+    }
+
+    function startSync(roomId) {
+      stopSync();
+      const channels = [
+        `databases.${APPWRITE_CONFIG.databaseId}.collections.${APPWRITE_CONFIG.collections.rooms}.documents.${roomId}`,
+        `databases.${APPWRITE_CONFIG.databaseId}.collections.${APPWRITE_CONFIG.collections.players}.documents`
+      ];
+      try {
+        realtimeUnsub = client.subscribe(channels, () => refreshRoomState());
+      } catch {}
+      pollTimer = setInterval(refreshRoomState, 2500);
+    }
+
+    function stopSync() {
+      if (pollTimer) clearInterval(pollTimer);
+      if (typeof realtimeUnsub === "function") realtimeUnsub();
+    }
+
+    async function refreshRoomState() {
+      if (!currentRoom || !currentUser) return;
+      currentRoom = await databases.getDocument(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.rooms,
+        currentRoom.$id
+      );
+      const pRes = await databases.listDocuments(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.players,
+        [Query.equal("room_id", currentRoom.$id), Query.limit(20)]
+      );
+      currentPlayers = pRes.documents;
+
+      if (currentRoom.status === "playing" || currentRoom.status === "voting") {
+        renderGame();
+        showView("viewGame");
+      } else {
+        renderLobby();
+        showView("viewLobby");
+      }
+    }
+
+    function renderLobby() {
+      const isHost = currentRoom.host_user_id === currentUser.$id;
+      document.getElementById("lobbyTitle").textContent = currentRoom.name;
+      document.getElementById("lobbyCode").textContent = currentRoom.code;
+      document.getElementById("lobbyMaxRounds").textContent = currentRoom.impostor_count;
+      document.getElementById("btnSettings").classList.toggle("hidden", !isHost);
+
+      const grid = document.getElementById("lobbyPlayers");
+      grid.innerHTML = currentPlayers.map(p => `
+        <div class="player-card">
+          <div class="avatar">${renderAvatarContent(p.avatar)}</div>
+          <div>
+            <strong>${p.username}</strong><br>
+            <small>${p.is_ready ? "✅ Listo" : "⏳ Esperando"}</small>
+          </div>
+        </div>
+      `).join("");
+
+      const allReady = currentPlayers.length >= 3 && currentPlayers.every(p => p.is_ready);
+      const startBtn = document.getElementById("btnStartGame");
+      startBtn.classList.toggle("hidden", !isHost);
+      startBtn.disabled = !allReady;
+    }
+
+    async function toggleReady() {
+      const me = currentPlayers.find(p => p.user_id === currentUser.$id);
+      if (!me) return;
+      await databases.updateDocument(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.players,
+        me.$id,
+        { is_ready: !me.is_ready }
+      );
+      await refreshRoomState();
+    }
+
+    async function saveHostSettings() {
+      const max_players = Number(document.getElementById("editMaxPlayers").value);
+      const impostor_count = Number(document.getElementById("editImpostors").value);
+      if (impostor_count >= Math.max(3, currentPlayers.length)) {
+        return toast("Debe quedar al menos 1 tripulante.");
+      }
+      await databases.updateDocument(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.rooms,
+        currentRoom.$id,
+        { max_players, impostor_count, updated_at: new Date().toISOString() }
+      );
+      closeModal("modalSettings");
+      toast("Ajustes actualizados.");
+      await refreshRoomState();
+    }
+
+    // =========================================================================
+    // 6. INICIO DE PARTIDA, CÍRCULO Y VOTACIÓN (60% expulsión)
+    // =========================================================================
+    async function startGame() {
+      const impCount = Math.min(currentRoom.impostor_count, currentPlayers.length - 1);
+      const shuffled = [...currentPlayers].sort(() => Math.random() - 0.5);
+      const impostorIds = new Set(shuffled.slice(0, impCount).map(p => p.$id));
+      const secretWord = WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)];
+
+      for (const p of currentPlayers) {
+        await databases.updateDocument(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collections.players,
+          p.$id,
+          {
+            role: impostorIds.has(p.$id) ? "impostor" : "crewmate",
+            is_alive: true,
+            voted_for_user_id: ""
+          }
+        );
+      }
+
+      await databases.updateDocument(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.rooms,
+        currentRoom.$id,
+        {
+          status: "playing",
+          secret_word: secretWord,
+          round: 1,
+          updated_at: new Date().toISOString()
+        }
+      );
+      await refreshRoomState();
+    }
+
+    function renderGame() {
+      const isHost = currentRoom.host_user_id === currentUser.$id;
+      document.getElementById("gameRound").textContent = currentRoom.round;
+      document.getElementById("gameMaxRounds").textContent = currentRoom.impostor_count;
+      document.getElementById("gameCode").textContent = currentRoom.code;
+      document.getElementById("btnNextRound").classList.toggle("hidden", !isHost);
+
+      const me = currentPlayers.find(p => p.user_id === currentUser.$id);
+      const roleBadge = document.getElementById("roleBadge");
+      const wordText = document.getElementById("wordText");
+
+      if (me?.role === "impostor") {
+        roleBadge.textContent = "🎭 ROL: IMPOSTOR";
+        roleBadge.style.color = "#f87171";
+        wordText.textContent = "SIN PALABRA";
+      } else {
+        roleBadge.textContent = "🛡️ ROL: TRIPULANTE";
+        roleBadge.style.color = "#4ade80";
+        wordText.textContent = currentRoom.secret_word || "---";
+      }
+
+      const arena = document.getElementById("circleArena");
+      arena.querySelectorAll(".circle-player").forEach(el => el.remove());
+      const radius = arena.clientWidth * 0.40;
+      const center = arena.clientWidth / 2;
+
+      currentPlayers.forEach((p, idx) => {
+        const angle = (idx / currentPlayers.length) * Math.PI * 2 - Math.PI / 2;
+        const x = center + Math.cos(angle) * radius;
+        const y = center + Math.sin(angle) * radius;
+        const node = document.createElement("div");
+        node.className = `circle-player ${p.is_alive ? "" : "dead"}`;
+        node.style.left = `${x}px`;
+        node.style.top = `${y}px`;
+        node.innerHTML = `
+          <div class="avatar">${renderAvatarContent(p.avatar)}</div>
+          <div class="name">${p.username}</div>
+        `;
+        arena.appendChild(node);
+      });
+
+      const alive = currentPlayers.filter(p => p.is_alive);
+      const threshold = Math.ceil(alive.length * 0.6);
+      const counts = {};
+      for (const p of alive) {
+        if (p.voted_for_user_id) counts[p.voted_for_user_id] = (counts[p.voted_for_user_id] || 0) + 1;
+      }
+      document.getElementById("voteStatus").textContent = `Vivos: ${alive.length} · Umbral expulsión (60%): ${threshold} votos`;
+
+      const voteBox = document.getElementById("voteButtons");
+      voteBox.innerHTML = alive.map(target => `
+        <button class="secondary" ${!me?.is_alive ? "disabled" : ""} onclick="castVote('${target.user_id}')">
+          🗳️ Votar a ${target.username} (${counts[target.user_id] || 0})
+        </button>
+      `).join("");
+    }
+
+    async function castVote(targetUserId) {
+      const me = currentPlayers.find(p => p.user_id === currentUser.$id);
+      if (!me || !me.is_alive) return;
+      await databases.updateDocument(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.players,
+        me.$id,
+        { voted_for_user_id: targetUserId }
+      );
+
+      await refreshRoomState();
+      const alive = currentPlayers.filter(p => p.is_alive);
+      const threshold = Math.ceil(alive.length * 0.6);
+      const counts = {};
+      for (const p of alive) {
+        if (p.voted_for_user_id) counts[p.voted_for_user_id] = (counts[p.voted_for_user_id] || 0) + 1;
+      }
+      for (const [uid, total] of Object.entries(counts)) {
+        if (total >= threshold) {
+          const victim = alive.find(p => p.user_id === uid);
+          if (victim) {
+            await databases.updateDocument(
+              APPWRITE_CONFIG.databaseId,
+              APPWRITE_CONFIG.collections.players,
+              victim.$id,
+              { is_alive: false }
+            );
+            toast(`${victim.username} fue expulsado con ${total} votos.`);
+          }
+        }
+      }
+    }
+
+    async function nextRound() {
+      const next = currentRoom.round + 1;
+      const isEnded = next > currentRoom.impostor_count;
+      for (const p of currentPlayers) {
+        await databases.updateDocument(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collections.players,
+          p.$id,
+          { voted_for_user_id: "", is_ready: isEnded ? false : p.is_ready }
+        );
+      }
+      await databases.updateDocument(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.rooms,
+        currentRoom.$id,
+        {
+          status: isEnded ? "ended" : "playing",
+          round: isEnded ? currentRoom.round : next,
+          secret_word: isEnded ? "" : WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)],
+          updated_at: new Date().toISOString()
+        }
+      );
+      if (isEnded) toast("¡Partida finalizada! Volviendo al lobby.");
+      await refreshRoomState();
+    }
+
+    // Eventos UI
+    document.getElementById("btnOpenCreate").onclick = () => openModal("modalCreate");
+    document.getElementById("btnOpenPublic").onclick = loadPublicRooms;
+    document.getElementById("btnOpenCode").onclick = () => openModal("modalCode");
+    document.getElementById("btnOpenFriends").onclick = loadFriendsRooms;
+    document.getElementById("btnConfirmCreate").onclick = createRoom;
+    document.getElementById("btnConfirmCode").onclick = joinByCode;
+    document.getElementById("btnReady").onclick = toggleReady;
+    document.getElementById("btnStartGame").onclick = startGame;
+    document.getElementById("btnNextRound").onclick = nextRound;
+    document.getElementById("btnSettings").onclick = () => {
+      document.getElementById("editMaxPlayers").value = currentRoom.max_players;
+      document.getElementById("editImpostors").value = currentRoom.impostor_count;
+      openModal("modalSettings");
+    };
+    document.getElementById("btnSaveSettings").onclick = saveHostSettings;
+    document.getElementById("btnCopyCode").onclick = () => {
+      navigator.clipboard?.writeText(currentRoom.code);
+      toast(`Código ${currentRoom.code} copiado.`);
+    };
+    const inviteHandler = () => {
+      const shareText = `Únete a mi sala de El Impostor con el código: ${currentRoom.code}`;
+      navigator.clipboard?.writeText(shareText);
+      toast("Invitación copiada para enviar a tus amigos.");
+    };
+    document.getElementById("btnInviteFriends").onclick = inviteHandler;
+    document.getElementById("btnGameInvite").onclick = inviteHandler;
+    document.getElementById("btnLeaveRoom").onclick = () => {
+      stopSync();
+      currentRoom = null;
+      showView("viewMenu");
+    };
+
+    initAuth();
+  </script>
+</body>
+</html>
+
