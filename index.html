@@ -325,8 +325,6 @@
       bucketId: ''
     };
 
-    const IMPOSTOR_USER_STORAGE_KEY = 'pinguino_impostor_user';
-
     let appwriteClient = null;
     let appwriteAccount = null;
     let appwriteDatabases = null;
@@ -343,45 +341,6 @@
       heartbeatTimer: null,
       presencePollTimer: null
     };
-
-    function syncImpostorUserBridge() {
-      try {
-        const uid = (authState.profile && authState.profile.userId) || (authState.user && authState.user.$id) || '';
-        const username = (authState.profile && authState.profile.username) || (authState.user && authState.user.name) || '';
-        const avatar = (authState.profile && (authState.profile.avatarUrl || authState.profile.avatar)) || '';
-
-        if (uid || username) {
-          const snapshot = {
-            uid,
-            userId: uid,
-            username,
-            name: username,
-            avatar,
-            avatarUrl: avatar,
-            updatedAt: Date.now()
-          };
-          const json = JSON.stringify(snapshot);
-          localStorage.setItem(IMPOSTOR_USER_STORAGE_KEY, json);
-          sessionStorage.setItem(IMPOSTOR_USER_STORAGE_KEY, json);
-        } else {
-          localStorage.removeItem(IMPOSTOR_USER_STORAGE_KEY);
-          sessionStorage.removeItem(IMPOSTOR_USER_STORAGE_KEY);
-        }
-
-        const link = document.getElementById('impostor-game-link');
-        if (link) {
-          if (uid || username) {
-            const params = new URLSearchParams();
-            if (uid) params.set('uid', uid);
-            if (username) params.set('user', username);
-            if (avatar && !avatar.startsWith('data:')) params.set('avatar', avatar);
-            link.href = `minigames/impostor.html?${params.toString()}`;
-          } else {
-            link.href = 'minigames/impostor.html';
-          }
-        }
-      } catch (_) {}
-    }
 
     function initAppwrite() {
       try {
@@ -418,7 +377,6 @@
 
     async function refreshAuthSession() {
       if (!appwriteReady || !appwriteAccount) {
-        syncImpostorUserBridge();
         renderNavbarAuth();
         return;
       }
@@ -437,7 +395,6 @@
         authState.outgoingRequests = [];
         stopPresenceLoops();
       }
-      syncImpostorUserBridge();
       renderNavbarAuth();
     }
 
@@ -479,7 +436,6 @@
           }
         }
       }
-      syncImpostorUserBridge();
     }
 
     async function setUserOnlineStatus(isOnline) {
@@ -493,7 +449,6 @@
           { online: Boolean(isOnline) }
         );
         authState.profile = normalizeUserDoc(updated, authState.user?.$id || '', authState.profile?.username || '');
-        syncImpostorUserBridge();
       } catch (_) {}
     }
 
@@ -569,7 +524,6 @@
         await setUserOnlineStatus(true);
         await refreshSocialData();
         startPresenceLoops();
-        syncImpostorUserBridge();
         showToast(`¡Cuenta creada! Bienvenido, ${username}`, 'success');
         navigateToHome();
       } catch (e) {
@@ -610,7 +564,6 @@
           authState.incomingRequests = [];
           authState.outgoingRequests = [];
           stopPresenceLoops();
-          syncImpostorUserBridge();
           showToast('Sesión cerrada', 'info');
           navigateToHome();
         }
@@ -661,7 +614,6 @@
           { username: newUsername, avatar: avatarUrl }
         );
         authState.profile = normalizeUserDoc(updated, authState.user?.$id || '', authState.profile?.username || '');
-        syncImpostorUserBridge();
         renderNavbarAuth();
         showToast('¡Perfil actualizado!', 'success');
         render();
@@ -1775,24 +1727,7 @@
       render();
     }
 
-    function getImpostorGameHref() {
-      try {
-        const raw = localStorage.getItem(IMPOSTOR_USER_STORAGE_KEY);
-        if (raw) {
-          const data = JSON.parse(raw);
-          const params = new URLSearchParams();
-          if (data.uid) params.set('uid', data.uid);
-          if (data.username) params.set('user', data.username);
-          if (data.avatar && !String(data.avatar).startsWith('data:')) params.set('avatar', data.avatar);
-          const qs = params.toString();
-          return qs ? `minigames/impostor.html?${qs}` : 'minigames/impostor.html';
-        }
-      } catch (_) {}
-      return 'minigames/impostor.html';
-    }
-
     function renderMinigamesView() {
-      const impostorHref = getImpostorGameHref();
       document.getElementById('app-root').innerHTML = `
         <div class="max-w-4xl mx-auto space-y-6">
           <div class="bg-slate-950/85 backdrop-blur-md border-2 border-orange-300/40 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-2xl">
@@ -1806,7 +1741,7 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <a id="impostor-game-link" href="${escapeHtml(impostorHref)}" onclick="syncImpostorUserBridge()" class="group bg-slate-950/85 hover:bg-slate-900/95 backdrop-blur-md border-2 border-orange-400/45 hover:border-orange-300 rounded-3xl p-6 shadow-2xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between gap-4">
+            <a href="minigames/impostor.html" class="group bg-slate-950/85 hover:bg-slate-900/95 backdrop-blur-md border-2 border-orange-400/45 hover:border-orange-300 rounded-3xl p-6 shadow-2xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between gap-4">
               <div>
                 <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-orange-400/40 flex items-center justify-center text-4xl mb-4 group-hover:scale-105 transition-transform">
                   🕵️
@@ -2173,7 +2108,6 @@
       else if (currentView === 'friends') renderFriendsView();
       else if (currentView === 'official_boards') renderOfficialBoardsView();
       else if (currentView === 'minigames') renderMinigamesView();
-      syncImpostorUserBridge();
     }
 
     document.addEventListener('click', (e) => {
