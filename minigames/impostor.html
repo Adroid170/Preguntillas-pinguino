@@ -252,7 +252,7 @@
 <body>
   <header class="top-bar">
     <a class="home-btn" href="../index.html">⬅ Volver al inicio</a>
-    <span class="session-pill" id="sessionInfo">Verificando cuenta...</span>
+    <span class="session-pill" id="sessionInfo">👤 Jugador</span>
   </header>
 
   <main class="container">
@@ -264,7 +264,7 @@
 
     <section id="viewMenu" class="panel hidden">
       <h1>👾 El Impostor</h1>
-      <p>Solo cuentas iniciadas. Sala privada = no aparece en el listado público.</p>
+      <p>Entrada directa con tu nombre de la página. Sala privada = no aparece en el listado público.</p>
       <div class="menu-grid">
         <button id="btnOpenCreate">➕ Crear sala</button>
         <button id="btnOpenPublic" class="secondary">🌐 Unirse a sala</button>
@@ -465,6 +465,7 @@
     let currentPlayers = [];
     let pollTimer = null;
     let realtimeUnsub = null;
+    let syncActiveRoomId = null;
 
     const toast = (msg) => {
       const el = document.getElementById("toast");
@@ -490,37 +491,53 @@
     const renderAvatarContent = (val) =>
       val && String(val).startsWith("http") ? `<img class="avatar" src="${val}">` : (val || "🐧");
 
-    async function initAuth() {
-      try {
-        currentUser = await account.get();
-        try {
-          currentProfile = await databases.getDocument(
-            APPWRITE_CONFIG.databaseId,
-            APPWRITE_CONFIG.collections.users,
-            currentUser.$id
-          );
-        } catch {
-          currentProfile = {
-            username: currentUser.name || currentUser.email.split("@")[0],
-            avatar: currentUser.prefs?.avatar || "🐧"
-          };
+    function getLocalPlayerName() {
+      const keys = [
+        "pinguino_username", "username", "user_name", "player_name",
+        "preguntillas_user", "appwrite_user_name", "perfil_nombre"
+      ];
+      for (const k of keys) {
+        const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+        if (v && v.trim()) {
+          try {
+            const parsed = JSON.parse(v);
+            if (parsed && (parsed.username || parsed.name)) {
+              return String(parsed.username || parsed.name).trim();
+            }
+          } catch {}
+          return v.trim();
         }
-        const displayName = currentProfile.username || currentUser.name || currentUser.email;
-        document.getElementById("sessionInfo").textContent = `👤 ${displayName}`;
-        showView("viewMenu");
-      } catch (err) {
-        console.warn("Appwrite session check failed:", err);
-        currentUser = null;
-        currentProfile = null;
-        const sessionEl = document.getElementById("sessionInfo");
-        if (sessionEl) sessionEl.textContent = "Sin sesión (modo seguro)";
-        const authMsg = document.getElementById("authBlockedMsg");
-        if (authMsg) {
-          authMsg.textContent = "No se detectó sesión activa en esta pestaña. Abre index.html para iniciar sesión y sincronizar salas.";
-        }
-        showView("viewMenu");
-        toast("Sin sesión activa en esta pestaña; funciones online limitadas.");
       }
+      const params = new URLSearchParams(window.location.search);
+      const qName = params.get("user") || params.get("name");
+      if (qName && qName.trim()) return qName.trim();
+      return "Pinguino";
+    }
+
+    function getLocalPlayerId(name) {
+      let id = localStorage.getItem("impostor_guest_id");
+      if (!id) {
+        id = "guest_" + (crypto?.randomUUID ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10));
+        localStorage.setItem("impostor_guest_id", id);
+      }
+      return id;
+    }
+
+    async function initAuth() {
+      const displayName = getLocalPlayerName();
+      const guestId = getLocalPlayerId(displayName);
+      currentProfile = {
+        username: displayName,
+        avatar: localStorage.getItem("pinguino_avatar") || "🐧"
+      };
+      currentUser = {
+        $id: guestId,
+        name: displayName,
+        email: "",
+        prefs: { avatar: currentProfile.avatar }
+      };
+      document.getElementById("sessionInfo").textContent = `👤 ${displayName}`;
+      showView("viewMenu");
     }
 
     async function getFriendUserIds() {
@@ -540,7 +557,7 @@
     }
 
     async function createRoom() {
-      if (!currentUser) return toast("Verifica tu sesión primero.");
+      if (!currentUser) initAuth();
       const name = (document.getElementById("createName").value || "Sala Pingüino").trim();
       const is_private = document.getElementById("createPrivacy").value === "true";
       const impostor_count = Number(document.getElementById("createImpostors").value);
@@ -694,13 +711,14 @@
     function startSync(roomId) {
       stopSync();
       if (!roomId) return;
+      syncActiveRoomId = roomId;
       const channels = [
         `databases.${APPWRITE_CONFIG.databaseId}.collections.${APPWRITE_CONFIG.collections.rooms}.documents.${roomId}`,
         `databases.${APPWRITE_CONFIG.databaseId}.collections.${APPWRITE_CONFIG.collections.players}.documents`
       ];
       let syncBusy = false;
       const safeRefresh = async () => {
-        if (syncBusy) return;
+        if (document.hidden || syncBusy || !syncActiveRoomId) return;
         syncBusy = true;
         try {
           await refreshRoomState();
@@ -715,13 +733,35 @@
       } catch (err) {
         console.warn("Realtime subscribe warning:", err);
       }
-      pollTimer = setInterval(() => { safeRefresh(); }, 3000);
+      pollTimer = setInterval(() => { safeRefresh(); }, 3500);
     }
 
     function stopSync() {
-      if (pollTimer) clearInterval(pollTimer);
-      if (typeof realtimeUnsub === "function") realtimeUnsub();
+      syncActiveRoomId = null;
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      const sub = realtimeUnsub;
+      realtimeUnsub = null;
+      if (!sub) return;
+      if (typeof sub === "function") {
+        try { sub(); } catch {}
+      } else if (typeof sub.unsubscribe === "function") {
+        try { sub.unsubscribe(); } catch {}
+      } else if (typeof sub.then === "function") {
+        sub.then((fn) => {
+          if (typeof fn === "function") fn();
+          else if (fn && typeof fn.unsubscribe === "function") fn.unsubscribe();
+        }).catch(() => {});
+      }
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && syncActiveRoomId) {
+        refreshRoomState().catch(() => {});
+      }
+    });
 
     async function refreshRoomState() {
       if (!currentRoom || !currentUser) return;
