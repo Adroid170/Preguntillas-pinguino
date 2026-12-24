@@ -91,631 +91,26 @@
      * 2. PALABRAS Y ESTADO DEL JUEGO
      *************************************************************************/
     const INFILTRATED_WORDS = [
-  { word: 'Teselia', hint: 'Un mapa' },
-  { word: 'Redstone', hint: 'Señal' },
-  { word: 'Penalti', hint: 'Presión' },
-  { word: 'Lucario', hint: 'Combate' },
-  { word: 'Discord', hint: 'Comunidad' },
-  { word: 'Rocket League', hint: 'Choque' },
-  { word: 'Bendy', hint: 'Mancha' },
-  { word: 'Hollow Knight', hint: 'Abismo' },
-  { word: 'Reshiram', hint: 'Mito' },
-  { word: 'Pingüino', hint: 'Frío' },
-  { word: 'Twenty One Pilots', hint: 'Frecuencia' },
-  { word: 'Creeper', hint: 'Silbido' },
-  { word: 'Enderman', hint: 'Mirada' },
-  { word: 'Warden', hint: 'Eco' },
-  { word: 'Elytra', hint: 'Planeo' },
-  { word: 'Diamante', hint: 'Brillo' },
-  { word: 'Netherite', hint: 'Forja' },
-  { word: 'Obsidiana', hint: 'Dureza' },
-  { word: 'Bloque de Comandos', hint: 'Truco' },
-  { word: 'Aldeano', hint: 'Trueque' },
-  { word: 'Gólem de Hierro', hint: 'Centinela' },
-  { word: 'Axolote', hint: 'Charco' },
-  { word: 'Shulker', hint: 'Trampa' },
-  { word: 'Dragón del End', hint: 'Clímax' },
-  { word: 'Wither', hint: 'Ruina' },
-  { word: 'Farol de Almas', hint: 'Rescoldo' },
-  { word: 'Tótem de Inmortalidad', hint: 'Segunda vida' },
-  { word: 'Yunque', hint: 'Impacto' },
-  { word: 'Mesa de Encantamientos', hint: 'Arcano' },
-  { word: 'TNT', hint: 'Mecha' },
-  { word: 'Pistón Pegajoso', hint: 'Empuje' },
-  { word: 'Observador', hint: 'Alerta' },
-  { word: 'Tolva', hint: 'Flujo' },
-  { word: 'Bioma Champiñón', hint: 'Extraño' },
-  { word: 'Bastión', hint: 'Muralla' },
-  { word: 'Templo Marino', hint: 'Marea' },
-  { word: 'Esponja Mojada', hint: 'Absorción' },
-  { word: 'Perla de Ender', hint: 'Salto' },
-  { word: 'Tridente', hint: 'Lanza' },
-  { word: 'Ballesta', hint: 'Disparo' },
-  { word: 'Calabaza Tallada', hint: 'Disfraz' },
-  { word: 'Bote con Cofre', hint: 'Carga' },
-  { word: 'Sculk', hint: 'Pulso' },
-  { word: 'Brújula de Recuperación', hint: 'Rastro' },
-  { word: 'Miel', hint: 'Pegajoso' },
-  { word: 'Panal', hint: 'Colmena' },
-  { word: 'Hongo Carmesí', hint: 'Espora' },
-  { word: 'Cuarzo del Nether', hint: 'Cristal' },
-  { word: 'Fuego Fatuo', hint: 'Espectro' },
-  { word: 'Estante de Libros', hint: 'Archivo' },
-  { word: 'Cobre', hint: 'Óxido' },
-  { word: 'Campana', hint: 'Aviso' },
-  { word: 'Esmeralda', hint: 'Valor' },
-  { word: 'Bedrock', hint: 'Límite' },
-  { word: 'Steven Universe', hint: 'Corazón' },
-  { word: 'Granate', hint: 'Firmeza' },
-  { word: 'Perla', hint: 'Precisión' },
-  { word: 'Amatista', hint: 'Caos' },
-  { word: 'Peridot', hint: 'Cálculo' },
-  { word: 'Lapislázuli', hint: 'Corriente' },
-  { word: 'Jaspe', hint: 'Choque' },
-  { word: 'Diamante Rosa', hint: 'Secreto' },
-  { word: 'Diamante Blanco', hint: 'Pureza' },
-  { word: 'León', hint: 'Melena' },
-  { word: 'Connie', hint: 'Práctica' },
-  { word: 'Greg Universe', hint: 'Carretera' },
-  { word: 'Bismuto', hint: 'Taller' },
-  { word: 'Fusión', hint: 'Vínculo' },
-  { word: 'Rubí', hint: 'Impulso' },
-  { word: 'Zafiro', hint: 'Calma' },
-  { word: 'Ciudad Playa', hint: 'Paseo' },
-  { word: 'Templo', hint: 'Santuario' },
-  { word: 'Escudo', hint: 'Cobertura' },
-  { word: 'Cañón', hint: 'Estruendo' },
-  { word: 'Spinela', hint: 'Rencor' },
-  { word: 'Galleta', hint: 'Antojo' },
-  { word: 'Finn', hint: 'Aventura' },
-  { word: 'Jake', hint: 'Elasticidad' },
-  { word: 'Dulce Princesa', hint: 'Corona' },
-  { word: 'Marceline', hint: 'Noche' },
-  { word: 'Rey Helado', hint: 'Soledad' },
-  { word: 'BMO', hint: 'Pantalla' },
-  { word: 'Arcoiris', hint: 'Color' },
-  { word: 'Grumosa', hint: 'Actitud' },
-  { word: 'Limón', hint: 'Amargura' },
-  { word: 'Pingüino de Hielo', hint: 'Travieso' },
-  { word: 'Espada', hint: 'Filo' },
-  { word: 'Libro Antiguo', hint: 'Profecía' },
-  { word: 'Reino', hint: 'Trono' },
-  { word: 'Lich', hint: 'Sombra' },
-  { word: 'Deseo', hint: 'Destino' },
-  { word: 'Hacha', hint: 'Tala' },
-  { word: 'Mochila', hint: 'Peso' },
-  { word: 'Charizard', hint: 'Brasa' },
-  { word: 'Pikachu', hint: 'Chispa' },
-  { word: 'Blastoise', hint: 'Presión' },
-  { word: 'Venusaur', hint: 'Brote' },
-  { word: 'Gengar', hint: 'Risa' },
-  { word: 'Eevee', hint: 'Rama' },
-  { word: 'Snorlax', hint: 'Siesta' },
-  { word: 'Mewtwo', hint: 'Experimento' },
-  { word: 'Mew', hint: 'Susurro' },
-  { word: 'Rayquaza', hint: 'Altura' },
-  { word: 'Pokébola', hint: 'Captura' },
-  { word: 'Gimnasio', hint: 'Prueba' },
-  { word: 'Medalla', hint: 'Mérito' },
-  { word: 'Liga', hint: 'Cima' },
-  { word: 'Baya', hint: 'Recuperación' },
-  { word: 'Link', hint: 'Sendero' },
-  { word: 'Zelda', hint: 'Eco' },
-  { word: 'Mario', hint: 'Salto' },
-  { word: 'Luigi', hint: 'Sombra' },
-  { word: 'Kratos', hint: 'Furia' },
-  { word: 'Master Chief', hint: 'Visor' },
-  { word: 'Samus', hint: 'Caza' },
-  { word: 'Sonic', hint: 'Impulso' },
-  { word: 'Cloud', hint: 'Recuerdo' },
-  { word: 'Arthur Morgan', hint: 'Polvo' },
-  { word: 'Lara Croft', hint: 'Ruinas' },
-  { word: 'Snake', hint: 'Sigilo' },
-  { word: 'Geralt', hint: 'Contrato' },
-  { word: 'Kirby', hint: 'Vacío' },
-  { word: 'Pac-Man', hint: 'Laberinto' },
-  { word: 'Steve', hint: 'Cúbico' },
-  { word: 'Sans', hint: 'Broma' },
-  { word: 'Cuphead', hint: 'Apuesta' },
-  { word: 'Hornet', hint: 'Hilo' },
-  { word: 'Leon', hint: 'Misión' },
-  { word: 'Sora', hint: 'Cerradura' },
-  { word: 'Dante', hint: 'Estilo' },
-  { word: 'Ryu', hint: 'Disciplina' },
-  { word: 'Sub-Zero', hint: 'Escarcha' },
-  { word: 'Scorpion', hint: 'Venganza' },
-  { word: 'Ezio', hint: 'Capucha' },
-  { word: 'Aloy', hint: 'Flecha' },
-  { word: 'Nathan Drake', hint: 'Fortuna' },
-  { word: 'Doom Slayer', hint: 'Adrenalina' },
-  { word: 'Portal', hint: 'Atajo' },
-  { word: 'Crash', hint: 'Giro' },
-  { word: 'Dipper', hint: 'Pista' },
-  { word: 'Mabel', hint: 'Chispa' },
-  { word: 'Tío Stan', hint: 'Estafa' },
-  { word: 'Bill Cipher', hint: 'Trato' },
-  { word: 'Soos', hint: 'Lealtad' },
-  { word: 'Wendy', hint: 'Fresco' },
-  { word: 'Cerdito', hint: 'Compañía' },
-  { word: 'Gnomos', hint: 'Plaga' },
-  { word: 'Cabaña', hint: 'Retiro' },
-  { word: 'Bosque', hint: 'Copa' },
-  { word: 'Gumball', hint: 'Desastre' },
-  { word: 'Darwin', hint: 'Acompañante' },
-  { word: 'Anaís', hint: 'Lógica' },
-  { word: 'Richard', hint: 'Pereza' },
-  { word: 'Nicole', hint: 'Temor' },
-  { word: 'Rob', hint: 'Falla' },
-  { word: 'Banana', hint: 'Resbalón' },
-  { word: 'Carrie', hint: 'Ausencia' },
-  { word: 'Vacío', hint: 'Olvido' },
-  { word: 'Cuaderno', hint: 'Tinta' },
-  { word: 'Pingüino Emperador', hint: 'Hielo' },
-  { word: 'Tiburón', hint: 'Aleta' },
-  { word: 'Pulpo', hint: 'Camuflaje' },
-  { word: 'Lobo', hint: 'Manada' },
-  { word: 'Zorro', hint: 'Astucia' },
-  { word: 'Águila', hint: 'Horizonte' },
-  { word: 'Camaleón', hint: 'Disimulo' },
-  { word: 'Elefante', hint: 'Memoria' },
-  { word: 'Jirafa', hint: 'Distancia' },
-  { word: 'Canguro', hint: 'Impulso' },
-  { word: 'Koala', hint: 'Calma' },
-  { word: 'Orca', hint: 'Profundidad' },
-  { word: 'Nutria', hint: 'Juego' },
-  { word: 'Flamenco', hint: 'Equilibrio' },
-  { word: 'Tortuga', hint: 'Paciencia' },
-  { word: 'Erizo', hint: 'Defensa' },
-  { word: 'Murciélago', hint: 'Caverna' },
-  { word: 'Delfín', hint: 'Salto' },
-  { word: 'Tigre', hint: 'Acecho' },
-  { word: 'Cebra', hint: 'Contraste' },
-  { word: 'Medusa', hint: 'Deriva' },
-  { word: 'Brújula', hint: 'Rumbo' },
-  { word: 'Linterna', hint: 'Haz' },
-  { word: 'Reloj de Arena', hint: 'Cuenta' },
-  { word: 'Llave', hint: 'Acceso' },
-  { word: 'Telescopio', hint: 'Lejanía' },
-  { word: 'Paraguas', hint: 'Refugio' },
-  { word: 'Espejo', hint: 'Doble' },
-  { word: 'Micrófono', hint: 'Voz' },
-  { word: 'Auriculares', hint: 'Aislamiento' },
-  { word: 'Control Remoto', hint: 'Canal' },
-  { word: 'Cámara', hint: 'Encuadre' },
-  { word: 'Candado', hint: 'Cierre' },
-  { word: 'Martillo', hint: 'Golpe' },
-  { word: 'Tijeras', hint: 'Corte' },
-  { word: 'Libreta', hint: 'Trazo' },
-  { word: 'Termo', hint: 'Conserva' },
-  { word: 'Cuerda', hint: 'Tensión' },
-  { word: 'Dados', hint: 'Suerte' },
-  { word: 'Ajedrez', hint: 'Apertura' },
-  { word: 'Guitarra', hint: 'Acorde' },
-  { word: 'Teclado', hint: 'Pulso' },
-  { word: 'Imán', hint: 'Atracción' },
-  { word: 'Vela', hint: 'Cera' },
-  { word: 'Pasaporte', hint: 'Cruce' },
-  { word: 'Mapa', hint: 'Ruta' },
-  { word: 'Anillo', hint: 'Ciclo' },
-  { word: 'Luffy', hint: 'Horizonte' },
-  { word: 'Goku', hint: 'Límite' },
-  { word: 'Ichigo', hint: 'Umbral' },
-  { word: 'Bell Cranel', hint: 'Ascenso' },
-  { word: 'Naruto', hint: 'Promesa' },
-  { word: 'Eren', hint: 'Muro' },
-  { word: 'Tanjiro', hint: 'Aliento' },
-  { word: 'Edward Elric', hint: 'Intercambio' },
-  { word: 'Light', hint: 'Juicio' },
-  { word: 'Lelouch', hint: 'Orden' },
-  { word: 'Spike', hint: 'Deriva' },
-  { word: 'Gon', hint: 'Búsqueda' },
-  { word: 'Denji', hint: 'Hambre' },
-  { word: 'Itadori', hint: 'Fuerza' },
-  { word: 'Saitama', hint: 'Aburrimiento' },
-  { word: 'Ash', hint: 'Viaje' },
-  { word: 'Zoro', hint: 'Desvío' },
-  { word: 'Sailor Moon', hint: 'Brillo' },
-  { word: 'Guts', hint: 'Carga' },
-  { word: 'Senku', hint: 'Fórmula' },
-  { word: 'Deku', hint: 'Herencia' },
-  { word: 'Frieren', hint: 'Tiempo' },
-  { word: 'Kaneki', hint: 'Cambio' },
-  { word: 'Jotaro', hint: 'Pausa' },
-  { word: 'Sandía', hint: 'Frescura' },
-  { word: 'Piña', hint: 'Corona' },
-  { word: 'Mango', hint: 'Trópico' },
-  { word: 'Fresa', hint: 'Dulzor' },
-  { word: 'Kiwi', hint: 'Acidez' },
-  { word: 'Coco', hint: 'Cáscara' },
-  { word: 'Granada', hint: 'Racimo' },
-  { word: 'Mandarina', hint: 'Gajo' },
-  { word: 'Uva', hint: 'Vino' },
-  { word: 'Higo', hint: 'Suave' },
-  { word: 'Pitahaya', hint: 'Exótico' },
-  { word: 'Banano', hint: 'Curva' },
-  { word: 'Tiro Libre', hint: 'Barrera' },
-  { word: 'Tiro de Esquina', hint: 'Córner' },
-  { word: 'Fuera de Juego', hint: 'Línea' },
-  { word: 'Tarjeta Roja', hint: 'Salida' },
-  { word: 'VAR', hint: 'Repetición' },
-  { word: 'Chilena', hint: 'Aire' },
-  { word: 'Rabona', hint: 'Cruce' },
-  { word: 'Caño', hint: 'Humillación' },
-  { word: 'Hat-Trick', hint: 'Triplete' },
-  { word: 'Gol Olímpico', hint: 'Efecto' },
-  { word: 'Autogol', hint: 'Error' },
-  { word: 'Tanda de Penales', hint: 'Nervios' },
-  { word: 'Brazalete', hint: 'Mando' },
-  { word: 'Guantes', hint: 'Atajada' },
-  { word: 'Botines', hint: 'Césped' },
-  { word: 'Tiempo Extra', hint: 'Agotamiento' },
-  { word: 'Contraataque', hint: 'Velocidad' },
-  { word: 'Remontada', hint: 'Milagro' },
-  { word: 'Clásico', hint: 'Orgullo' },
-  { word: 'Champions', hint: 'Noche europea' },
-  { word: 'Mundial', hint: 'Cuatro años' },
-  { word: 'Minecraft', hint: 'Bloques' },
-  { word: 'Zelda', hint: 'Leyenda' },
-  { word: 'GTA', hint: 'Calle' },
-  { word: 'Red Dead', hint: 'Frontera' },
-  { word: 'Elden Ring', hint: 'Ceniza' },
-  { word: 'Dark Souls', hint: 'Hoguera' },
-  { word: 'God of War', hint: 'Panteón' },
-  { word: 'The Witcher', hint: 'Pociones' },
-  { word: 'Cyberpunk', hint: 'Neón' },
-  { word: 'Fortnite', hint: 'Tormenta' },
-  { word: 'Valorant', hint: 'Ronda' },
-  { word: 'League of Legends', hint: 'Carril' },
-  { word: 'Genshin Impact', hint: 'Elemento' },
-  { word: 'Super Smash Bros', hint: 'Arena' },
-  { word: 'Undertale', hint: 'Piedad' },
-  { word: 'Celeste', hint: 'Cumbre' },
-  { word: 'Among Us', hint: 'Sospecha' },
-  { word: 'Resident Evil', hint: 'Brote' },
-  { word: 'Silent Hill', hint: 'Niebla' },
-  { word: 'Metal Gear', hint: 'Radar' },
-  { word: 'Final Fantasy', hint: 'Cristal' },
-  { word: 'Persona 5', hint: 'Máscara' },
-  { word: 'Bloodborne', hint: 'Cacería' },
-  { word: 'Sekiro', hint: 'Desvío' },
-  { word: 'Portal 2', hint: 'Prueba' },
-  { word: 'Halo', hint: 'Anillo' },
-  { word: 'Call of Duty', hint: 'Frente' },
-  { word: 'Overwatch', hint: 'Escolta' },
-  { word: 'Apex Legends', hint: 'Escuadrón' },
-  { word: 'Mortal Kombat', hint: 'Remate' },
-  { word: 'Baldur\'s Gate', hint: 'Dado' },
-  { word: 'Stray', hint: 'Callejón' },
-  { word: 'Fruta del Diablo', hint: 'Maldición' },
-  { word: 'Grand Line', hint: 'Travesía' },
-  { word: 'Log Pose', hint: 'Aguja' },
-  { word: 'Poneglyph', hint: 'Grabado' },
-  { word: 'Bounty', hint: 'Cartel' },
-  { word: 'Haki', hint: 'Voluntad' },
-  { word: 'Going Merry', hint: 'Despedida' },
-  { word: 'Thousand Sunny', hint: 'Proa' },
-  { word: 'Sombrero de Paja', hint: 'Promesa' },
-  { word: 'Marineford', hint: 'Guerra' },
-  { word: 'Impel Down', hint: 'Encierro' },
-  { word: 'Wano', hint: 'Frontera cerrada' },
-  { word: 'Den Den Mushi', hint: 'Llamada' },
-  { word: 'Davy Back', hint: 'Apuesta' },
-  { word: 'Buster Call', hint: 'Flota' },
-  { word: 'Skypiea', hint: 'Nube' },
-  { word: 'One Piece', hint: 'Tesoro' },
-  { word: 'Ascensor', hint: 'Subida' },
-  { word: 'Semáforo', hint: 'Turno' },
-  { word: 'Buzón', hint: 'Espera' },
-  { word: 'Almohada', hint: 'Descanso' },
-  { word: 'Cortina', hint: 'Filtro' },
-  { word: 'Candela', hint: 'Calor' },
-  { word: 'Escalera', hint: 'Peldaño' },
-  { word: 'Balcón', hint: 'Mirador' },
-  { word: 'Persiana', hint: 'Penumbra' },
-  { word: 'Grifo', hint: 'Goteo' },
-  { word: 'Enchufe', hint: 'Toma' },
-  { word: 'Cable', hint: 'Enlace' },
-  { word: 'Percha', hint: 'Soporte' },
-  { word: 'Alfombra', hint: 'Pisada' },
-  { word: 'Timbre', hint: 'Visita' },
-  { word: 'Cerradura', hint: 'Guardia' },
-  { word: 'Chimenea', hint: 'Humo' },
-  { word: 'Estufa', hint: 'Abrigo' },
-  { word: 'Botiquín', hint: 'Auxilio' },
-  { word: 'Vitrina', hint: 'Exhibición' },
-  { word: 'Cajón', hint: 'Oculto' },
-  { word: 'Silla', hint: 'Pausa' },
-  { word: 'Mesa', hint: 'Reunión' },
-  { word: 'Lámpara', hint: 'Halo' },
-  { word: 'Reloj', hint: 'Pulso' },
-  { word: 'Calendario', hint: 'Ciclo' },
-  { word: 'Sobre', hint: 'Remite' },
-  { word: 'Sello', hint: 'Marca' },
-  { word: 'Carpeta', hint: 'Lomo' },
-  { word: 'Grapadora', hint: 'Unión' },
-  { word: 'Borrador', hint: 'Corrección' },
-  { word: 'Regla', hint: 'Recta' },
-  { word: 'Compás', hint: 'Arco' },
-  { word: 'Pincel', hint: 'Mancha' },
-  { word: 'Lienzo', hint: 'Blanco' },
-  { word: 'Atril', hint: 'Lectura' },
-  { word: 'Tambor', hint: 'Redoble' },
-  { word: 'Flauta', hint: 'Soplo' },
-  { word: 'Violín', hint: 'Arco' },
-  { word: 'Piano', hint: 'Tecla' },
-  { word: 'Micrófono de Estudio', hint: 'Cabina' },
-  { word: 'Trípode', hint: 'Estabilidad' },
-  { word: 'Batería Externa', hint: 'Carga' },
-  { word: 'Adaptador', hint: 'Puente' },
-  { word: 'Router', hint: 'Señal' },
-  { word: 'Antena', hint: 'Alcance' },
-  { word: 'Pantalla', hint: 'Reflejo' },
-  { word: 'Altavoz', hint: 'Volumen' },
-  { word: 'Mando', hint: 'Gatillo' },
-  { word: 'Cartucho', hint: 'Ranura' },
-  { word: 'Memoria', hint: 'Espacio' },
-  { word: 'Ventilador', hint: 'Brisa' },
-  { word: 'Filtro', hint: 'Barrera' },
-  { word: 'Termómetro', hint: 'Escala' },
-  { word: 'Balanza', hint: 'Equilibrio' },
-  { word: 'Cronómetro', hint: 'Marca' },
-  { word: 'Silbato', hint: 'Corte' },
-  { word: 'Bandera', hint: 'Señal' },
-  { word: 'Trofeo', hint: 'Cierre' },
-  { word: 'Medalla de Oro', hint: 'Podio' },
-  { word: 'Estadio', hint: 'Grada' },
-  { word: 'Vestuario', hint: 'Previa' },
-  { word: 'Camiseta', hint: 'Dorsal' },
-  { word: 'Pantaloneta', hint: 'Movimiento' },
-  { word: 'Espinillera', hint: 'Golpe' },
-  { word: 'Cono', hint: 'Circuito' },
-  { word: 'Portería', hint: 'Red' },
-  { word: 'Balón', hint: 'Rueda' },
-  { word: 'Árbitro', hint: 'Fallos' },
-  { word: 'Hinchada', hint: 'Cántico' },
-  { word: 'Prórroga', hint: 'Desempate' },
-  { word: 'Fichaje', hint: 'Mercado' },
-  { word: 'Cantera', hint: 'Origen' },
-  { word: 'Derbi', hint: 'Vecindad' },
-  { word: 'Ascenso', hint: 'Salto' },
-  { word: 'Descenso', hint: 'Caída' },
-  { word: 'Ofensiva', hint: 'Avance' },
-  { word: 'Defensa', hint: 'Cierre' },
-  { word: 'Posesión', hint: 'Control' },
-  { word: 'Presión Alta', hint: 'Asfixia' },
-  { word: 'Córner Corto', hint: 'Engaño' },
-  { word: 'Tiro Lejano', hint: 'Riesgo' },
-  { word: 'Atajada', hint: 'Reflejo' },
-  { word: 'Despeje', hint: 'Alivio' },
-  { word: 'Capitán', hint: 'Voz' },
-  { word: 'Banquillo', hint: 'Espera' },
-  { word: 'Entrenador', hint: 'Pizarra' },
-  { word: 'Táctica', hint: 'Dibujo' },
-  { word: 'Estrella', hint: 'Foco' },
-  { word: 'Rivalidad', hint: 'Choque' },
-  { word: 'Gol de Oro', hint: 'Sentencia' },
-  { word: 'Invasión', hint: 'Interrupción' },
-  { word: 'Pantera', hint: 'Sigilo' },
-  { word: 'Halcón', hint: 'Picada' },
-  { word: 'Cuervo', hint: 'Presagio' },
-  { word: 'Gacela', hint: 'Fuga' },
-  { word: 'Búfalo', hint: 'Carga' },
-  { word: 'Iguana', hint: 'Roca' },
-  { word: 'Salmón', hint: 'Contracorriente' },
-  { word: 'Foca', hint: 'Costa' },
-  { word: 'Morsa', hint: 'Colmillo' },
-  { word: 'Reno', hint: 'Nieve' },
-  { word: 'Gomu Gomu', hint: 'Estiramiento' },
-  { word: 'Mera Mera', hint: 'Ceniza' },
-  { word: 'Ope Ope', hint: 'Sala' },
-  { word: 'Yami Yami', hint: 'Gravedad' },
-  { word: 'Hie Hie', hint: 'Congelación' },
-  { word: 'Magu Magu', hint: 'Fundición' },
-  { word: 'Pika Pika', hint: 'Destello' },
-  { word: 'Suna Suna', hint: 'Duna' },
-  { word: 'Bara Bara', hint: 'Fragmento' },
-  { word: 'Hana Hana', hint: 'Brote' },
-  { word: 'Chopper', hint: 'Botiquín' },
-  { word: 'Sanji', hint: 'Cocina' },
-  { word: 'Nami', hint: 'Clima' },
-  { word: 'Robin', hint: 'Lectura' },
-  { word: 'Franky', hint: 'Astilleros' },
-  { word: 'Brook', hint: 'Melodía' },
-  { word: 'Jinbe', hint: 'Timón' },
-  { word: 'Shanks', hint: 'Cicatriz' },
-  { word: 'Barbanegra', hint: 'Ambición' },
-  { word: 'Red Line', hint: 'Barrera' },
-  { word: 'All Blue', hint: 'Leyenda' },
-  { word: 'Imprenta', hint: 'Tirada' },
-  { word: 'Tapa', hint: 'Cubierta' },
-  { word: 'Sartén', hint: 'Fuego' },
-  { word: 'Cuchara', hint: 'Porción' },
-  { word: 'Tenedor', hint: 'Pincho' },
-  { word: 'Plato', hint: 'Servicio' },
-  { word: 'Vaso', hint: 'Brindis' },
-  { word: 'Botella', hint: 'Tapón' },
-  { word: 'Servilleta', hint: 'Limpieza' },
-  { word: 'Mantel', hint: 'Mesa' },
-  { word: 'Olla', hint: 'Vapor' },
-  { word: 'Colador', hint: 'Tamiz' },
-  { word: 'Licuadora', hint: 'Giro' },
-  { word: 'Tostadora', hint: 'Dorado' },
-  { word: 'Nevera', hint: 'Conservación' },
-  { word: 'Microondas', hint: 'Pulso' },
-  { word: 'Fregadero', hint: 'Drenaje' },
-  { word: 'Esponja', hint: 'Espuma' },
-  { word: 'Escoba', hint: 'Barrido' },
-  { word: 'Cubo', hint: 'Agua' },
-  { word: 'Trapero', hint: 'Brillo' },
-  { word: 'Perilla', hint: 'Giro' },
-  { word: 'Bisagra', hint: 'Quicio' },
-  { word: 'Clavo', hint: 'Fijación' },
-  { word: 'Tornillo', hint: 'Rosca' },
-  { word: 'Cinta', hint: 'Sello' },
-  { word: 'Pegamento', hint: 'Unión' },
-  { word: 'Tiza', hint: 'Polvo' },
-  { word: 'Pizarra', hint: 'Trazo' },
-  { word: 'Mochila Escolar', hint: 'Cuadernos' },
-  { word: 'Estuche', hint: 'Resguardo' },
-  { word: 'Tijera de Poda', hint: 'Rama' },
-  { word: 'Manguera', hint: 'Chorro' },
-  { word: 'Regadera', hint: 'Lluvia' },
-  { word: 'Maceta', hint: 'Tierra' },
-  { word: 'Pala', hint: 'Excavación' },
-  { word: 'Rastrillo', hint: 'Surco' },
-  { word: 'Carretilla', hint: 'Traslado' },
-  { word: 'Candil', hint: 'Mecha' },
-  { word: 'Brida', hint: 'Sujeción' },
-  { word: 'Tuerca', hint: 'Ajuste' },
-  { word: 'Taladro', hint: 'Perforación' },
-  { word: 'Sierra', hint: 'Diente' },
-  { word: 'Nivel', hint: 'Plano' },
-  { word: 'Flexómetro', hint: 'Extensión' },
-  { word: 'Soldador', hint: 'Chispa' },
-  { word: 'Multímetro', hint: 'Lectura' },
-  { word: 'Fusible', hint: 'Corte' },
-  { word: 'Interruptor', hint: 'Estado' },
-  { word: 'Bombilla', hint: 'Filamento' },
-  { word: 'Enrejado', hint: 'Reja' },
-  { word: 'Cerrojo', hint: 'Tranca' },
-  { word: 'Aldaba', hint: 'Golpe' },
-  { word: 'Bujía', hint: 'Encendido' },
-  { word: 'Radiador', hint: 'Enfriamiento' },
-  { word: 'Volante', hint: 'Dirección' },
-  { word: 'Freno', hint: 'Detención' },
-  { word: 'Claxon', hint: 'Aviso' },
-  { word: 'Retrovisor', hint: 'Ángulo' },
-  { word: 'Neumático', hint: 'Rodadura' },
-  { word: 'Maletero', hint: 'Espacio' },
-  { word: 'Parachoques', hint: 'Golpe' },
-  { word: 'Limpiaparabrisas', hint: 'Barrido' },
-  { word: 'Combustible', hint: 'Reserva' },
-  { word: 'Tablero de Auto', hint: 'Indicador' },
-  { word: 'Llanta', hint: 'Rin' },
-  { word: 'Casco', hint: 'Protección' },
-  { word: 'Chaleco', hint: 'Visibilidad' },
-  { word: 'Silenciador', hint: 'Escape' },
-  { word: 'Acelerador', hint: 'Respuesta' },
-  { word: 'Embrague', hint: 'Cambio' },
-  { word: 'Caja de Cambios', hint: 'Relación' },
-  { word: 'Amortiguador', hint: 'Rebote' },
-  { word: 'Chasis', hint: 'Estructura' },
-  { word: 'Faros', hint: 'Alcance' },
-  { word: 'Intermitente', hint: 'Parpadeo' },
-  { word: 'Matrícula', hint: 'Registro' },
-  { word: 'Peaje', hint: 'Cruce' },
-  { word: 'Rotonda', hint: 'Desvío' },
-  { word: 'Tunel', hint: 'Eco' },
-  { word: 'Puente', hint: 'Paso' },
-  { word: 'Acera', hint: 'Borde' },
-  { word: 'Farola', hint: 'Poste' },
-  { word: 'Banca', hint: 'Reposo' },
-  { word: 'Fuente', hint: 'Chorro' },
-  { word: 'Estatua', hint: 'Pedestal' },
-  { word: 'Kiosco', hint: 'Puesto' },
-  { word: 'Mirador', hint: 'Vista' },
-  { word: 'Andén', hint: 'Espera' },
-  { word: 'Vagón', hint: 'Riel' },
-  { word: 'Locomotora', hint: 'Arrastre' },
-  { word: 'Boleto', hint: 'Embarque' },
-  { word: 'Maletín', hint: 'Ejecutivo' },
-  { word: 'Sello Postal', hint: 'Envío' },
-  { word: 'Gafas', hint: 'Aumento' },
-  { word: 'Bufanda', hint: 'Vuelta' },
-  { word: 'Gorro', hint: 'Abrigo' },
-  { word: 'Cinturón', hint: 'Ajuste' },
-  { word: 'Hebilla', hint: 'Cierre' },
-  { word: 'Botón', hint: 'Ojal' },
-  { word: 'Cremallera', hint: 'Recorrido' },
-  { word: 'Bolsillo', hint: 'Guardado' },
-  { word: 'Calcetín', hint: 'Par' },
-  { word: 'Suela', hint: 'Pisada' },
-  { word: 'Cordón', hint: 'Nudo' },
-  { word: 'Sombrero', hint: 'Ala' },
-  { word: 'Guante', hint: 'Ajuste' },
-  { word: 'Collar', hint: 'Cadena' },
-  { word: 'Pulsera', hint: 'Muñeca' },
-  { word: 'Pendiente', hint: 'Lóbulo' },
-  { word: 'Broche', hint: 'Sujeción' },
-  { word: 'Medallón', hint: 'Recuerdo' },
-  { word: 'Abanico', hint: 'Aire' },
-  { word: 'Bastón', hint: 'Apoyo' },
-  { word: 'Funda', hint: 'Protección' },
-  { word: 'Estante', hint: 'Nivel' },
-  { word: 'Perchero', hint: 'Gancho' },
-  { word: 'Zapatero', hint: 'Orden' },
-  { word: 'Cesta', hint: 'Mimbre' },
-  { word: 'Baúl', hint: 'Tapa' },
-  { word: 'Cofre', hint: 'Cerradura' },
-  { word: 'Biombo', hint: 'División' },
-  { word: 'Cojín', hint: 'Relleno' },
-  { word: 'Manta', hint: 'Capa' },
-  { word: 'Sábana', hint: 'Tela' },
-  { word: 'Edredón', hint: 'Volumen' },
-  { word: 'Colchón', hint: 'Resorte' },
-  { word: 'Cuna', hint: 'Balanceo' },
-  { word: 'Hamaca', hint: 'Suspensión' },
-  { word: 'Taburete', hint: 'Asiento' },
-  { word: 'Escritorio', hint: 'Superficie' },
-  { word: 'Archivador', hint: 'Carpeta' },
-  { word: 'Pizarra Blanca', hint: 'Marcador' },
-  { word: 'Celo', hint: 'Rollo' },
-  { word: 'Clip', hint: 'Sujeción' },
-  { word: 'Chincheta', hint: 'Tablero' },
-  { word: 'Perforadora', hint: 'Orificio' },
-  { word: 'Cúter', hint: 'Hoja' },
-  { word: 'Puntero', hint: 'Señal' },
-  { word: 'Proyector', hint: 'Haz' },
-  { word: 'Pantalla Táctil', hint: 'Toque' },
-  { word: 'Ratón', hint: 'Cursor' },
-  { word: 'Alfombrilla', hint: 'Deslizamiento' },
-  { word: 'Webcam', hint: 'Toma' },
-  { word: 'Disco Duro', hint: 'Respaldo' },
-  { word: 'Tarjeta Gráfica', hint: 'Cuadros' },
-  { word: 'Procesador', hint: 'Núcleo' },
-  { word: 'Disipador', hint: 'Flujo' },
-  { word: 'Fuente de Poder', hint: 'Voltaje' },
-  { word: 'Gabinete', hint: 'Carcasa' },
-  { word: 'Regleta', hint: 'Derivación' },
-  { word: 'Enrutador', hint: 'Paquete' },
-  { word: 'Fibra Óptica', hint: 'Pulso' },
-  { word: 'Nube', hint: 'Sincronía' },
-  { word: 'Archivo Zip', hint: 'Compresión' },
-  { word: 'Contraseña', hint: 'Clave' },
-  { word: 'Notificación', hint: 'Campana' },
-  { word: 'Atajo de Teclado', hint: 'Combinación' },
-  { word: 'Marcador Web', hint: 'Guardado' },
-  { word: 'Historial', hint: 'Registro' },
-  { word: 'Extensión', hint: 'Complemento' },
-  { word: 'Servidor', hint: 'Nodo' },
-  { word: 'Latencia', hint: 'Retraso' },
-  { word: 'Parche', hint: 'Ajuste' },
-  { word: 'Actualización', hint: 'Versión' },
-  { word: 'Guardar Partida', hint: 'Checkpoint' },
-  { word: 'Pantalla de Carga', hint: 'Espera' },
-  { word: 'Créditos', hint: 'Cierre' },
-  { word: 'Trofeo Platino', hint: 'Maestría' },
-  { word: 'Modo Foto', hint: 'Encuadre' },
-  { word: 'Velocidad', hint: 'Límite' },
-  { word: 'Turbo', hint: 'Empuje' },
-  { word: 'Derrape', hint: 'Ángulo' },
-  { word: 'Pista de Carreras', hint: 'Curva' },
-  { word: 'Boxes', hint: 'Parada' },
-  { word: 'Bandera a Cuadros', hint: 'Meta' },
-  { word: 'Podio', hint: 'Escalón' },
-  { word: 'Himno', hint: 'Ceremonia' },
-  { word: 'Sorteo', hint: 'Bola' },
-  { word: 'Grupo', hint: 'Tabla' },
-  { word: 'Eliminatoria', hint: 'Ida y vuelta' },
-  { word: 'Final', hint: 'Definición' },
-  { word: 'Campeón', hint: 'Título' }
-];
+      { word: 'Teselia', hint: 'Región Pokémon' },
+      { word: 'Redstone', hint: 'Minecraft' },
+      { word: 'Penalti', hint: 'Fútbol' },
+      { word: 'Lucario', hint: 'Pokémon Lucha/Acero' },
+      { word: 'Discord', hint: 'Llamadas y servidores' },
+      { word: 'Rocket League', hint: 'Autos y balón' },
+      { word: 'Bendy', hint: 'Tinta y terror' },
+      { word: 'Hollow Knight', hint: 'Insectos y espada' },
+      { word: 'Reshiram', hint: 'Dragón Blanco' },
+      { word: 'Pingüino', hint: 'El logo del canal' }
+    ];
 
     let infState = {
       roomCode: null,
       room: null,
       pollTimer: null,
-      myName: ''
+      myName: '',
+      draftClue: '',
+      lastRenderSig: '',
+      isSaving: false
     };
 
     function escapeHtml(str) {
@@ -772,8 +167,54 @@
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let out = '';
-      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      for (let i = 0; i < 4; i++) out += chars[secureRandomInt(chars.length)];
       return out;
+    }
+
+    function secureRandomInt(max) {
+      if (max <= 0) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    /**
+     * Elige al infiltrado priorizando cambiar respecto a la ronda anterior,
+     * pero manteniendo una probabilidad real (ej. 20%) de que pueda repetir.
+     */
+    function pickNextInfiltrator(players, previousInfiltratorId) {
+      if (!players || players.length === 0) return null;
+      if (players.length === 1) return players[0];
+
+      const prevExists = players.some(p => p.id === previousInfiltratorId);
+      if (!prevExists) {
+        return players[secureRandomInt(players.length)];
+      }
+
+      const repeatChance = 0.2; // 20% de probabilidad de que vuelva a tocar el mismo
+      const roll = secureRandomInt(100) / 100;
+      if (roll < repeatChance) {
+        return players.find(p => p.id === previousInfiltratorId);
+      }
+
+      const others = players.filter(p => p.id !== previousInfiltratorId);
+      return others[secureRandomInt(others.length)];
+    }
+
+    function getRoomSignature(room) {
+      if (!room) return '';
+      return JSON.stringify({
+        phase: room.phase,
+        round: room.round,
+        players: (room.players || []).map(p => `${p.id}:${p.score || 0}:${p.name}`),
+        clues: room.clues || {},
+        votes: room.votes || {},
+        infiltratorId: room.infiltratorId,
+        hostId: room.hostId
+      });
     }
 
     function stopPolling() {
@@ -786,7 +227,7 @@
     function startPolling() {
       stopPolling();
       infState.pollTimer = setInterval(async () => {
-        if (!infState.roomCode) return;
+        if (!infState.roomCode || infState.isSaving) return;
         await fetchRoom(infState.roomCode, true);
       }, 2500);
     }
@@ -806,8 +247,22 @@
           code
         );
         infState.roomCode = doc.code || doc.$id;
-        infState.room = JSON.parse(doc.state || '{}');
-        render();
+        const parsed = JSON.parse(doc.state || '{}');
+        const prevSig = infState.lastRenderSig;
+        const nextSig = getRoomSignature(parsed);
+        infState.room = parsed;
+
+        const activeEl = document.activeElement;
+        const isTypingClue = activeEl && activeEl.id === 'inf-clue-input';
+        const isTypingLobby = activeEl && (activeEl.id === 'inf-player-name' || activeEl.id === 'inf-join-code');
+
+        if (!silent) {
+          infState.lastRenderSig = nextSig;
+          render();
+        } else if (nextSig !== prevSig && !isTypingClue && !isTypingLobby) {
+          infState.lastRenderSig = nextSig;
+          render();
+        }
         return infState.room;
       } catch (e) {
         if (!silent) showToast('No se encontró la sala o hay un error de lectura en Appwrite.', 'warning');
@@ -826,6 +281,7 @@
           payload
         );
         infState.room = roomObj;
+        infState.lastRenderSig = getRoomSignature(roomObj);
         return true;
       } catch (e) {
         try {
@@ -836,6 +292,7 @@
             payload
           );
           infState.room = roomObj;
+          infState.lastRenderSig = getRoomSignature(roomObj);
           return true;
         } catch (err) {
           showToast('Error al guardar en Appwrite. Revisa los permisos Create/Read/Update para Any.', 'danger');
@@ -848,6 +305,7 @@
      * 4. ACCIONES DEL JUEGO
      *************************************************************************/
     async function createRoom() {
+      if (infState.isSaving) return;
       const myName = readNameInput();
       if (!myName) return showToast('Escribe tu nombre primero', 'warning');
       const myId = getMyId();
@@ -860,22 +318,29 @@
         secretWord: '',
         secretHint: '',
         infiltratorId: '',
+        previousInfiltratorId: '',
         players: [{ id: myId, name: myName, score: 0 }],
         clues: {},
         votes: {},
         lastResult: null
       };
-      const ok = await saveRoom(newRoom);
-      if (ok) {
-        showToast(`Sala ${code} creada`, 'success');
-        startPolling();
-        render();
-      } else {
-        infState.roomCode = null;
+      infState.isSaving = true;
+      try {
+        const ok = await saveRoom(newRoom);
+        if (ok) {
+          showToast(`Sala ${code} creada`, 'success');
+          startPolling();
+          render();
+        } else {
+          infState.roomCode = null;
+        }
+      } finally {
+        infState.isSaving = false;
       }
     }
 
     async function joinRoom() {
+      if (infState.isSaving) return;
       const myName = readNameInput();
       if (!myName) return showToast('Escribe tu nombre primero', 'warning');
       const codeInput = document.getElementById('inf-join-code');
@@ -884,9 +349,15 @@
       const room = await fetchRoom(code, false);
       if (!room) return;
       const myId = getMyId();
+      if (!Array.isArray(room.players)) room.players = [];
       if (!room.players.some(p => p.id === myId)) {
         room.players.push({ id: myId, name: myName, score: 0 });
-        await saveRoom(room);
+        infState.isSaving = true;
+        try {
+          await saveRoom(room);
+        } finally {
+          infState.isSaving = false;
+        }
       }
       startPolling();
       showToast(`Entraste a la sala ${code}`, 'success');
@@ -905,62 +376,94 @@
       }
       infState.roomCode = null;
       infState.room = null;
+      infState.draftClue = '';
+      infState.lastRenderSig = '';
       render();
     }
 
     async function startRound() {
+      if (infState.isSaving) return;
       const r = infState.room;
       if (!r || !r.players || r.players.length < 3) {
         return showToast('Se necesitan mínimo 3 jugadores para empezar', 'warning');
       }
-      const pick = INFILTRATED_WORDS[Math.floor(Math.random() * INFILTRATED_WORDS.length)];
-      const infPlayer = r.players[Math.floor(Math.random() * r.players.length)];
-      r.phase = 'clue';
-      r.secretWord = pick.word;
-      r.secretHint = pick.hint;
-      r.infiltratorId = infPlayer.id;
-      r.clues = {};
-      r.votes = {};
-      r.lastResult = null;
-      await saveRoom(r);
-      render();
+      infState.isSaving = true;
+      try {
+        const prevInf = r.previousInfiltratorId || r.infiltratorId || '';
+        const pick = INFILTRATED_WORDS[secureRandomInt(INFILTRATED_WORDS.length)];
+        const infPlayer = pickNextInfiltrator(r.players, prevInf);
+
+        r.phase = 'clue';
+        r.secretWord = pick.word;
+        r.secretHint = pick.hint;
+        r.previousInfiltratorId = r.infiltratorId || '';
+        r.infiltratorId = infPlayer ? infPlayer.id : r.players[0].id;
+        r.clues = {};
+        r.votes = {};
+        r.lastResult = null;
+        infState.draftClue = '';
+        await saveRoom(r);
+        render();
+      } finally {
+        infState.isSaving = false;
+      }
     }
 
     async function submitClue() {
+      if (infState.isSaving) return;
       const input = document.getElementById('inf-clue-input');
-      const clue = (input ? input.value.trim() : '');
+      const clue = (input ? input.value.trim() : infState.draftClue.trim());
       if (!clue) return showToast('Escribe una pista corta', 'warning');
-      const r = await fetchRoom(infState.roomCode, true) || infState.room;
-      if (!r) return;
-      const myId = getMyId();
-      if (!r.clues) r.clues = {};
-      r.clues[myId] = clue;
-      if (Object.keys(r.clues).length >= r.players.length) {
-        r.phase = 'vote';
+
+      infState.isSaving = true;
+      try {
+        const latest = await fetchRoom(infState.roomCode, true) || infState.room;
+        if (!latest) return;
+        const myId = getMyId();
+        if (!latest.clues) latest.clues = {};
+        latest.clues[myId] = clue;
+        if (Object.keys(latest.clues).length >= (latest.players || []).length) {
+          latest.phase = 'vote';
+        }
+        infState.draftClue = '';
+        await saveRoom(latest);
+        render();
+      } finally {
+        infState.isSaving = false;
       }
-      await saveRoom(r);
-      render();
     }
 
     async function forceVotePhase() {
-      const r = infState.room;
-      if (!r) return;
-      r.phase = 'vote';
-      await saveRoom(r);
-      render();
+      if (infState.isSaving) return;
+      infState.isSaving = true;
+      try {
+        const latest = await fetchRoom(infState.roomCode, true) || infState.room;
+        if (!latest) return;
+        latest.phase = 'vote';
+        await saveRoom(latest);
+        render();
+      } finally {
+        infState.isSaving = false;
+      }
     }
 
     async function submitVote(targetId) {
-      const r = await fetchRoom(infState.roomCode, true) || infState.room;
-      if (!r) return;
-      const myId = getMyId();
-      if (!r.votes) r.votes = {};
-      r.votes[myId] = targetId;
-      if (Object.keys(r.votes).length >= r.players.length) {
-        resolveVotes(r);
+      if (infState.isSaving) return;
+      infState.isSaving = true;
+      try {
+        const latest = await fetchRoom(infState.roomCode, true) || infState.room;
+        if (!latest) return;
+        const myId = getMyId();
+        if (!latest.votes) latest.votes = {};
+        latest.votes[myId] = targetId;
+        if (Object.keys(latest.votes).length >= (latest.players || []).length) {
+          resolveVotes(latest);
+        }
+        await saveRoom(latest);
+        render();
+      } finally {
+        infState.isSaving = false;
       }
-      await saveRoom(r);
-      render();
     }
 
     function resolveVotes(r) {
@@ -987,6 +490,7 @@
         votedName: votedPlayer ? votedPlayer.name : 'Nadie',
         secretWord: r.secretWord
       };
+      r.previousInfiltratorId = r.infiltratorId;
       r.round = (r.round || 1) + 1;
     }
 
@@ -1073,7 +577,19 @@
             </div>
             ${myClue
               ? `<div class="p-4 rounded-2xl bg-slate-900 border border-slate-700 text-center text-sm text-cyan-200">Tu pista: <strong>${escapeHtml(myClue)}</strong> (${cluesDone}/${r.players.length} listos)</div>`
-              : `<div class="flex flex-col sm:flex-row gap-2"><input id="inf-clue-input" type="text" maxlength="60" placeholder="Escribe tu pista (1 palabra o frase corta)..." class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-400 focus:outline-none" /><button onclick="submitClue()" class="px-5 py-3 rounded-xl bg-cyan-400 text-slate-950 font-black text-sm">Enviar pista</button></div>`
+              : `<div class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="inf-clue-input"
+                    type="text"
+                    maxlength="60"
+                    value="${escapeHtml(infState.draftClue)}"
+                    oninput="infState.draftClue = this.value"
+                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitClue(); }"
+                    placeholder="Escribe tu pista (1 palabra o frase corta)..."
+                    class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-400 focus:outline-none"
+                  />
+                  <button onclick="submitClue()" class="px-5 py-3 rounded-xl bg-cyan-400 text-slate-950 font-black text-sm">Enviar pista</button>
+                </div>`
             }
             ${isHost ? `<div class="text-right"><button onclick="forceVotePhase()" class="text-xs font-bold text-orange-300 underline">Pasar a votación ya →</button></div>` : ''}
           </div>
