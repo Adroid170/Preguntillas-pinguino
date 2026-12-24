@@ -1719,59 +1719,24 @@
     /*************************************************************************
      * 5.6 VISTA: MINIGAMES
      *************************************************************************/
-    function openMinigamesView() {
-      stopDiscordTimer(); stopGameOverAudio(); stopScreenVideos();
-      activeSectionId = null;
-      currentView = 'minigames';
-      render();
-    }
-
     function renderMinigamesView() {
       const root = document.getElementById('app-root');
       root.innerHTML = `
-        <div class="space-y-6 max-w-5xl mx-auto">
-          <div class="bg-slate-950/85 backdrop-blur-md border border-sky-400/40 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-2xl">
+        <div class="space-y-4 max-w-6xl mx-auto">
+          <div class="bg-slate-950/85 backdrop-blur-md border border-orange-400/45 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
             <div class="flex items-center gap-3">
-              <button onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 transition">← Inicio</button>
+              <button onclick="navigateToHome()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 transition">← Inicio</button>
               <div>
-                <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-2">
-                  <span>🎮</span> Zona de <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-cyan-200 to-orange-400">Minigames</span>
-                </h2>
-                <p class="text-xs sm:text-sm text-sky-100/80">Juegos rápidos y retos extra de Las Preguntillas del Pingüino</p>
+                <h2 class="text-xl sm:text-2xl font-black text-white">🕵️ Zona de Minijuegos — El Infiltrado</h2>
+                <p class="text-xs text-orange-100/80">Cargando desde <code class="text-orange-300">infiltrado.html</code></p>
               </div>
             </div>
-            <span class="px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-xs font-extrabold">1 disponible</span>
+            <a href="infiltrado.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/50 text-xs font-black text-orange-200 transition">
+              Abrir en pestaña nueva ↗
+            </a>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            <!-- Juego 1: Quiz Random Total -->
-            <div class="group bg-slate-900/85 backdrop-blur-sm border-2 border-cyan-500/40 hover:border-cyan-400 rounded-3xl p-6 shadow-xl shadow-cyan-500/15 transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between">
-              <div>
-                <div class="flex items-start justify-between gap-3 mb-4">
-                  <div class="w-16 h-16 rounded-2xl bg-slate-950/90 border border-slate-800/90 p-2 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
-                    <img src="assets/inicio/ramdon.png" alt="Quiz Random Total" class="w-12 h-12 object-contain drop-shadow" />
-                  </div>
-                  <span class="px-3 py-1 rounded-full border text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border-emerald-500/40">Disponible</span>
-                </div>
-                <h3 class="text-2xl font-black text-white group-hover:text-cyan-300 transition mb-1.5">Quiz Random Total</h3>
-                <p class="text-sm text-slate-300/85 leading-relaxed mb-5">
-                  13 preguntas aleatorias de todas las dificultades más una pregunta bonus. ¡Pon a prueba tus conocimientos!
-                </p>
-              </div>
-              <button onclick="startTotalRandomQuiz()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-sm shadow-lg transition">
-                ▶️ Jugar ahora
-              </button>
-            </div>
-
-            <!-- Próximamente -->
-            <div class="bg-slate-950/70 backdrop-blur-sm border-2 border-dashed border-slate-700/80 rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3 opacity-80">
-              <div class="w-16 h-16 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-center text-3xl">🔒</div>
-              <h3 class="text-xl font-black text-slate-300">Próximamente</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Aquí aparecerán los nuevos minijuegos que vayamos agregando.
-              </p>
-              <span class="mt-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-400 text-[11px] font-bold">En desarrollo</span>
-            </div>
+          <div class="rounded-3xl overflow-hidden border-2 border-orange-400/40 bg-slate-950 shadow-2xl">
+            <iframe src="infiltrado.html" title="El Infiltrado" class="w-full h-[78vh] min-h-[540px] border-0 block"></iframe>
           </div>
         </div>
       `;
@@ -2103,11 +2068,41 @@
     function pickRandomItems(arr, count) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c.slice(0, count); }
 
     function startTotalRandomQuiz() {
-      stopGameOverAudio(); stopScreenVideos(); getAudioContext();
-      const questions = [...pickRandomItems(RANDOM_POOL.easy, 3), ...pickRandomItems(RANDOM_POOL.medium, 3), ...pickRandomItems(RANDOM_POOL.hard, 3), ...pickRandomItems(RANDOM_POOL.extreme, 3), ...pickRandomItems(RANDOM_POOL.impossible, 1)];
+      stopDiscordTimer(); stopGameOverAudio(); stopScreenVideos(); getAudioContext();
+      const questions = [
+        ...pickRandomItems(RANDOM_POOL.easy, 3),
+        ...pickRandomItems(RANDOM_POOL.medium, 3),
+        ...pickRandomItems(RANDOM_POOL.hard, 3),
+        ...pickRandomItems(RANDOM_POOL.extreme, 3),
+        ...pickRandomItems(RANDOM_POOL.impossible, 1)
+      ];
       while (questions.length < 13) questions.push(RANDOM_POOL.easy[0]);
-      gameState = { sectionId: null, quiz: { id: 'random-' + Date.now(), title: '🎲 Quiz Random Total', player: 'Invitado Random', isRandom: true, questions, bonus: RANDOM_POOL.bonus[0] }, playerName: 'Jugador Random', currentIndex: 0, score: 0, phase: 'playing', bonusResult: null, shieldArmed: false, hintRevealed: false, eliminatedOptions: [], answeredLocked: false, selectedOption: null, lastResultType: null, lifelines: { shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false }, hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false }, fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false }, discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false }, roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false } } };
-      currentView = 'play'; render();
+      const bonus = pickRandomItems(RANDOM_POOL.bonus, 1)[0] || RANDOM_POOL.bonus[0];
+      gameState = {
+        sectionId: null,
+        quiz: { id: 'random-' + Date.now(), title: '🎲 Quiz Random Total', player: getCurrentUsername() || 'Invitado Random', isRandom: true, questions, bonus },
+        playerName: getCurrentUsername() || 'Jugador Random',
+        currentIndex: 0,
+        score: 0,
+        phase: 'playing',
+        bonusResult: null,
+        shieldArmed: false,
+        hintRevealed: false,
+        eliminatedOptions: [],
+        answeredLocked: false,
+        selectedOption: null,
+        lastResultType: null,
+        lifelines: {
+          shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false },
+          hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false },
+          fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false },
+          discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false },
+          roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false }
+        }
+      };
+      currentView = 'play';
+      render();
+      showToast('🎲 Quiz Random Total iniciado (Pregunta 1/13)', 'info');
     }
 
     /*************************************************************************
