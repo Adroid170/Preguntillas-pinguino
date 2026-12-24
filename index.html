@@ -1729,21 +1729,46 @@
     function renderMinigamesView() {
       const root = document.getElementById('app-root');
       root.innerHTML = `
-        <div class="space-y-4 max-w-6xl mx-auto">
-          <div class="bg-slate-950/85 backdrop-blur-md border border-orange-400/45 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
+        <div class="space-y-6 max-w-5xl mx-auto">
+          <div class="bg-slate-950/85 backdrop-blur-md border border-orange-400/45 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-2xl">
             <div class="flex items-center gap-3">
-              <button onclick="navigateToHome()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 transition">← Inicio</button>
+              <button type="button" onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 transition">← Inicio</button>
               <div>
-                <h2 class="text-xl sm:text-2xl font-black text-white">🕵️ Zona de Minijuegos — El Infiltrado</h2>
-                <p class="text-xs text-orange-100/80">Cargando desde <code class="text-orange-300">infiltrado.html</code></p>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">🎮 Plano de Minijuegos</h2>
+                <p class="text-xs sm:text-sm text-orange-100/80">Elige un minijuego para abrir su archivo independiente.</p>
               </div>
             </div>
-            <a href="infiltrado.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/50 text-xs font-black text-orange-200 transition">
-              Abrir en pestaña nueva ↗
-            </a>
+            <span class="px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-200 text-xs font-black">1 activo • Más próximamente</span>
           </div>
-          <div class="rounded-3xl overflow-hidden border-2 border-orange-400/40 bg-slate-950 shadow-2xl">
-            <iframe src="infiltrado.html" title="El Infiltrado" class="w-full h-[78vh] min-h-[540px] border-0 block"></iframe>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-slate-900/90 border-2 border-sky-400/45 hover:border-sky-300 rounded-3xl p-6 flex flex-col justify-between gap-5 shadow-xl transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-black">Multijugador</span>
+                  <span class="text-xs font-bold text-emerald-300">● Disponible</span>
+                </div>
+                <h3 class="text-2xl font-black text-white mb-1.5">🕵️ El Infiltrado</h3>
+                <p class="text-sm text-slate-300">Deducción rápida por turnos en su propia página (<code class="text-sky-300">infiltrado.html</code>).</p>
+              </div>
+              <a href="infiltrado.html" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-400 to-cyan-500 hover:from-sky-300 hover:to-cyan-400 text-slate-950 font-black text-sm text-center shadow-lg transition">
+                Entrar a El Infiltrado →
+              </a>
+            </div>
+
+            <div class="bg-slate-950/75 border-2 border-dashed border-slate-700 rounded-3xl p-6 flex flex-col justify-between gap-5">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-black">Slot #2</span>
+                  <span class="text-xs font-bold text-amber-300/80">Próximamente</span>
+                </div>
+                <h3 class="text-xl font-black text-slate-300 mb-1.5">🧩 Próximo Minijuego</h3>
+                <p class="text-sm text-slate-500">Espacio reservado para el siguiente archivo HTML que agregues.</p>
+              </div>
+              <button type="button" disabled class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-500 font-extrabold text-sm cursor-not-allowed">
+                Bloqueado
+              </button>
+            </div>
           </div>
         </div>
       `;
