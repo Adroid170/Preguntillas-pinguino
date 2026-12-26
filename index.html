@@ -309,7 +309,7 @@
         <canvas id="roulette-chroma-canvas" class="w-full h-full object-contain"></canvas>
       </div>
       <div id="roulette-slot-box" class="my-4 py-5 px-4 rounded-2xl bg-slate-950 border-2 border-amber-400/70 shadow-inner">
-        <div id="roulette-icon" class="text-5xl mb-2">🎲</div>
+        <div id="roulette-icon" class="flex items-center justify-center mb-2"><img src="assets/comodines/ruleta.png" alt="Ruleta" class="w-16 h-16 object-contain pointer-events-none" /></div>
         <div id="roulette-label" class="text-xl font-black text-amber-300">Preparando...</div>
       </div>
       <button id="btn-close-roulette" onclick="closeRouletteModal()" class="hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg transition">
@@ -317,6 +317,17 @@
       </button>
     </div>
   </div>
+
+
+  <!-- OVERLAY: ESCUDO ROTO -->
+  <div id="modal-shield-broken" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 pointer-events-none">
+    <div class="bg-slate-950/95 border-2 border-orange-400/70 rounded-3xl p-7 text-center shadow-2xl flex flex-col items-center gap-3">
+      <img src="assets/comodines/roto.png" alt="Escudo roto" class="w-24 h-24 object-contain animate-bounce" />
+      <div class="text-2xl font-black text-orange-300">¡Escudo roto!</div>
+      <div class="text-xs text-slate-300">Te salvaste de caer (-500 pts)</div>
+    </div>
+  </div>
+  <audio id="shield-broken-audio" src="assets/comodines/rotosonido.mp3" preload="auto"></audio>
 
   <script>
     /*************************************************************************
@@ -1075,6 +1086,23 @@
       const source = sec.logo || sec.icon || SECTION_LOGOS[0].src;
       if (isImageLogo(source)) return `<img src="${escapeHtml(source)}" alt="${escapeHtml(sec.name)}" class="${sizeClass} object-contain drop-shadow select-none" />`;
       return `<span class="text-3xl select-none">${escapeHtml(source)}</span>`;
+    }
+
+
+    function renderLifelineIcon(iconOrId, sizeClass = 'w-6 h-6') {
+      const map = {
+        shield: 'assets/comodines/escudo.png',
+        hint: 'assets/comodines/pista.png',
+        fifty: 'assets/comodines/5050.png',
+        discord: 'assets/comodines/discord.png',
+        roulette: 'assets/comodines/ruleta.png',
+        broken: 'assets/comodines/roto.png'
+      };
+      const src = map[iconOrId] || (typeof iconOrId === 'string' && iconOrId.startsWith('assets/') ? iconOrId : null);
+      if (src) {
+        return `<img src="${src}" alt="${escapeHtml(iconOrId)}" class="${sizeClass} object-contain shrink-0 pointer-events-none select-none" />`;
+      }
+      return `<span class="text-xl">${escapeHtml(iconOrId || '🎲')}</span>`;
     }
 
     function selectNewSectionLogo(src) { selectedSectionLogo = src; renderSectionLogoPicker(); }
@@ -2019,7 +2047,7 @@
       const sec = getActiveSection(); const quiz = sec?.quizzes.find(q => q.id === quizId); if (!quiz) return;
       stopGameOverAudio(); stopScreenVideos(); getAudioContext();
       const activePlayerName = getCurrentUsername() || 'Invitado';
-      gameState = { sectionId: sec.id, quiz, playerName: activePlayerName, currentIndex: 0, score: 0, phase: 'playing', bonusResult: null, shieldArmed: false, hintRevealed: false, eliminatedOptions: [], answeredLocked: false, selectedOption: null, lastResultType: null, lifelines: { shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false }, hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false }, fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false }, discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false }, roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false } } };
+      gameState = { sectionId: sec.id, quiz, playerName: activePlayerName, currentIndex: 0, score: 0, phase: 'playing', bonusResult: null, shieldArmed: false, hintRevealed: false, eliminatedOptions: [], answeredLocked: false, selectedOption: null, lastResultType: null, lifelines: { shield: { id: 'shield', name: 'Escudo', cost: 500, icon: 'assets/comodines/escudo.png', used: false }, hint: { id: 'hint', name: 'Pista', cost: 300, icon: 'assets/comodines/pista.png', used: false }, fifty: { id: 'fifty', name: '50/50', cost: 500, icon: 'assets/comodines/5050.png', used: false }, discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: 'assets/comodines/discord.png', used: false }, roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: 'assets/comodines/ruleta.png', used: false } } };
       currentView = 'play'; render();
     }
 
@@ -2160,8 +2188,60 @@
       }).catch(() => {});
     }
 
-    function useLifelineRoulette() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.roulette; if (lf.used) return; const candidates = Object.values(gameState.lifelines).filter(item => item.id !== 'roulette' && !(item.id === 'shield' && gameState.shieldArmed) && item.used); if (!candidates.length) { showToast('No tienes comodines gastados', 'warning'); return; } lf.used = true; gameState.score -= lf.cost; render(); const closeBtn = document.getElementById('btn-close-roulette'); const iconEl = document.getElementById('roulette-icon'); const labelEl = document.getElementById('roulette-label'); closeBtn.classList.add('hidden'); openModal('modal-roulette'); startRouletteChromaKey(); let ticks = 0; const spin = setInterval(() => { const sample = candidates[ticks % candidates.length]; iconEl.textContent = sample.icon; labelEl.textContent = sample.name; playSoundTick(); ticks++; if (ticks >= 20) { clearInterval(spin); const chosen = candidates[Math.floor(Math.random() * candidates.length)]; chosen.used = false; iconEl.textContent = chosen.icon; labelEl.textContent = `¡Recargado: ${chosen.name}!`; playSoundCorrect(); closeBtn.classList.remove('hidden'); render(); } }, 95); }
-    function closeRouletteModal() { stopRouletteChromaKey(); closeModal('modal-roulette'); }
+    let rouletteFallbackTimer = null;
+    function useLifelineRoulette() {
+      if (!gameState || gameState.answeredLocked) return;
+      const lf = gameState.lifelines.roulette;
+      if (lf.used) return;
+      const candidates = Object.values(gameState.lifelines).filter(item => item.id !== 'roulette' && !(item.id === 'shield' && gameState.shieldArmed) && item.used);
+      if (!candidates.length) { showToast('No tienes comodines gastados', 'warning'); return; }
+      lf.used = true;
+      gameState.score -= lf.cost;
+      render();
+
+      const closeBtn = document.getElementById('btn-close-roulette');
+      const iconEl = document.getElementById('roulette-icon');
+      const labelEl = document.getElementById('roulette-label');
+      const vid = document.getElementById('roulette-source-video');
+      closeBtn.classList.add('hidden');
+      iconEl.innerHTML = renderLifelineIcon('roulette', 'w-14 h-14');
+      labelEl.textContent = 'Girando...';
+
+      openModal('modal-roulette');
+      startRouletteChromaKey();
+
+      let finished = false;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+
+      const spin = setInterval(() => {
+        if (finished) return;
+        const sample = candidates[Math.floor(Math.random() * candidates.length)];
+        iconEl.innerHTML = renderLifelineIcon(sample.icon, 'w-14 h-14');
+        labelEl.textContent = sample.name;
+        playSoundTick();
+      }, 240);
+
+      const revealResult = () => {
+        if (finished) return;
+        finished = true;
+        clearInterval(spin);
+        if (rouletteFallbackTimer) { clearTimeout(rouletteFallbackTimer); rouletteFallbackTimer = null; }
+        chosen.used = false;
+        iconEl.innerHTML = renderLifelineIcon(chosen.icon, 'w-16 h-16');
+        labelEl.textContent = `¡Recargado: ${chosen.name}!`;
+        playSoundCorrect();
+        closeBtn.classList.remove('hidden');
+        render();
+      };
+
+      if (vid) {
+        vid.onended = revealResult;
+        vid.onerror = () => { if (!rouletteFallbackTimer) rouletteFallbackTimer = setTimeout(revealResult, 12000); };
+      }
+      if (rouletteFallbackTimer) clearTimeout(rouletteFallbackTimer);
+      rouletteFallbackTimer = setTimeout(revealResult, 12500);
+    }
+    function closeRouletteModal() { if (rouletteFallbackTimer) { clearTimeout(rouletteFallbackTimer); rouletteFallbackTimer = null; } stopRouletteChromaKey(); closeModal('modal-roulette'); }
 
     function submitAnswer(optionIdx) {
       if (!gameState || gameState.answeredLocked || gameState.eliminatedOptions.includes(optionIdx)) return;
@@ -2189,7 +2269,7 @@
         setTimeout(() => {
           if (brokenOverlay) { brokenOverlay.classList.add('hidden'); brokenOverlay.classList.remove('flex'); }
         }, 1750);
-        gameState.shieldArmed = false; gameState.score -= 500; gameState.lastResultType = 'shield_saved'; triggerScreenFlash('anim-flash-orange', true); playSoundShieldBreak(); render();
+ render();
         setTimeout(() => { if (gameState.currentIndex + 1 >= 13) { pauseBgMusic(); gameState.phase = 'won_video'; render(); } else { gameState.currentIndex++; gameState.hintRevealed = false; gameState.eliminatedOptions = []; gameState.answeredLocked = false; gameState.selectedOption = null; gameState.lastResultType = null; render(); } }, 1800);
       } else {
         gameState.lastResultType = 'wrong'; if (!gameState.quiz.isRandom) markQuizAsLost(gameState.quiz.id); triggerScreenFlash('anim-flash-red', true); playSoundGameOver(); render();
@@ -2213,7 +2293,7 @@
       const currentQ = isBonus ? gameState.quiz.bonus : gameState.quiz.questions[gameState.currentIndex];
       const slot = isBonus ? { level: 'BONUS', points: 100, badge: 'bg-purple-500/30 text-purple-200 border-purple-300/50' } : QUESTION_SLOTS[gameState.currentIndex];
       const letters = ['A', 'B', 'C', 'D'];
-      const lifelinesList = Object.values(gameState.lifelines).map(lf => { const activeShield = lf.id === 'shield' && gameState.shieldArmed; const disabled = lf.used || gameState.answeredLocked || (isBonus && lf.id === 'shield'); const handler = lf.id === 'shield' ? 'useLifelineShield()' : lf.id === 'hint' ? 'useLifelineHint()' : lf.id === 'fifty' ? 'useLifelineFifty()' : lf.id === 'discord' ? 'useLifelineDiscord()' : 'useLifelineRoulette()'; return `<button onclick="${handler}" ${disabled ? 'disabled' : ''} class="w-full p-3 rounded-2xl border text-left transition flex items-center gap-2.5 ${activeShield ? 'bg-orange-500/25 border-orange-400 text-orange-200' : disabled ? 'bg-slate-950/60 border-slate-800 text-slate-500 opacity-50' : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-white'}"><span class="text-xl">${lf.icon}</span><div><div class="font-extrabold text-xs">${lf.name}</div><div class="text-[10px] opacity-80">${activeShield ? 'ACTIVO' : lf.used ? 'GASTADO' : `-${lf.cost} pts`}</div></div></button>`; }).join('');
+      const lifelinesList = Object.values(gameState.lifelines).map(lf => { const activeShield = lf.id === 'shield' && gameState.shieldArmed; const disabled = lf.used || gameState.answeredLocked || (isBonus && lf.id === 'shield'); const handler = lf.id === 'shield' ? 'useLifelineShield()' : lf.id === 'hint' ? 'useLifelineHint()' : lf.id === 'fifty' ? 'useLifelineFifty()' : lf.id === 'discord' ? 'useLifelineDiscord()' : 'useLifelineRoulette()'; return `<button onclick="${handler}" ${disabled ? 'disabled' : ''} class="w-full p-3 rounded-2xl border text-left transition flex items-center gap-2.5 ${activeShield ? 'bg-orange-500/25 border-orange-400 text-orange-200' : disabled ? 'bg-slate-950/60 border-slate-800 text-slate-500 opacity-50' : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-white'}">${renderLifelineIcon(lf.icon, "w-7 h-7")}<div><div class="font-extrabold text-xs">${lf.name}</div><div class="text-[10px] opacity-80">${activeShield ? 'ACTIVO' : lf.used ? 'GASTADO' : `-${lf.cost} pts`}</div></div></button>`; }).join('');
       const optionsHtml = currentQ.options.map((optText, idx) => { const isElim = gameState.eliminatedOptions.includes(idx); let optClass = 'bg-slate-950/85 hover:bg-slate-800/95 border-slate-700/90 text-white'; if (isElim) optClass = 'bg-slate-950/40 border-slate-800 text-slate-500 line-through opacity-40 cursor-not-allowed'; else if (gameState.answeredLocked) { if (idx === currentQ.correct) optClass = 'bg-emerald-600/40 border-emerald-400 text-emerald-100 ring-2 ring-emerald-400'; else if (idx === gameState.selectedOption) optClass = 'bg-rose-600/40 border-rose-400 text-rose-100 ring-2 ring-rose-400'; } return `<button onclick="submitAnswer(${idx})" ${isElim || gameState.answeredLocked ? 'disabled' : ''} class="w-full p-4 rounded-2xl border-2 text-left transition flex items-center gap-3.5 ${optClass}"><span class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 flex items-center justify-center font-black text-sm text-cyan-300">${letters[idx]}</span><span class="font-bold text-sm sm:text-base">${escapeHtml(optText)}</span></button>`; }).join('');
       root.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"><aside class="lg:col-span-3 bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-3xl p-4 space-y-2.5">${lifelinesList}</aside><section class="lg:col-span-9 rounded-3xl border bg-slate-900/85 backdrop-blur-md border-slate-700 p-6 sm:p-8 shadow-2xl"><div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-800"><span class="px-3.5 py-1.5 rounded-full border text-xs font-black ${slot.badge}">${isBonus ? '🌌 BONUS' : `Pregunta ${gameState.currentIndex + 1}/13 • ${slot.level}`}</span><span class="text-xl font-black text-cyan-300 tabular-nums">${gameState.score} pts</span></div><h2 class="text-xl sm:text-2xl font-black text-white mb-6">${escapeHtml(currentQ.q)}</h2>${gameState.hintRevealed ? `<div class="mb-5 p-4 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-100 text-sm">💡 ${escapeHtml(currentQ.hint)}</div>` : ''}<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${optionsHtml}</div></section></div>`;
     }
@@ -2255,11 +2335,11 @@
         selectedOption: null,
         lastResultType: null,
         lifelines: {
-          shield: { id: 'shield', name: 'Escudo', cost: 500, icon: '🛡️', used: false },
-          hint: { id: 'hint', name: 'Pista', cost: 300, icon: '💡', used: false },
-          fifty: { id: 'fifty', name: '50/50', cost: 500, icon: '💫️', used: false },
-          discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: '🎧', used: false },
-          roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: '🎰', used: false }
+          shield: { id: 'shield', name: 'Escudo', cost: 500, icon: 'assets/comodines/escudo.png', used: false },
+          hint: { id: 'hint', name: 'Pista', cost: 300, icon: 'assets/comodines/pista.png', used: false },
+          fifty: { id: 'fifty', name: '50/50', cost: 500, icon: 'assets/comodines/5050.png', used: false },
+          discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: 'assets/comodines/discord.png', used: false },
+          roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: 'assets/comodines/ruleta.png', used: false }
         }
       };
       currentView = 'play';
