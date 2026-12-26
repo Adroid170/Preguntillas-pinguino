@@ -278,13 +278,20 @@
         🎧 Comodín Llamada de Discord Activo
       </div>
       <h3 class="text-2xl font-black text-white mb-2">¡Pide ayuda a tu compañero!</h3>
-      <p class="text-sm text-slate-300 mb-5">Tienes <strong>1 minuto</strong> en llamada antes de que se acabe el tiempo.</p>
+      <p class="text-sm text-slate-300 mb-5">Pulsa <strong>Play</strong> para iniciar el temporizador de <strong>1 minuto</strong>. Una vez iniciado, no se puede cerrar hasta que termine.</p>
       <div id="discord-countdown-display" class="text-6xl sm:text-7xl font-black tracking-tight text-indigo-300 my-4 tabular-nums">01:00</div>
       <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden mb-6">
         <div id="discord-progress-bar" class="bg-gradient-to-r from-indigo-400 to-cyan-400 h-full transition-all duration-1000" style="width: 100%"></div>
       </div>
-      <button onclick="closeDiscordTimer()" class="w-full py-3.5 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-sm shadow-lg transition">
-        Ya tengo la respuesta (Cerrar contador)
+      <button id="btn-start-discord-timer" onclick="startDiscordTimerCountdown()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
+        <span>▶️</span>
+        <span>Play (Iniciar 1:00)</span>
+      </button>
+      <div id="discord-running-badge" class="hidden py-3 px-4 rounded-2xl bg-indigo-950/80 border border-indigo-400/40 text-indigo-200 font-extrabold text-xs tracking-wide">
+        🔒 Temporizador en curso — no se puede detener hasta finalizar
+      </div>
+      <button id="btn-close-discord-timer" onclick="closeDiscordTimer()" class="hidden w-full py-3.5 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-sm shadow-lg transition mt-2">
+        Finalizado — Continuar partida
       </button>
     </div>
   </div>
@@ -296,8 +303,12 @@
         🎡 Ruleta de Recarga (-1000 pts)
       </div>
       <h3 class="text-2xl font-black text-white mb-2">Girando la Ruleta...</h3>
-      <p class="text-xs text-slate-300 mb-5">Recargará al azar uno de tus comodines gastados.</p>
-      <div id="roulette-slot-box" class="my-5 py-6 px-4 rounded-2xl bg-slate-950 border-2 border-amber-400/70 shadow-inner">
+      <p class="text-xs text-slate-300 mb-4">Recargará al azar uno de tus comodines gastados.</p>
+      <div class="relative mx-auto mb-4 w-full max-w-[320px] aspect-video rounded-2xl overflow-hidden bg-slate-950/70 border border-amber-400/40 flex items-center justify-center">
+        <video id="roulette-source-video" src="assets/comodines/gira.mp4" playsinline preload="auto" class="hidden"></video>
+        <canvas id="roulette-chroma-canvas" class="w-full h-full object-contain"></canvas>
+      </div>
+      <div id="roulette-slot-box" class="my-4 py-5 px-4 rounded-2xl bg-slate-950 border-2 border-amber-400/70 shadow-inner">
         <div id="roulette-icon" class="text-5xl mb-2">🎲</div>
         <div id="roulette-label" class="text-xl font-black text-amber-300">Preparando...</div>
       </div>
@@ -2039,12 +2050,118 @@
     function useLifelineShield() { if (!gameState || gameState.answeredLocked || gameState.phase !== 'playing') return; const lf = gameState.lifelines.shield; if (lf.used || gameState.shieldArmed) return; lf.used = true; gameState.shieldArmed = true; playBeep(660, 0.15, 'triangle', 0.22); showToast('🛡️ Escudo activado', 'info'); render(); }
     function useLifelineHint() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.hint; if (lf.used) return; lf.used = true; gameState.score -= lf.cost; gameState.hintRevealed = true; playBeep(740, 0.15, 'sine', 0.22); showToast('💡 Pista (-300 pts)', 'warning'); render(); }
     function useLifelineFifty() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.fifty; if (lf.used) return; const currentQ = gameState.phase === 'bonus_playing' ? gameState.quiz.bonus : gameState.quiz.questions[gameState.currentIndex]; const wrong = [0, 1, 2, 3].filter(i => i !== currentQ.correct).sort(() => Math.random() - 0.5); gameState.eliminatedOptions = wrong.slice(0, 2); lf.used = true; gameState.score -= lf.cost; playBeep(580, 0.14, 'square', 0.2); showToast('✂️ 50/50 (-500 pts)', 'warning'); render(); }
-    function useLifelineDiscord() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.discord; if (lf.used) return; lf.used = true; gameState.score -= lf.cost; render(); stopDiscordTimer(); discordSecondsLeft = 60; updateDiscordTimerUI(); openModal('modal-discord-timer'); discordTimerInterval = setInterval(() => { discordSecondsLeft--; updateDiscordTimerUI(); if (discordSecondsLeft <= 10 && discordSecondsLeft > 0) playSoundTick(); if (discordSecondsLeft <= 0) { stopDiscordTimer(); playSoundAlarm(); showToast('⏰ ¡Tiempo agotado!', 'danger'); } }, 1000); }
+    let discordTimerRunning = false;
+    let discordTimerFinished = false;
+
+    function useLifelineDiscord() {
+      if (!gameState || gameState.answeredLocked) return;
+      const lf = gameState.lifelines.discord;
+      if (lf.used) return;
+      lf.used = true;
+      gameState.score -= lf.cost;
+      render();
+      stopDiscordTimer();
+      discordSecondsLeft = 60;
+      discordTimerRunning = false;
+      discordTimerFinished = false;
+      updateDiscordTimerUI();
+      const startBtn = document.getElementById('btn-start-discord-timer');
+      const badgeEl = document.getElementById('discord-running-badge');
+      const closeBtn = document.getElementById('btn-close-discord-timer');
+      if (startBtn) startBtn.classList.remove('hidden');
+      if (badgeEl) badgeEl.classList.add('hidden');
+      if (closeBtn) closeBtn.classList.add('hidden');
+      openModal('modal-discord-timer');
+    }
+
+    function startDiscordTimerCountdown() {
+      if (discordTimerRunning || discordTimerFinished) return;
+      discordTimerRunning = true;
+      const startBtn = document.getElementById('btn-start-discord-timer');
+      const badgeEl = document.getElementById('discord-running-badge');
+      const closeBtn = document.getElementById('btn-close-discord-timer');
+      if (startBtn) startBtn.classList.add('hidden');
+      if (badgeEl) badgeEl.classList.remove('hidden');
+      if (closeBtn) closeBtn.classList.add('hidden');
+      playSoundTick();
+      discordTimerInterval = setInterval(() => {
+        discordSecondsLeft--;
+        updateDiscordTimerUI();
+        if (discordSecondsLeft <= 10 && discordSecondsLeft > 0) playSoundTick();
+        if (discordSecondsLeft <= 0) {
+          stopDiscordTimer();
+          discordTimerRunning = false;
+          discordTimerFinished = true;
+          playSoundAlarm();
+          showToast('⏰ ¡Tiempo agotado!', 'danger');
+          if (badgeEl) badgeEl.classList.add('hidden');
+          if (closeBtn) closeBtn.classList.remove('hidden');
+        }
+      }, 1000);
+    }
+
     function updateDiscordTimerUI() { const disp = document.getElementById('discord-countdown-display'); const bar = document.getElementById('discord-progress-bar'); if (!disp || !bar) return; disp.textContent = `${String(Math.floor(discordSecondsLeft / 60)).padStart(2, '0')}:${String(discordSecondsLeft % 60).padStart(2, '0')}`; bar.style.width = `${(discordSecondsLeft / 60) * 100}%`; }
     function stopDiscordTimer() { if (discordTimerInterval) { clearInterval(discordTimerInterval); discordTimerInterval = null; } }
-    function closeDiscordTimer() { stopDiscordTimer(); closeModal('modal-discord-timer'); }
-    function useLifelineRoulette() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.roulette; if (lf.used) return; const candidates = Object.values(gameState.lifelines).filter(item => item.id !== 'roulette' && !(item.id === 'shield' && gameState.shieldArmed) && item.used); if (!candidates.length) { showToast('No tienes comodines gastados', 'warning'); return; } lf.used = true; gameState.score -= lf.cost; render(); const closeBtn = document.getElementById('btn-close-roulette'); const iconEl = document.getElementById('roulette-icon'); const labelEl = document.getElementById('roulette-label'); closeBtn.classList.add('hidden'); openModal('modal-roulette'); let ticks = 0; const spin = setInterval(() => { const sample = candidates[ticks % candidates.length]; iconEl.textContent = sample.icon; labelEl.textContent = sample.name; playSoundTick(); ticks++; if (ticks >= 20) { clearInterval(spin); const chosen = candidates[Math.floor(Math.random() * candidates.length)]; chosen.used = false; iconEl.textContent = chosen.icon; labelEl.textContent = `¡Recargado: ${chosen.name}!`; playSoundCorrect(); closeBtn.classList.remove('hidden'); render(); } }, 95); }
-    function closeRouletteModal() { closeModal('modal-roulette'); }
+    function closeDiscordTimer() {
+      if (discordTimerRunning && discordSecondsLeft > 0) return;
+      stopDiscordTimer();
+      discordTimerRunning = false;
+      closeModal('modal-discord-timer');
+    }
+
+    let rouletteChromaRaf = null;
+    function stopRouletteChromaKey() {
+      if (rouletteChromaRaf) {
+        cancelAnimationFrame(rouletteChromaRaf);
+        rouletteChromaRaf = null;
+      }
+      const vid = document.getElementById('roulette-source-video');
+      if (vid) { vid.pause(); vid.currentTime = 0; }
+    }
+
+    function startRouletteChromaKey() {
+      stopRouletteChromaKey();
+      const vid = document.getElementById('roulette-source-video');
+      const canvas = document.getElementById('roulette-chroma-canvas');
+      if (!vid || !canvas) return;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+
+      const renderFrame = () => {
+        if (vid.paused || vid.ended) return;
+        const w = vid.videoWidth || 320;
+        const h = vid.videoHeight || 180;
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        ctx.drawImage(vid, 0, 0, w, h);
+        const frame = ctx.getImageData(0, 0, w, h);
+        const data = frame.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          // Quitar fondo verde (chroma key)
+          if (g > 90 && g - r > 35 && g - b > 35) {
+            data[i + 3] = 0;
+          } else if (g > 70 && g - Math.max(r, b) > 15) {
+            data[i + 3] = Math.max(0, 255 - (g - Math.max(r, b)) * 4);
+          }
+        }
+        ctx.putImageData(frame, 0, 0);
+        rouletteChromaRaf = requestAnimationFrame(renderFrame);
+      };
+
+      vid.muted = !soundEnabled;
+      vid.currentTime = 0;
+      vid.play().then(() => {
+        rouletteChromaRaf = requestAnimationFrame(renderFrame);
+      }).catch(() => {});
+    }
+
+    function useLifelineRoulette() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.roulette; if (lf.used) return; const candidates = Object.values(gameState.lifelines).filter(item => item.id !== 'roulette' && !(item.id === 'shield' && gameState.shieldArmed) && item.used); if (!candidates.length) { showToast('No tienes comodines gastados', 'warning'); return; } lf.used = true; gameState.score -= lf.cost; render(); const closeBtn = document.getElementById('btn-close-roulette'); const iconEl = document.getElementById('roulette-icon'); const labelEl = document.getElementById('roulette-label'); closeBtn.classList.add('hidden'); openModal('modal-roulette'); startRouletteChromaKey(); let ticks = 0; const spin = setInterval(() => { const sample = candidates[ticks % candidates.length]; iconEl.textContent = sample.icon; labelEl.textContent = sample.name; playSoundTick(); ticks++; if (ticks >= 20) { clearInterval(spin); const chosen = candidates[Math.floor(Math.random() * candidates.length)]; chosen.used = false; iconEl.textContent = chosen.icon; labelEl.textContent = `¡Recargado: ${chosen.name}!`; playSoundCorrect(); closeBtn.classList.remove('hidden'); render(); } }, 95); }
+    function closeRouletteModal() { stopRouletteChromaKey(); closeModal('modal-roulette'); }
 
     function submitAnswer(optionIdx) {
       if (!gameState || gameState.answeredLocked || gameState.eliminatedOptions.includes(optionIdx)) return;
@@ -2059,6 +2176,19 @@
         gameState.score += slot.points; gameState.shieldArmed = false; triggerScreenFlash('anim-flash-green'); playSoundCorrect(); render();
         setTimeout(() => { if (gameState.currentIndex + 1 >= 13) { pauseBgMusic(); gameState.phase = 'won_video'; render(); } else { gameState.currentIndex++; gameState.hintRevealed = false; gameState.eliminatedOptions = []; gameState.answeredLocked = false; gameState.selectedOption = null; render(); } }, 1450);
       } else if (gameState.shieldArmed) {
+        gameState.shieldArmed = false;
+        gameState.score -= 500;
+        gameState.lastResultType = 'shield_saved';
+        triggerScreenFlash('anim-flash-orange', true);
+        const brokenOverlay = document.getElementById('modal-shield-broken');
+        const brokenAudio = document.getElementById('shield-broken-audio');
+        if (brokenOverlay) { brokenOverlay.classList.remove('hidden'); brokenOverlay.classList.add('flex'); }
+        if (brokenAudio && soundEnabled) { brokenAudio.currentTime = 0; brokenAudio.volume = 0.9; brokenAudio.play().catch(() => playSoundShieldBreak()); }
+        else { playSoundShieldBreak(); }
+        render();
+        setTimeout(() => {
+          if (brokenOverlay) { brokenOverlay.classList.add('hidden'); brokenOverlay.classList.remove('flex'); }
+        }, 1750);
         gameState.shieldArmed = false; gameState.score -= 500; gameState.lastResultType = 'shield_saved'; triggerScreenFlash('anim-flash-orange', true); playSoundShieldBreak(); render();
         setTimeout(() => { if (gameState.currentIndex + 1 >= 13) { pauseBgMusic(); gameState.phase = 'won_video'; render(); } else { gameState.currentIndex++; gameState.hintRevealed = false; gameState.eliminatedOptions = []; gameState.answeredLocked = false; gameState.selectedOption = null; gameState.lastResultType = null; render(); } }, 1800);
       } else {
