@@ -271,27 +271,28 @@
     </div>
   </div>
 
-  <!-- MODAL COMODÍN: LLAMADA DE DISCORD -->
-  <div id="modal-discord-timer" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
-    <div class="bg-gradient-to-b from-indigo-950 to-slate-900 border-2 border-indigo-400/60 rounded-3xl max-w-md w-full p-7 text-center shadow-2xl">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-extrabold uppercase tracking-wider mb-3">
-        🎧 Comodín Llamada de Discord Activo
+  <!-- WIDGET FLOTANTE COMODÍN: LLAMADA DE DISCORD (SIN DIFUMINAR NI TAPAR LA PREGUNTA) -->
+  <div id="modal-discord-timer" class="fixed top-20 right-4 z-50 hidden flex-col w-72 max-w-[92vw] pointer-events-auto">
+    <div class="bg-slate-950/95 border-2 border-indigo-400/80 rounded-2xl p-4 text-center shadow-2xl shadow-indigo-950/60">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-[10px] font-extrabold uppercase tracking-wider">
+          🎧 Llamada Discord
+        </span>
+        <span class="text-[10px] font-bold text-slate-400">1:00 min</span>
       </div>
-      <h3 class="text-2xl font-black text-white mb-2">¡Pide ayuda a tu compañero!</h3>
-      <p class="text-sm text-slate-300 mb-5">Pulsa <strong>Play</strong> para iniciar el temporizador de <strong>1 minuto</strong>. Una vez iniciado, no se puede cerrar hasta que termine.</p>
-      <div id="discord-countdown-display" class="text-6xl sm:text-7xl font-black tracking-tight text-indigo-300 my-4 tabular-nums">01:00</div>
-      <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden mb-6">
+      <div id="discord-countdown-display" class="text-4xl font-black tracking-tight text-indigo-300 my-1.5 tabular-nums">01:00</div>
+      <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden mb-3">
         <div id="discord-progress-bar" class="bg-gradient-to-r from-indigo-400 to-cyan-400 h-full transition-all duration-1000" style="width: 100%"></div>
       </div>
-      <button id="btn-start-discord-timer" onclick="startDiscordTimerCountdown()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
+      <button id="btn-start-discord-timer" onclick="startDiscordTimerCountdown()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg transition flex items-center justify-center gap-1.5">
         <span>▶️</span>
         <span>Play (Iniciar 1:00)</span>
       </button>
-      <div id="discord-running-badge" class="hidden py-3 px-4 rounded-2xl bg-indigo-950/80 border border-indigo-400/40 text-indigo-200 font-extrabold text-xs tracking-wide">
-        🔒 Temporizador en curso — no se puede detener hasta finalizar
+      <div id="discord-running-badge" class="hidden py-2 px-3 rounded-xl bg-indigo-950/80 border border-indigo-400/40 text-indigo-200 font-extrabold text-[10px] tracking-wide">
+        🔒 En curso — visible sin tapar
       </div>
-      <button id="btn-close-discord-timer" onclick="closeDiscordTimer()" class="hidden w-full py-3.5 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-sm shadow-lg transition mt-2">
-        Finalizado — Continuar partida
+      <button id="btn-close-discord-timer" onclick="closeDiscordTimer()" class="hidden w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs shadow-lg transition mt-1">
+        Cerrar contador
       </button>
     </div>
   </div>
@@ -1972,10 +1973,10 @@
       const sortedScores = [...sec.leaderboard].sort((a, b) => b.points - a.points);
       const leaderboardRows = sortedScores.length ? sortedScores.map((entry, idx) => `<tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition"><td class="py-3 px-3 font-black text-sm ${idx === 0 ? 'text-amber-300' : 'text-slate-300'}">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}</td><td class="py-3 px-3"><div class="font-extrabold text-white text-sm">${escapeHtml(entry.name)}</div>${entry.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(entry.note)}</div>` : ''}</td><td class="py-3 px-3 text-right font-black text-cyan-300 text-sm tabular-nums">${entry.points} pts</td>${isAdmin ? `<td class="py-3 px-3 text-right"><div class="inline-flex gap-1.5"><button onclick="openEditScoreModal('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✏️</button><button onclick="deleteScoreEntry('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-rose-300">🗑️</button></div></td>` : ''}</tr>`).join('') : `<tr><td colspan="${isAdmin ? 4 : 3}" class="py-8 text-center text-sm text-slate-400">Aún no hay puntajes registrados.</td></tr>`;
       const quizzesCards = sec.quizzes.length ? sec.quizzes.map(q => {
-        const isLocked = hasLostQuiz(q.id);
         const canEdit = canManageQuiz(q);
+        const isLocked = hasLostQuiz(q.id) && !canEdit;
         const creatorLabel = q.createdByUsername || 'Anónimo';
-        return `<div class="bg-slate-900/90 border ${isLocked ? 'border-rose-500/40' : 'border-slate-800 hover:border-cyan-500/50'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition shadow-lg"><div><div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold">Para: ${escapeHtml(q.player || 'Invitado')}</span><span class="text-xs text-slate-400 font-semibold">Creado por: <strong class="text-orange-300">${escapeHtml(creatorLabel)}</strong></span></div><h4 class="text-lg font-black text-white mb-1">${escapeHtml(q.title)}</h4></div><div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">${isLocked ? `<button disabled class="flex-1 py-2.5 px-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 font-black text-xs cursor-not-allowed">🔒 Ya perdiste este quiz</button>` : `<button onclick="startQuizGame('${q.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-md">▶️ Jugar Quiz</button>`}${canEdit ? `<button onclick="openQuizEditor('${q.id}')" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">✏️ Editar</button><button onclick="deleteQuiz('${q.id}')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-300 font-bold text-xs">🗑️</button>` : ''}</div></div>`;
+        return `<div class="bg-slate-900/90 border ${isLocked ? 'border-rose-500/40' : 'border-slate-800 hover:border-cyan-500/50'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition shadow-lg"><div><div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold">Para: ${escapeHtml(q.player || 'Invitado')}</span><span class="text-xs text-slate-400 font-semibold">Creado por: <strong class="text-orange-300">${escapeHtml(creatorLabel)}</strong></span></div><div class="flex items-center gap-2 mb-1 flex-wrap"><h4 class="text-lg font-black text-white">${escapeHtml(q.title)}</h4><span class="px-2 py-0.5 rounded-md text-[10px] font-black border ${q.mode === 'custom' ? 'bg-fuchsia-500/20 border-fuchsia-400/40 text-fuchsia-200' : 'bg-orange-500/15 border-orange-400/40 text-orange-200'}">${q.mode === 'custom' ? `Personalizado • ${(q.questions||[]).length}P` : 'Quiz Pingüino'}</span></div></div><div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">${isLocked ? `<button disabled class="flex-1 py-2.5 px-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 font-black text-xs cursor-not-allowed">🔒 Ya perdiste este quiz</button>` : `<button onclick="startQuizGame('${q.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-md">▶️ Jugar Quiz</button>`}${canEdit ? `<button onclick="openQuizEditor('${q.id}')" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">✏️ Editar</button><button onclick="deleteQuiz('${q.id}')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-300 font-bold text-xs">🗑️</button>` : ''}</div></div>`;
       }).join('') : `<div class="rounded-2xl border-2 border-dashed border-slate-700/80 bg-slate-950/70 p-8 text-center"><p class="text-slate-300 text-sm mb-3">No hay cuestionarios en esta sección.</p><button onclick="openQuizEditor(null)" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm">➕ Crear Primer Quiz</button></div>`;
       document.getElementById('app-root').innerHTML = `<div class="space-y-6"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-xl"><div class="flex items-center gap-4"><button onclick="navigateToHome()" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-extrabold text-slate-300">← Volver</button><div class="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center">${renderSectionLogoGraphic(sec, 'w-12 h-12')}</div><div><h2 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(sec.name)}</h2><p class="text-xs sm:text-sm text-slate-400">${escapeHtml(sec.description)}</p></div></div><button onclick="openQuizEditor(null)" class="px-5 py-3 rounded-2xl bg-gradient-to-r ${theme.btn} font-black text-sm shadow-lg">➕ Crear Próximo Quiz</button></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-6"><div class="lg:col-span-7 space-y-4">${quizzesCards}</div><div class="lg:col-span-5"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl"><div class="flex items-center justify-between gap-2 mb-4"><h3 class="text-lg font-black text-white">🏆 Tabla de Puntajes</h3>${isAdmin ? `<button onclick="openAddScoreModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-extrabold text-xs">➕ Añadir</button>` : ''}</div><div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-2 px-3">Pos</th><th class="py-2 px-3">Jugador</th><th class="py-2 px-3 text-right">Puntos</th>${isAdmin ? '<th class="py-2 px-3 text-right">Editar</th>' : ''}</tr></thead><tbody>${leaderboardRows}</tbody></table></div></div></div></div></div>`;
     }
@@ -1983,53 +1984,359 @@
     /*************************************************************************
      * 8. VISTA 3: EDITOR DE QUIZZES
      *************************************************************************/
-    function renderQuizEditor() {
+    let editorDraft = null;
+
+    function createDefaultEditorDraft(existing) {
+      if (existing) {
+        const isCustom = existing.mode === 'custom';
+        const qList = Array.isArray(existing.questions) ? existing.questions.map(q => ({
+          q: q.q || '',
+          options: Array.isArray(q.options) ? [...q.options] : ['', '', '', ''],
+          correct: typeof q.correct === 'number' ? q.correct : 0,
+          hint: q.hint || '',
+          image: q.image || ''
+        })) : [];
+        return {
+          mode: isCustom ? 'custom' : 'pinguino',
+          title: existing.title || '',
+          player: existing.player || '',
+          questionCount: isCustom ? Math.min(20, Math.max(10, qList.length || 10)) : 13,
+          includeBonus: existing.includeBonus !== undefined ? Boolean(existing.includeBonus) : true,
+          lives: Math.min(3, Math.max(1, parseInt(existing.lives, 10) || 1)),
+          lifelinesConfig: existing.lifelinesConfig || {
+            shield: { enabled: true, qty: 1 },
+            hint: { enabled: true, qty: 1 },
+            fifty: { enabled: true, qty: 1 },
+            discord: { enabled: true, qty: 1 },
+            roulette: { enabled: true, qty: 1 }
+          },
+          questions: qList,
+          bonus: existing.bonus ? {
+            q: existing.bonus.q || '',
+            options: Array.isArray(existing.bonus.options) ? [...existing.bonus.options] : ['', '', '', ''],
+            correct: typeof existing.bonus.correct === 'number' ? existing.bonus.correct : 0,
+            hint: existing.bonus.hint || '',
+            image: existing.bonus.image || ''
+          } : { q: '', options: ['', '', '', ''], correct: 0, hint: '', image: '' }
+        };
+      }
+      return {
+        mode: 'pinguino',
+        title: '',
+        player: '',
+        questionCount: 10,
+        includeBonus: true,
+        lives: 1,
+        lifelinesConfig: {
+          shield: { enabled: true, qty: 1 },
+          hint: { enabled: true, qty: 1 },
+          fifty: { enabled: true, qty: 1 },
+          discord: { enabled: true, qty: 1 },
+          roulette: { enabled: true, qty: 1 }
+        },
+        questions: [],
+        bonus: { q: '', options: ['', '', '', ''], correct: 0, hint: '', image: '' }
+      };
+    }
+
+    function syncEditorDraftFromDom() {
+      if (!editorDraft) return;
+      const tEl = document.getElementById('ed-quiz-title');
+      const pEl = document.getElementById('ed-quiz-player');
+      if (tEl) editorDraft.title = tEl.value;
+      if (pEl) editorDraft.player = pEl.value;
+      const totalQ = editorDraft.mode === 'custom' ? editorDraft.questionCount : 13;
+      for (let i = 0; i < totalQ; i++) {
+        const qEl = document.getElementById(`ed-q-${i}`);
+        if (!qEl) continue;
+        const imgEl = document.getElementById(`ed-img-${i}`);
+        const cEl = document.getElementById(`ed-correct-${i}`);
+        const hEl = document.getElementById(`ed-hint-${i}`);
+        editorDraft.questions[i] = {
+          q: qEl.value,
+          options: [0, 1, 2, 3].map(o => (document.getElementById(`ed-opt-${i}-${o}`)?.value || '')),
+          correct: parseInt(cEl?.value || '0', 10) || 0,
+          hint: hEl?.value || '',
+          image: imgEl?.value || (editorDraft.questions[i]?.image || '')
+        };
+      }
+      const bqEl = document.getElementById('ed-bonus-q');
+      if (bqEl) {
+        editorDraft.bonus = {
+          q: bqEl.value,
+          options: [0, 1, 2, 3].map(o => (document.getElementById(`ed-bonus-opt-${o}`)?.value || '')),
+          correct: parseInt(document.getElementById('ed-bonus-correct')?.value || '0', 10) || 0,
+          hint: document.getElementById('ed-bonus-hint')?.value || '',
+          image: document.getElementById('ed-bonus-img')?.value || (editorDraft.bonus?.image || '')
+        };
+      }
+    }
+
+    function setEditorMode(mode) {
+      syncEditorDraftFromDom();
+      editorDraft.mode = mode === 'custom' ? 'custom' : 'pinguino';
+      if (editorDraft.mode === 'pinguino') {
+        editorDraft.includeBonus = true;
+        editorDraft.lives = 1;
+      }
+      renderQuizEditor(true);
+    }
+
+    function setEditorCustomCount(val) {
+      syncEditorDraftFromDom();
+      editorDraft.questionCount = Math.min(20, Math.max(10, parseInt(val, 10) || 10));
+      renderQuizEditor(true);
+    }
+
+    function setEditorIncludeBonus(checked) {
+      syncEditorDraftFromDom();
+      editorDraft.includeBonus = Boolean(checked);
+      renderQuizEditor(true);
+    }
+
+    function setEditorLives(val) {
+      syncEditorDraftFromDom();
+      editorDraft.lives = Math.min(3, Math.max(1, parseInt(val, 10) || 1));
+      renderQuizEditor(true);
+    }
+
+    function toggleEditorLifeline(id, checked) {
+      syncEditorDraftFromDom();
+      if (!editorDraft.lifelinesConfig[id]) editorDraft.lifelinesConfig[id] = { enabled: true, qty: 1 };
+      editorDraft.lifelinesConfig[id].enabled = Boolean(checked);
+      renderQuizEditor(true);
+    }
+
+    function setEditorLifelineQty(id, val) {
+      syncEditorDraftFromDom();
+      if (!editorDraft.lifelinesConfig[id]) editorDraft.lifelinesConfig[id] = { enabled: true, qty: 1 };
+      editorDraft.lifelinesConfig[id].qty = Math.min(5, Math.max(1, parseInt(val, 10) || 1));
+    }
+
+    function handleQuestionImageUpload(inputEl, targetIdx) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        syncEditorDraftFromDom();
+        if (targetIdx === 'bonus') {
+          editorDraft.bonus.image = reader.result;
+          const imgInput = document.getElementById('ed-bonus-img');
+          if (imgInput) imgInput.value = reader.result;
+        } else {
+          if (!editorDraft.questions[targetIdx]) editorDraft.questions[targetIdx] = { q: '', options: ['', '', '', ''], correct: 0, hint: '', image: '' };
+          editorDraft.questions[targetIdx].image = reader.result;
+          const imgInput = document.getElementById(`ed-img-${targetIdx}`);
+          if (imgInput) imgInput.value = reader.result;
+        }
+        renderQuizEditor(true);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderQuizEditor(keepDraft = false) {
       const sec = getActiveSection(); if (!sec) return navigateToHome();
       const existing = editingQuizId ? sec.quizzes.find(q => q.id === editingQuizId) : null;
+      if (!keepDraft || !editorDraft) editorDraft = createDefaultEditorDraft(existing);
+
+      const isCustom = editorDraft.mode === 'custom';
+      const totalQuestions = isCustom ? editorDraft.questionCount : 13;
       const letters = ['A', 'B', 'C', 'D'];
-      const questionsFields = QUESTION_SLOTS.map((slot, idx) => {
-        const qData = (existing && existing.questions && existing.questions[idx]) || { q: '', options: ['', '', '', ''], correct: 0, hint: '' };
-        return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><span class="px-3 py-1 rounded-full border text-xs font-extrabold ${slot.badge}">${idx + 1}. ${slot.level} • ${slot.points} pts</span><select id="ed-correct-${idx}" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-emerald-500/40 text-emerald-300 text-xs font-black">${letters.map((L, oIdx) => `<option value="${oIdx}" ${qData.correct === oIdx ? 'selected' : ''}>Correcta: ${L}</option>`).join('')}</select></div><input id="ed-q-${idx}" type="text" value="${escapeHtml(qData.q)}" placeholder="Pregunta #${idx + 1}" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" /><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${letters.map((L, oIdx) => `<input id="ed-opt-${idx}-${oIdx}" type="text" value="${escapeHtml(qData.options[oIdx] || '')}" placeholder="Opción ${L}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />`).join('')}</div><input id="ed-hint-${idx}" type="text" value="${escapeHtml(qData.hint || '')}" placeholder="💡 Pista..." class="w-full px-4 py-2 rounded-xl bg-slate-950/70 border border-amber-500/30 text-amber-200 text-xs" /></div>`;
+
+      const lfMeta = [
+        { id: 'shield', label: '🛡️ Escudo' },
+        { id: 'hint', label: '💡 Pista' },
+        { id: 'fifty', label: '✂️ 50/50' },
+        { id: 'discord', label: '🎧 Discord (1m)' },
+        { id: 'roulette', label: '🎡 Ruleta' }
+      ];
+
+      const questionsFields = Array.from({ length: totalQuestions }, (_, idx) => {
+        const slot = isCustom
+          ? { level: 'Custom', points: 20, badge: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40' }
+          : (QUESTION_SLOTS[idx] || QUESTION_SLOTS[QUESTION_SLOTS.length - 1]);
+        const qData = editorDraft.questions[idx] || { q: '', options: ['', '', '', ''], correct: 0, hint: '', image: '' };
+        const imgPreview = qData.image ? `<img src="${escapeHtml(qData.image)}" alt="Vista previa" class="max-h-36 rounded-xl border border-slate-700 object-contain bg-slate-950/80 mb-2" />` : '';
+        return `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full border text-xs font-extrabold ${slot.badge}">${idx + 1}. ${slot.level} • ${slot.points} pts</span>
+              <select id="ed-correct-${idx}" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-emerald-500/40 text-emerald-300 text-xs font-black">
+                ${letters.map((L, oIdx) => `<option value="${oIdx}" ${qData.correct === oIdx ? 'selected' : ''}>Correcta: ${L}</option>`).join('')}
+              </select>
+            </div>
+            ${imgPreview}
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="ed-img-${idx}" type="text" value="${escapeHtml(qData.image || '')}" placeholder="🖼️ Foto opcional (pega URL o sube imagen)..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sky-200 text-xs" />
+              <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 text-center shrink-0">
+                Subir foto
+                <input type="file" accept="image/*" onchange="handleQuestionImageUpload(this, ${idx})" class="hidden" />
+              </label>
+            </div>
+            <input id="ed-q-${idx}" type="text" value="${escapeHtml(qData.q)}" placeholder="Pregunta #${idx + 1}" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${letters.map((L, oIdx) => `<input id="ed-opt-${idx}-${oIdx}" type="text" value="${escapeHtml((qData.options && qData.options[oIdx]) || '')}" placeholder="Opción ${L}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />`).join('')}
+            </div>
+            <input id="ed-hint-${idx}" type="text" value="${escapeHtml(qData.hint || '')}" placeholder="💡 Pista..." class="w-full px-4 py-2 rounded-xl bg-slate-950/70 border border-amber-500/30 text-amber-200 text-xs" />
+          </div>
+        `;
       }).join('');
-      const bonusData = (existing && existing.bonus) || { q: '', options: ['', '', '', ''], correct: 0, hint: '' };
-      document.getElementById('app-root').innerHTML = `<div class="space-y-6 max-w-4xl mx-auto"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex items-center justify-between"><h2 class="text-2xl font-black text-white">${existing ? '✏️ Editar Quiz' : '➕ Nuevo Quiz'} (${escapeHtml(sec.name)})</h2><button onclick="openSection('${sec.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Cancelar</button></div><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-2 gap-4"><input id="ed-quiz-title" type="text" value="${escapeHtml(existing?.title || '')}" placeholder="Título" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" /><input id="ed-quiz-player" type="text" value="${escapeHtml(existing?.player || '')}" placeholder="Jugador" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" /></div><div class="space-y-4">${questionsFields}</div><div class="bg-indigo-950/90 border-2 border-purple-400/50 rounded-3xl p-6 space-y-3"><div class="flex items-center justify-between"><span class="text-xs font-black text-purple-200 uppercase">🌌 Pregunta Bonus (+100 pts)</span><select id="ed-bonus-correct" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-purple-400/50 text-purple-200 text-xs font-black">${letters.map((L, oIdx) => `<option value="${oIdx}" ${bonusData.correct === oIdx ? 'selected' : ''}>Correcta: ${L}</option>`).join('')}</select></div><input id="ed-bonus-q" type="text" value="${escapeHtml(bonusData.q)}" placeholder="Pregunta Bonus" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-purple-400/40 text-white text-sm" /><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${letters.map((L, oIdx) => `<input id="ed-bonus-opt-${oIdx}" type="text" value="${escapeHtml(bonusData.options[oIdx] || '')}" placeholder="Opción ${L}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-400/30 text-white text-sm" />`).join('')}</div><input id="ed-bonus-hint" type="text" value="${escapeHtml(bonusData.hint || '')}" placeholder="Pista Bonus" class="w-full px-4 py-2 rounded-xl bg-slate-950/70 border border-purple-400/30 text-purple-200 text-xs" /></div><div class="flex justify-end gap-3 pb-8"><button onclick="saveQuizFromEditor()" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-xl">💾 Guardar Cuestionario</button></div></div>`;
+
+      const bonusData = editorDraft.bonus || { q: '', options: ['', '', '', ''], correct: 0, hint: '', image: '' };
+      const bonusImgPreview = bonusData.image ? `<img src="${escapeHtml(bonusData.image)}" alt="Vista previa Bonus" class="max-h-36 rounded-xl border border-purple-400/40 object-contain bg-slate-950/80 mb-2" />` : '';
+
+      const customSettingsHtml = isCustom ? `
+        <div class="bg-slate-900/90 border border-fuchsia-500/40 rounded-3xl p-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div>
+              <label class="block text-xs font-black uppercase text-fuchsia-200 mb-2">Cantidad de preguntas: <span class="text-white text-base">${editorDraft.questionCount}</span> (${editorDraft.questionCount * 20} pts)</label>
+              <input type="range" min="10" max="20" step="1" value="${editorDraft.questionCount}" onchange="setEditorCustomCount(this.value)" oninput="this.previousElementSibling.querySelector('span').textContent=this.value" class="w-full accent-fuchsia-400" />
+              <div class="flex justify-between text-[10px] text-slate-400 font-bold mt-1"><span>10</span><span>15</span><span>20</span></div>
+            </div>
+            <div>
+              <label class="block text-xs font-black uppercase text-rose-200 mb-2">Vidas iniciales (1 a 3)</label>
+              <div class="flex gap-2">
+                ${[1, 2, 3].map(v => `<button type="button" onclick="setEditorLives(${v})" class="flex-1 py-2 rounded-xl font-black text-sm border transition ${editorDraft.lives === v ? 'bg-rose-500/30 border-rose-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-400'}">${'❤️'.repeat(v)}</button>`).join('')}
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 pt-2">
+              <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" ${editorDraft.includeBonus ? 'checked' : ''} onchange="setEditorIncludeBonus(this.checked)" class="w-5 h-5 accent-purple-400" />
+                <span class="text-xs font-black text-purple-200 uppercase">Incluir Bonus (+100 pts)</span>
+              </label>
+            </div>
+          </div>
+          <div class="border-t border-slate-800 pt-4">
+            <div class="text-xs font-black uppercase text-cyan-300 mb-3">Comodines activables y cantidad</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              ${lfMeta.map(lf => {
+                const cfg = editorDraft.lifelinesConfig[lf.id] || { enabled: true, qty: 1 };
+                return `
+                  <div class="p-3 rounded-2xl bg-slate-950 border ${cfg.enabled ? 'border-cyan-400/50' : 'border-slate-800 opacity-60'} space-y-2">
+                    <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-white">
+                      <input type="checkbox" ${cfg.enabled ? 'checked' : ''} onchange="toggleEditorLifeline('${lf.id}', this.checked)" class="accent-cyan-400" />
+                      <span>${lf.label}</span>
+                    </label>
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                      <span>Usos:</span>
+                      <input type="number" min="1" max="5" value="${cfg.qty}" ${cfg.enabled ? '' : 'disabled'} onchange="setEditorLifelineQty('${lf.id}', this.value)" class="w-14 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-center font-bold" />
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('app-root').innerHTML = `
+        <div class="space-y-6 max-w-4xl mx-auto">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-2xl font-black text-white">${existing ? '✏️ Editar Quiz' : '➕ Nuevo Quiz'} (${escapeHtml(sec.name)})</h2>
+            <button onclick="openSection('${sec.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Cancelar</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="setEditorMode('pinguino')" class="p-4 rounded-2xl border-2 text-left transition ${!isCustom ? 'bg-orange-500/20 border-orange-400 text-white shadow-lg' : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-600'}">
+              <div class="font-black text-sm sm:text-base">🐧 Quiz Pingüino</div>
+              <div class="text-xs opacity-80 mt-0.5">Clásico: 13 preguntas (6900 pts) + Bonus (+100)</div>
+            </button>
+            <button type="button" onclick="setEditorMode('custom')" class="p-4 rounded-2xl border-2 text-left transition ${isCustom ? 'bg-fuchsia-500/20 border-fuchsia-400 text-white shadow-lg' : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-600'}">
+              <div class="font-black text-sm sm:text-base">🎛️ Quiz Personalizado</div>
+              <div class="text-xs opacity-80 mt-0.5">10–20 preguntas (20 pts c/u), vidas y comodines</div>
+            </button>
+          </div>
+
+          ${customSettingsHtml}
+
+          <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input id="ed-quiz-title" type="text" value="${escapeHtml(editorDraft.title || '')}" placeholder="Título del quiz" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+            <input id="ed-quiz-player" type="text" value="${escapeHtml(editorDraft.player || '')}" placeholder="Jugador invitado" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+          </div>
+
+          <div class="space-y-4">${questionsFields}</div>
+
+          ${(!isCustom || editorDraft.includeBonus) ? `
+          <div class="bg-indigo-950/90 border-2 border-purple-400/50 rounded-3xl p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-purple-200 uppercase">🌌 Pregunta Bonus (+100 pts)</span>
+              <select id="ed-bonus-correct" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-purple-400/50 text-purple-200 text-xs font-black">${letters.map((L, oIdx) => `<option value="${oIdx}" ${bonusData.correct === oIdx ? 'selected' : ''}>Correcta: ${L}</option>`).join('')}</select>
+            </div>
+            ${bonusImgPreview}
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="ed-bonus-img" type="text" value="${escapeHtml(bonusData.image || '')}" placeholder="🖼️ Foto opcional para Bonus..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-purple-400/30 text-purple-200 text-xs" />
+              <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-purple-400/40 text-xs font-bold text-purple-100 text-center shrink-0">
+                Subir foto
+                <input type="file" accept="image/*" onchange="handleQuestionImageUpload(this, 'bonus')" class="hidden" />
+              </label>
+            </div>
+            <input id="ed-bonus-q" type="text" value="${escapeHtml(bonusData.q)}" placeholder="Pregunta Bonus" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-purple-400/40 text-white text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${letters.map((L, oIdx) => `<input id="ed-bonus-opt-${oIdx}" type="text" value="${escapeHtml((bonusData.options && bonusData.options[oIdx]) || '')}" placeholder="Opción ${L}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-400/30 text-white text-sm" />`).join('')}</div>
+            <input id="ed-bonus-hint" type="text" value="${escapeHtml(bonusData.hint || '')}" placeholder="Pista Bonus" class="w-full px-4 py-2 rounded-xl bg-slate-950/70 border border-purple-400/30 text-purple-200 text-xs" />
+          </div>` : ''}
+
+          <div class="flex justify-end gap-3 pb-8">
+            <button onclick="saveQuizFromEditor()" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-xl">💾 Guardar Cuestionario</button>
+          </div>
+        </div>
+      `;
     }
 
     function saveQuizFromEditor() {
       const sec = getActiveSection(); if (!sec) return;
-      const title = document.getElementById('ed-quiz-title').value.trim() || 'Nuevo Cuestionario';
-      const player = document.getElementById('ed-quiz-player').value.trim() || 'Invitado';
+      syncEditorDraftFromDom();
+      const isCustom = editorDraft.mode === 'custom';
+      const totalQ = isCustom ? editorDraft.questionCount : 13;
+      const title = (editorDraft.title || '').trim() || 'Nuevo Cuestionario';
+      const player = (editorDraft.player || '').trim() || 'Invitado';
       const questions = [];
-      for (let i = 0; i < 13; i++) questions.push({ q: document.getElementById(`ed-q-${i}`).value.trim() || `Pregunta #${i + 1}`, options: [0, 1, 2, 3].map(o => document.getElementById(`ed-opt-${i}-${o}`).value.trim() || `Opción ${['A','B','C','D'][o]}`), correct: parseInt(document.getElementById(`ed-correct-${i}`).value, 10) || 0, hint: document.getElementById(`ed-hint-${i}`).value.trim() || 'Piensa con calma.' });
-      const bonus = { q: document.getElementById('ed-bonus-q').value.trim() || 'Pregunta Bonus', options: [0, 1, 2, 3].map(o => document.getElementById(`ed-bonus-opt-${o}`).value.trim() || `Opción ${['A','B','C','D'][o]}`), correct: parseInt(document.getElementById('ed-bonus-correct').value, 10) || 0, hint: document.getElementById('ed-bonus-hint').value.trim() || 'Pista bonus.' };
+      for (let i = 0; i < totalQ; i++) {
+        const srcQ = editorDraft.questions[i] || {};
+        questions.push({
+          q: (srcQ.q || '').trim() || `Pregunta #${i + 1}`,
+          options: [0, 1, 2, 3].map(o => ((srcQ.options && srcQ.options[o]) || '').trim() || `Opción ${['A','B','C','D'][o]}`),
+          correct: parseInt(srcQ.correct, 10) || 0,
+          hint: (srcQ.hint || '').trim() || 'Piensa con calma.',
+          image: (srcQ.image || '').trim()
+        });
+      }
+      const includeBonus = isCustom ? Boolean(editorDraft.includeBonus) : true;
+      const srcB = editorDraft.bonus || {};
+      const bonus = {
+        q: (srcB.q || '').trim() || 'Pregunta Bonus',
+        options: [0, 1, 2, 3].map(o => ((srcB.options && srcB.options[o]) || '').trim() || `Opción ${['A','B','C','D'][o]}`),
+        correct: parseInt(srcB.correct, 10) || 0,
+        hint: (srcB.hint || '').trim() || 'Pista bonus.',
+        image: (srcB.image || '').trim()
+      };
       const creatorId = getCurrentUserId();
       const creatorName = getCurrentUsername() || 'Invitado';
+      const quizObj = {
+        id: editingQuizId || ('quiz-' + Date.now()),
+        title,
+        player,
+        mode: isCustom ? 'custom' : 'pinguino',
+        includeBonus,
+        lives: isCustom ? editorDraft.lives : 1,
+        lifelinesConfig: isCustom ? editorDraft.lifelinesConfig : null,
+        createdByUserId: creatorId,
+        createdByUsername: creatorName,
+        questions,
+        bonus
+      };
       if (editingQuizId) {
         const idx = sec.quizzes.findIndex(q => q.id === editingQuizId);
         if (idx !== -1) {
           const prev = sec.quizzes[idx];
           if (!canManageQuiz(prev)) return showToast('Solo el creador de este quiz puede editarlo.', 'warning');
-          sec.quizzes[idx] = {
-            id: editingQuizId,
-            title,
-            player,
-            createdByUserId: prev.createdByUserId || creatorId,
-            createdByUsername: prev.createdByUsername || creatorName,
-            questions,
-            bonus
-          };
+          quizObj.createdByUserId = prev.createdByUserId || creatorId;
+          quizObj.createdByUsername = prev.createdByUsername || creatorName;
+          sec.quizzes[idx] = quizObj;
         }
       } else {
-        sec.quizzes.push({
-          id: 'quiz-' + Date.now(),
-          title,
-          player,
-          createdByUserId: creatorId,
-          createdByUsername: creatorName,
-          questions,
-          bonus
-        });
+        sec.quizzes.push(quizObj);
       }
+      editorDraft = null;
       saveAppData(); showToast('¡Cuestionario guardado!', 'success'); openSection(sec.id);
     }
 
@@ -2037,7 +2344,7 @@
      * 9. MOTOR DE JUEGO + QUIZ RANDOM TOTAL
      *************************************************************************/
     function startQuizGame(quizId) {
-      if (hasLostQuiz(quizId)) { showToast('🔒 Ya perdiste este quiz.', 'danger'); render(); return; }
+      const secCheck = getActiveSection(); const qCheck = secCheck?.quizzes.find(q => q.id === quizId); if (hasLostQuiz(quizId) && !canManageQuiz(qCheck)) { showToast('🔒 Ya perdiste este quiz.', 'danger'); render(); return; }
       const sec = getActiveSection(); const quiz = sec?.quizzes.find(q => q.id === quizId); if (!quiz) return;
       stopGameOverAudio(); stopScreenVideos(); getAudioContext();
       const activePlayerName = getCurrentUsername() || 'Invitado';
@@ -2055,13 +2362,23 @@
         answeredLocked: false,
         selectedOption: null,
         lastResultType: null,
-        lifelines: {
-          shield: { id: 'shield', name: 'Escudo', cost: 500, icon: 'assets/comodines/escudo.png', used: false },
-          hint: { id: 'hint', name: 'Pista', cost: 300, icon: 'assets/comodines/pista.png', used: false },
-          fifty: { id: 'fifty', name: '50/50', cost: 500, icon: 'assets/comodines/5050.png', used: false },
-          discord: { id: 'discord', name: 'Discord (1m)', cost: 1000, icon: 'assets/comodines/discord.png', used: false },
-          roulette: { id: 'roulette', name: 'Ruleta', cost: 1000, icon: 'assets/comodines/ruleta.png', used: false }
-        }
+        livesLeft: (quiz.mode === 'custom' ? Math.min(3, Math.max(1, parseInt(quiz.lives, 10) || 1)) : 1),
+        maxLives: (quiz.mode === 'custom' ? Math.min(3, Math.max(1, parseInt(quiz.lives, 10) || 1)) : 1),
+        lifelines: (() => {
+          const cfg = (quiz.mode === 'custom' && quiz.lifelinesConfig) ? quiz.lifelinesConfig : null;
+          const makeLf = (id, name, cost, icon) => {
+            const c = cfg && cfg[id] ? cfg[id] : { enabled: true, qty: 1 };
+            const qty = Math.max(1, parseInt(c.qty, 10) || 1);
+            return { id, name, cost, icon, enabled: c.enabled !== false, remaining: c.enabled !== false ? qty : 0, used: c.enabled === false };
+          };
+          return {
+            shield: makeLf('shield', 'Escudo', 500, 'assets/comodines/escudo.png'),
+            hint: makeLf('hint', 'Pista', 300, 'assets/comodines/pista.png'),
+            fifty: makeLf('fifty', '50/50', 500, 'assets/comodines/5050.png'),
+            discord: makeLf('discord', 'Discord (1m)', 1000, 'assets/comodines/discord.png'),
+            roulette: makeLf('roulette', 'Ruleta', 1000, 'assets/comodines/ruleta.png')
+          };
+        })()
       };
       currentView = 'play'; render();
     }
@@ -2090,9 +2407,9 @@
       saveAppData();
     }
 
-    function useLifelineShield() { if (!gameState || gameState.answeredLocked || gameState.phase !== 'playing') return; const lf = gameState.lifelines.shield; if (lf.used || gameState.shieldArmed) return; lf.used = true; gameState.shieldArmed = true; playBeep(660, 0.15, 'triangle', 0.22); showToast('🛡️ Escudo activado', 'info'); render(); }
-    function useLifelineHint() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.hint; if (lf.used) return; lf.used = true; gameState.score -= lf.cost; gameState.hintRevealed = true; playBeep(740, 0.15, 'sine', 0.22); showToast('💡 Pista (-300 pts)', 'warning'); render(); }
-    function useLifelineFifty() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.fifty; if (lf.used) return; const currentQ = gameState.phase === 'bonus_playing' ? gameState.quiz.bonus : gameState.quiz.questions[gameState.currentIndex]; const wrong = [0, 1, 2, 3].filter(i => i !== currentQ.correct).sort(() => Math.random() - 0.5); gameState.eliminatedOptions = Array.from(new Set([...gameState.eliminatedOptions, ...wrong.slice(0, 2)])); lf.used = true; gameState.score -= lf.cost; playBeep(580, 0.14, 'square', 0.2); showToast('✂️ 50/50 (-500 pts)', 'warning'); render(); }
+    function useLifelineShield() { if (!gameState || gameState.answeredLocked || gameState.phase !== 'playing') return; const lf = gameState.lifelines.shield; if (lf.used || gameState.shieldArmed) return; lf.remaining = Math.max(0, (lf.remaining ?? 1) - 1); if (lf.remaining <= 0) lf.used = true; gameState.shieldArmed = true; playBeep(660, 0.15, 'triangle', 0.22); showToast('🛡️ Escudo activado', 'info'); render(); }
+    function useLifelineHint() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.hint; if (lf.used) return; lf.remaining = Math.max(0, (lf.remaining ?? 1) - 1); if (lf.remaining <= 0) lf.used = true; gameState.score -= lf.cost; gameState.hintRevealed = true; playBeep(740, 0.15, 'sine', 0.22); showToast('💡 Pista (-300 pts)', 'warning'); render(); }
+    function useLifelineFifty() { if (!gameState || gameState.answeredLocked) return; const lf = gameState.lifelines.fifty; if (lf.used) return; const currentQ = gameState.phase === 'bonus_playing' ? gameState.quiz.bonus : gameState.quiz.questions[gameState.currentIndex]; const wrong = [0, 1, 2, 3].filter(i => i !== currentQ.correct).sort(() => Math.random() - 0.5); gameState.eliminatedOptions = Array.from(new Set([...gameState.eliminatedOptions, ...wrong.slice(0, 2)])); lf.remaining = Math.max(0, (lf.remaining ?? 1) - 1); if (lf.remaining <= 0) lf.used = true; gameState.score -= lf.cost; playBeep(580, 0.14, 'square', 0.2); showToast('✂️ 50/50 (-500 pts)', 'warning'); render(); }
     let discordTimerRunning = false;
     let discordTimerFinished = false;
 
@@ -2100,7 +2417,7 @@
       if (!gameState || gameState.answeredLocked) return;
       const lf = gameState.lifelines.discord;
       if (lf.used) return;
-      lf.used = true;
+      lf.remaining = Math.max(0, (lf.remaining ?? 1) - 1); if (lf.remaining <= 0) lf.used = true;
       gameState.score -= lf.cost;
       render();
       stopDiscordTimer();
@@ -2259,10 +2576,10 @@
         if (ok) { gameState.score += 100; gameState.bonusResult = 'won'; triggerScreenFlash('anim-flash-green'); playSoundVictory(); } else { gameState.bonusResult = 'lost'; triggerScreenFlash('anim-flash-red', true); playSoundGameOver(); }
         render(); setTimeout(() => { recordGameScoreToLeaderboard(ok ? '¡GANADOR + BONUS!' : '¡GANADOR (Falló Bonus)'); pauseBgMusic(); gameState.phase = ok ? 'final_victory' : 'bonus_lost_video'; render(); }, 1600); return;
       }
-      const qObj = gameState.quiz.questions[gameState.currentIndex]; const slot = QUESTION_SLOTS[gameState.currentIndex];
+      const isCustomQuiz = gameState.quiz.mode === 'custom'; const totalQuestions = gameState.quiz.questions.length; const qObj = gameState.quiz.questions[gameState.currentIndex]; const slot = isCustomQuiz ? { level: 'Custom', points: 20, badge: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40' } : (QUESTION_SLOTS[gameState.currentIndex] || QUESTION_SLOTS[QUESTION_SLOTS.length - 1]);
       if (optionIdx === qObj.correct) {
         gameState.score += slot.points; gameState.shieldArmed = false; triggerScreenFlash('anim-flash-green'); playSoundCorrect(); render();
-        setTimeout(() => { if (gameState.currentIndex + 1 >= 13) { pauseBgMusic(); gameState.phase = 'won_video'; render(); } else { gameState.currentIndex++; gameState.hintRevealed = false; gameState.eliminatedOptions = []; gameState.answeredLocked = false; gameState.selectedOption = null; render(); } }, 1450);
+        setTimeout(() => { if (gameState.currentIndex + 1 >= totalQuestions) { pauseBgMusic(); if (isCustomQuiz && gameState.quiz.includeBonus === false) { gameState.phase = 'final_victory'; recordGameScoreToLeaderboard('¡GANADOR!'); playSoundVictory(); } else { gameState.phase = 'won_video'; } render(); } else { gameState.currentIndex++; gameState.hintRevealed = false; gameState.eliminatedOptions = []; gameState.answeredLocked = false; gameState.selectedOption = null; render(); } }, 1450);
       } else if (gameState.shieldArmed) {
         gameState.shieldArmed = false;
         gameState.score -= 500;
@@ -2285,6 +2602,14 @@
           gameState.lastResultType = null;
           render();
         }, 1750);
+      } else if (gameState.livesLeft > 1) {
+        gameState.livesLeft--;
+        gameState.lastResultType = 'shield_saved';
+        if (!gameState.eliminatedOptions.includes(optionIdx)) gameState.eliminatedOptions.push(optionIdx);
+        triggerScreenFlash('anim-flash-orange', true);
+        showToast(`💔 ¡Perdiste 1 vida! Te quedan ${gameState.livesLeft}`, 'danger');
+        render();
+        setTimeout(() => { if (!gameState) return; gameState.answeredLocked = false; gameState.selectedOption = null; gameState.lastResultType = null; render(); }, 1100);
       } else {
         gameState.lastResultType = 'wrong'; if (!gameState.quiz.isRandom) markQuizAsLost(gameState.quiz.id); triggerScreenFlash('anim-flash-red', true); playSoundGameOver(); render();
         setTimeout(() => { gameState.phase = 'gameover'; recordGameScoreToLeaderboard(`Cayó en P.${gameState.currentIndex + 1} (${slot.level})`); render(); pauseBgMusic(); const goAudio = document.getElementById('gameover-audio'); if (goAudio && soundEnabled) { goAudio.currentTime = 0; goAudio.volume = 0.85; goAudio.play().catch(() => {}); } gameOverBtnTimeout = setTimeout(() => { const box = document.getElementById('gameover-continue-actions'); if (box) { box.classList.remove('opacity-0', 'pointer-events-none'); box.classList.add('anim-reveal-continue'); } }, 14000); }, 1600);
@@ -2302,14 +2627,14 @@
       if (gameState.phase === 'won_video') { root.innerHTML = `<div class="fixed inset-0 z-40 bg-black flex items-center justify-center"><video id="winer-screen-video" class="screen-overlay-video w-full h-full object-contain sm:object-cover" src="assets/pantallas/winer.mp4" autoplay playsinline></video></div>`; const v = document.getElementById('winer-screen-video'); if (v) { v.volume = 0.25; v.muted = !soundEnabled; v.addEventListener('ended', finishWonVideo); v.addEventListener('error', finishWonVideo); v.play().catch(() => {}); } return; }
       if (gameState.phase === 'bonus_lost_video') { root.innerHTML = `<div class="fixed inset-0 z-40 bg-black flex items-center justify-center"><video id="bonusoff-screen-video" class="screen-overlay-video w-full h-full object-contain sm:object-cover" src="assets/pantallas/bonusoff.mp4" autoplay playsinline></video></div>`; const v = document.getElementById('bonusoff-screen-video'); if (v) { v.volume = 1.0; v.muted = !soundEnabled; v.addEventListener('ended', finishBonusLostVideo); v.addEventListener('error', finishBonusLostVideo); v.play().catch(() => {}); } return; }
       if (gameState.phase === 'won_prompt_bonus') { root.innerHTML = `<div class="rounded-3xl bg-purple-950/90 border-2 border-purple-400/70 p-8 text-center max-w-2xl mx-auto space-y-5"><div class="text-6xl">👑</div><h2 class="text-4xl font-black text-white">¡GANASTE EL RETO!</h2><p class="text-amber-300 font-black text-xl">${gameState.score} pts</p><div class="flex flex-wrap justify-center gap-3"><button onclick="acceptBonusQuestion()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white font-black text-sm">🚀 Jugar Bonus (+100 pts)</button><button onclick="declineBonusQuestion()" class="px-6 py-3.5 rounded-2xl bg-slate-800 text-slate-200 font-bold text-sm">Plantarme</button></div></div>`; return; }
-      if (gameState.phase === 'final_victory') { root.innerHTML = `<div class="rounded-3xl bg-purple-950/90 border-2 border-amber-400/70 p-8 text-center max-w-2xl mx-auto space-y-5"><div class="text-6xl">🏆</div><h2 class="text-5xl font-black text-white">¡GANASTE!</h2><div class="text-4xl font-black text-amber-300">${gameState.score} / 7000</div><button onclick="navigateToHome()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm">🏠 Volver al Inicio</button></div>`; return; }
+      if (gameState.phase === 'final_victory') { root.innerHTML = `<div class="rounded-3xl bg-purple-950/90 border-2 border-amber-400/70 p-8 text-center max-w-2xl mx-auto space-y-5"><div class="text-6xl">🏆</div><h2 class="text-5xl font-black text-white">¡GANASTE!</h2><div class="text-4xl font-black text-amber-300">${gameState.score} / ${gameState.quiz.mode === 'custom' ? (gameState.quiz.questions.length * 20 + (gameState.quiz.includeBonus !== false ? 100 : 0)) : 7000}</div><button onclick="navigateToHome()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm">🏠 Volver al Inicio</button></div>`; return; }
       const isBonus = gameState.phase === 'bonus_playing';
       const currentQ = isBonus ? gameState.quiz.bonus : gameState.quiz.questions[gameState.currentIndex];
-      const slot = isBonus ? { level: 'BONUS', points: 100, badge: 'bg-purple-500/30 text-purple-200 border-purple-300/50' } : QUESTION_SLOTS[gameState.currentIndex];
+      const isCustomQuiz = gameState.quiz.mode === 'custom'; const totalQuestions = gameState.quiz.questions.length; const maxScoreTotal = isCustomQuiz ? (totalQuestions * 20 + (gameState.quiz.includeBonus !== false ? 100 : 0)) : 7000; const slot = isBonus ? { level: 'BONUS', points: 100, badge: 'bg-purple-500/30 text-purple-200 border-purple-300/50' } : (isCustomQuiz ? { level: 'Custom', points: 20, badge: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40' } : (QUESTION_SLOTS[gameState.currentIndex] || QUESTION_SLOTS[QUESTION_SLOTS.length - 1]));
       const letters = ['A', 'B', 'C', 'D'];
-      const lifelinesList = Object.values(gameState.lifelines).map(lf => { const activeShield = lf.id === 'shield' && gameState.shieldArmed; const disabled = lf.used || gameState.answeredLocked || (isBonus && lf.id === 'shield'); const handler = lf.id === 'shield' ? 'useLifelineShield()' : lf.id === 'hint' ? 'useLifelineHint()' : lf.id === 'fifty' ? 'useLifelineFifty()' : lf.id === 'discord' ? 'useLifelineDiscord()' : 'useLifelineRoulette()'; return `<button onclick="${handler}" ${disabled ? 'disabled' : ''} class="w-full p-3 rounded-2xl border text-left transition flex items-center gap-2.5 ${activeShield ? 'bg-orange-500/25 border-orange-400 text-orange-200' : disabled ? 'bg-slate-950/60 border-slate-800 text-slate-500 opacity-50' : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-white'}">${renderLifelineIcon(lf.icon, "w-7 h-7")}<div><div class="font-extrabold text-xs">${lf.name}</div><div class="text-[10px] opacity-80">${activeShield ? 'ACTIVO' : lf.used ? 'GASTADO' : `-${lf.cost} pts`}</div></div></button>`; }).join('');
+      const lifelinesList = Object.values(gameState.lifelines).filter(lf => lf.enabled !== false).map(lf => { const activeShield = lf.id === 'shield' && gameState.shieldArmed; const disabled = lf.used || gameState.answeredLocked || (isBonus && lf.id === 'shield'); const handler = lf.id === 'shield' ? 'useLifelineShield()' : lf.id === 'hint' ? 'useLifelineHint()' : lf.id === 'fifty' ? 'useLifelineFifty()' : lf.id === 'discord' ? 'useLifelineDiscord()' : 'useLifelineRoulette()'; return `<button onclick="${handler}" ${disabled ? 'disabled' : ''} class="w-full p-3 rounded-2xl border text-left transition flex items-center gap-2.5 ${activeShield ? 'bg-orange-500/25 border-orange-400 text-orange-200' : disabled ? 'bg-slate-950/60 border-slate-800 text-slate-500 opacity-50' : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-white'}">${renderLifelineIcon(lf.icon, "w-7 h-7")}<div><div class="font-extrabold text-xs">${lf.name}</div><div class="text-[10px] opacity-80">${activeShield ? 'ACTIVO' : lf.used ? 'GASTADO' : `-${lf.cost} pts${(lf.remaining ?? 1) > 1 ? ` • x${lf.remaining}` : ''}`}</div></div></button>`; }).join('');
       const optionsHtml = currentQ.options.map((optText, idx) => { const isElim = gameState.eliminatedOptions.includes(idx); let optClass = 'bg-slate-950/85 hover:bg-slate-800/95 border-slate-700/90 text-white'; if (isElim) optClass = 'bg-slate-950/40 border-slate-800 text-slate-500 line-through opacity-40 cursor-not-allowed'; else if (gameState.answeredLocked && gameState.lastResultType !== 'shield_saved') { if (idx === currentQ.correct) optClass = 'bg-emerald-600/40 border-emerald-400 text-emerald-100 ring-2 ring-emerald-400'; else if (idx === gameState.selectedOption) optClass = 'bg-rose-600/40 border-rose-400 text-rose-100 ring-2 ring-rose-400'; } return `<button onclick="submitAnswer(${idx})" ${isElim || gameState.answeredLocked ? 'disabled' : ''} class="w-full p-4 rounded-2xl border-2 text-left transition flex items-center gap-3.5 ${optClass}"><span class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 flex items-center justify-center font-black text-sm text-cyan-300">${letters[idx]}</span><span class="font-bold text-sm sm:text-base">${escapeHtml(optText)}</span></button>`; }).join('');
-      root.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"><aside class="lg:col-span-3 bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-3xl p-4 space-y-2.5">${lifelinesList}</aside><section class="lg:col-span-9 rounded-3xl border bg-slate-900/85 backdrop-blur-md border-slate-700 p-6 sm:p-8 shadow-2xl"><div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-800"><span class="px-3.5 py-1.5 rounded-full border text-xs font-black ${slot.badge}">${isBonus ? '🌌 BONUS' : `Pregunta ${gameState.currentIndex + 1}/13 • ${slot.level}`}</span><span class="text-xl font-black text-cyan-300 tabular-nums">${gameState.score} pts</span></div><h2 class="text-xl sm:text-2xl font-black text-white mb-6">${escapeHtml(currentQ.q)}</h2>${gameState.hintRevealed ? `<div class="mb-5 p-4 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-100 text-sm">💡 ${escapeHtml(currentQ.hint)}</div>` : ''}<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${optionsHtml}</div></section></div>`;
+      root.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"><aside class="lg:col-span-3 bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-3xl p-4 space-y-2.5">${lifelinesList}</aside><section class="lg:col-span-9 rounded-3xl border bg-slate-900/85 backdrop-blur-md border-slate-700 p-6 sm:p-8 shadow-2xl"><div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-800"><span class="px-3.5 py-1.5 rounded-full border text-xs font-black ${slot.badge}">${isBonus ? '🌌 BONUS' : `Pregunta ${gameState.currentIndex + 1}/${totalQuestions} • ${slot.level}`}</span><div class="flex items-center gap-3">${gameState.maxLives > 1 ? `<span class="text-sm font-black tracking-widest" title="Vidas">${'❤️'.repeat(gameState.livesLeft)}${'🖤'.repeat(Math.max(0, gameState.maxLives - gameState.livesLeft))}</span>` : ''}<span class="text-xl font-black text-cyan-300 tabular-nums">${gameState.score} pts</span></div></div>${currentQ.image ? `<div class="mb-5 flex justify-center"><img src="${escapeHtml(currentQ.image)}" alt="Imagen de la pregunta" class="max-h-64 rounded-2xl border border-slate-700/80 object-contain bg-slate-950/60 shadow-lg" /></div>` : ''}<h2 class="text-xl sm:text-2xl font-black text-white mb-6">${escapeHtml(currentQ.q)}</h2>${gameState.hintRevealed ? `<div class="mb-5 p-4 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-100 text-sm">💡 ${escapeHtml(currentQ.hint)}</div>` : ''}<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${optionsHtml}</div></section></div>`;
     }
 
     const RANDOM_POOL = {
